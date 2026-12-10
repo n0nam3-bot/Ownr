@@ -1,6 +1,6 @@
 {
   "name": "ownr",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Free renter-focused building records for NYC, Yonkers parcel verification, and New Jersey address discovery.",
   "scripts": {

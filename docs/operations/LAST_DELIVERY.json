@@ -1,23 +1,25 @@
 {
   "product": "Ownr",
-  "delivery_type": "fresh_delta_yonkers_parcel_verification_and_city_record_access",
+  "delivery_type": "delta_yonkers_search_typescript_build_correction",
   "created_on": "2026-12-10",
-  "release": "0.9.0-yonkers-parcel-address-lookup",
+  "release": "0.9.1-yonkers-search-type-fix",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_version": "0.8.0-dob-date-normalization-and-record-cards",
-  "base_sha": null,
-  "base_source": "The latest owner-confirmed 0.8.0 source snapshot was available in the sandbox. A fresh full main SHA could not be independently retrieved. The update is built as a fresh delta on that available snapshot; SHA is informational traceability only.",
-  "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP. Always continue from the latest available owner-confirmed main source state.",
+  "base_version": "0.9.0-yonkers-parcel-address-lookup",
+  "base_sha": "243a4963b00c27c013d9cbc163154899d016d797",
+  "base_source": "The Vercel log identifies commit 243a496 as the build input. The full commit SHA and current main raw files/commit patch were checked. Git clone was unavailable in the sandbox, so source review used the pinned GitHub raw-file and commit views.",
+  "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP. Always continue from the latest available main source state.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
     "owner_reported_live": true,
-    "deployment_this_delivery": "awaiting GitHub ZIP import and automatic Vercel production deployment"
+    "baseline_commit": "243a496",
+    "baseline_build": "Next.js compilation passed; TypeScript checking failed in src/app/search/page.tsx",
+    "deployment_this_delivery": "awaiting uploads-folder import, Vercel typecheck/build, and production deployment"
   },
-  "product_focus": "Free, accountless renter research focused on building complaints and violations. NYC has live HPD/DOB connectors; Yonkers now has parcel verification plus official City record links; New Jersey address discovery is available but condition records are not connected. Ownership research remains deferred.",
+  "product_focus": "Free, accountless renter research focused on building complaints and violations. NYC has live HPD/DOB connectors; Yonkers has county parcel verification plus official City record links; New Jersey address discovery is available but condition records are not connected. Ownership research remains deferred.",
   "coverage": {
     "address_autocomplete": [
       "nyc",
@@ -36,114 +38,63 @@
     "condition_records_pending": [
       "new_jersey"
     ],
-    "yonkers_parcel_fields": [
-      "SBL",
-      "PRINTKEY",
-      "SWIS",
-      "PROPADDRESS",
-      "PROPAPT",
-      "PROPCITY",
-      "PROPZIP",
-      "PROPERTYCLASS",
-      "MUNNAME",
-      "CITYTOWN_NAME",
-      "CITYTOWN_SWIS",
-      "STATE",
-      "MUN",
-      "OBJECTID"
-    ],
-    "yonkers_privacy_rule": "OWNERNAME and OWNERADDRESS are excluded from the query and result. Ownership research is deferred.",
-    "yonkers_property_class": "Translate only New York property class 411 as Apartments using NYS Tax Department guidance. Unknown codes remain unlabelled; property class is not unit count or safety status.",
-    "yonkers_city_history": "CitySquared Building Violations Registry is linked, not queried by Ownr. No documented public address-query API or complete supported export has been verified. Housing complaint intake is a new-complaint channel, not historical complaints.",
-    "yonkers_city_update_note": "City says registry data is usually updated weekly and inspection data may take up to 21 business days.",
-    "nyc_record_presentation": "Preserve 0.8.0 date format MM/DD/YYYY, newest-first sorting, all DOB complaints in one card, and DOB enforcement records in a separate card."
+    "yonkers_owner_fields_excluded": true,
+    "nyc_record_presentation": "Preserve MM/DD/YYYY dates, newest-first ordering, all DOB complaints in one card, and DOB enforcement records in a separate card."
   },
   "changelog": [
-    "Added a read-only Yonkers address-to-parcel connector for Westchester County GIS Municipal Tax Parcels, Yonkers feature layer 483.",
-    "Returns parcel identifier, print key, SWIS, situs address, apartment/unit field, municipality, ZIP, state, and property-class code where published.",
-    "Excludes OWNERNAME and OWNERADDRESS from the API outFields and public renter result; ownership research remains deferred.",
-    "Adds safe SQL string quoting, normalized house-number/street matching, common street suffix variants, a 12-second request timeout, 15-minute server cache, and a 20-row result cap with a truncation disclosure.",
-    "Translates only verified New York property class 411 to Apartments using the NYS Department of Taxation and Finance reference; unknown codes remain untranslated.",
-    "Adds official links to the Yonkers Building Violations Registry/CitySquared, Housing & Buildings, new complaint intake, Online Property Viewer, Westchester parcel map, and NYS property-class reference.",
-    "Explains that Yonkers complaint/violation history is not integrated inline because no documented public address-query API or complete supported export has been verified. No scraping or private portal reverse engineering is used.",
-    "Discloses the City's usual weekly registry refresh and up-to-21-business-day inspection posting delay.",
-    "Adds Yonkers search-result coverage and error states, updates health metadata, registry contract, source catalog, and all affected project/operations documentation.",
-    "Preserves NYC HPD/DOB records, plain-language presentation, Bronx borough handling, uniform MM/DD/YYYY dates, DOB record cards, address autocomplete, and New Jersey address discovery."
+    "Corrects YonkersParcelResult to use Awaited<ReturnType<typeof searchYonkersParcelAddress>>; the previous Extract against a union-valued status field resolved to never.",
+    "Keeps mixed jurisdiction result rows for the shared result heading while narrowing the NYC-only PropertyResult input to HPD records with the HPD buildingId field.",
+    "Adds focused regression tests for the Yonkers return-type alias, mixed result heading, and HPD-only rendering boundary.",
+    "Preserves strict TypeScript, existing NYC HPD/DOB result handling, Yonkers parcel lookup behavior, source queries, coverage disclosures, and visitor UI. No source data or API behavior changes are intended.",
+    "Updates release metadata and root continuity/project documentation to reflect the current 0.9.1 delivery and Vercel failure state."
   ],
   "files": {
-    "file_count": 33,
+    "file_count": 8,
     "updated": [
-      "DESIGN.md",
       "HANDOFF.md",
-      "MASTER_PROMPT.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
-      "README.md",
-      "data/sources/catalog.json",
-      "docs/README.md",
-      "docs/architecture/INVARIANTS.md",
-      "docs/architecture/SOURCE_INVENTORY.md",
-      "docs/operations/DATA_QUALITY.md",
-      "docs/operations/INGESTION.md",
       "docs/operations/LAST_DELIVERY.json",
-      "docs/operations/SESSION_RECORDS.md",
-      "docs/product/DECISIONS.md",
-      "docs/product/ROADMAP.md",
       "package.json",
-      "src/app/api/health/route.ts",
-      "src/app/globals.css",
-      "src/app/page.tsx",
       "src/app/search/page.tsx",
-      "src/components/search-form.tsx",
-      "src/lib/jurisdictions/policy.ts",
-      "src/lib/jurisdictions/registry.ts",
-      "src/lib/jurisdictions/yonkers/README.md",
-      "src/lib/release.ts",
-      "src/lib/search/contract.ts",
-      "src/lib/search/service.ts",
-      "tests/design-contract.test.mjs",
-      "tests/source-catalog.test.mjs"
+      "src/lib/release.ts"
     ],
     "new": [
-      "src/lib/jurisdictions/yonkers/parcels.d.mts",
-      "src/lib/jurisdictions/yonkers/parcels.mjs",
-      "tests/yonkers-parcels.test.mjs"
+      "tests/search-page-types.test.mjs"
     ],
     "deleted": []
   },
   "checks": {
-    "node_tests": "73/73 passed",
-    "python_zip_importer_tests": "6/6 passed",
-    "typescript_tsx_syntax": "20 TypeScript/TSX files transpiled with zero syntax diagnostics; this is syntax verification, not a full typecheck",
-    "css_parser": "PostCSS parsed 420 CSS rules without errors",
-    "json_validation": "package.json and source catalog parsed successfully; delivery manifest validated after generation",
-    "yonkers_connector_tests": "Address parsing, suffix variants, safe ArcGIS filter, renter-only outFields, parcel normalization, property-class translation, no-match and source failure tests passed",
-    "arcgis_source_metadata": "Official Westchester County GIS layer 483 metadata reviewed; feature layer advertises Query capability and JSON/GeoJSON support. A live address query was not verified from this sandbox.",
-    "city_records_verification": "Official Yonkers Building Violations Registry and Housing Code Enforcement pages reviewed. CitySquared portal is linked by the City; no documented public address-query API or complete supported export was verified.",
-    "git_diff_check": "passed in a clean 0.8.0 repository import simulation; git diff --cached --check reported no whitespace errors",
-    "archive_integrity": "passed; final archive contains exactly 33 manifest entries and passed ZIP CRC validation",
-    "import_simulation": "passed; scripts/import_zip.py extracted exactly 33/33 manifest files, removed the uploaded ZIP, preserved uploads/.gitkeep, and the staged file list exactly matched the manifest",
-    "nextjs_typecheck_and_build": "not verified; application dependencies are not installed in this sandbox",
-    "live_yonkers_arcgis_query": "not verified in this sandbox or production Vercel; source remains in_progress",
-    "vercel_deployment": "pending GitHub ZIP import and automatic production deployment",
-    "workflow_changes": "none; installed GitHub Actions workflow excluded"
+    "focused_node_tests": "3/3 passed: node --test tests/search-page-types.test.mjs",
+    "tsx_syntax": "src/app/search/page.tsx transpiled with the globally available TypeScript 5.8.3 compiler; zero syntax diagnostics",
+    "strict_type_fixture": "Passed a standalone strict TypeScript fixture for the Yonkers return-type alias and HPD-only result guard using globally available TypeScript 5.8.3. This validates the isolated type relationships, not the complete application project.",
+    "json_validation": "package.json and docs/operations/LAST_DELIVERY.json parsed successfully",
+    "archive_integrity": "Passed on final archive: ZIP CRC validation and exact member-path manifest comparison.",
+    "workflow_exclusion": "No .github/workflows files or GitHub configuration files included",
+    "full_node_test_suite": "Not run; a complete local repository checkout was unavailable",
+    "nextjs_typecheck": "Not run; project dependencies were not installed in the sandbox and GitHub clone/network access was unavailable",
+    "nextjs_build": "Not run; project dependencies were not installed in the sandbox and GitHub clone/network access was unavailable",
+    "live_yonkers_arcgis_query": "Not verified from this sandbox or the deployed Vercel application",
+    "vercel_deployment": "Pending ZIP import and automatic production deployment",
+    "git_diff_check": "Not available without a local Git checkout",
+    "import_path_contract": "Passed a dry-run extraction simulation using the repository importer path/block rules; all eight repository-relative paths are accepted and no workflow, upload-inbox, traversal, symlink, or generated-cache entries are present."
   },
   "outstanding_verification": [
     "Upload the ZIP to uploads/ and confirm the existing GitHub Actions workflow imports it into main.",
-    "Confirm Vercel builds and deploys the imported commit to https://own-r.vercel.app.",
-    "Run representative Yonkers address lookups against the county ArcGIS layer from the deployed Vercel application and validate parcel IDs, locality, ZIP, property-class values, caching, timeout, and error handling.",
+    "Confirm Vercel completes both the TypeScript check and production build for the imported commit.",
+    "Check https://own-r.vercel.app/api/health and run representative NYC and Yonkers searches after deployment.",
+    "Verify Yonkers parcel number, situs address, municipality, ZIP, class translation, cache, timeout, no-match, and source-unavailable handling against the live county GIS service.",
     "Only mark the Yonkers parcel source connected after live deployment and freshness behavior are confirmed.",
-    "Find or request an officially documented public API or supported complete export for CitySquared building complaints and violations. Do not scrape or reverse engineer the portal.",
-    "Keep New Jersey condition-record connectors and cross-jurisdiction building history on the roadmap."
+    "Continue NYC address-range matching, pagination/completeness, and official source-quality validation; keep New Jersey condition connectors and CitySquared historical access pending verified official interfaces."
   ],
   "delivery_archive": {
-    "filename": "Ownr-Yonkers-Parcel-Lookup-0.9.0-2026-12-10.zip",
-    "entry_count": 33,
+    "filename": "Ownr-0.9.1-Yonkers-TypeScript-Fix-2026-12-10.zip",
+    "entry_count": 8,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
-    "paths": "repository-relative; no wrapping folder",
-    "crc_validation": "passed",
-    "import_simulation": "passed; exact 33/33 manifest match"
+    "paths": "Repository-relative; no wrapping folder",
+    "crc_validation": "Passed on final archive.",
+    "import_simulation": "Passed dry-run path validation against scripts/import_zip.py rules; exact 8/8 path match."
   }
 }

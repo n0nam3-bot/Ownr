@@ -20,7 +20,6 @@ import { SiteHeader } from "@/components/site-header";
 import { SearchForm } from "@/components/search-form";
 import { runPropertySearch, getSearchErrorMessage, type SearchRegion } from "@/lib/search/service";
 import { formatPublicDate, formatPublicDateTime, publicDateTimestamp } from "@/lib/date-format.mjs";
-
 export const dynamic = "force-dynamic";
 
 type SourceStatus = {
@@ -39,12 +38,10 @@ function displayDate(value: string | null | undefined) {
 function displayDateTime(value: string) {
   return formatPublicDateTime(value, "Date unavailable");
 }
-
 function displayStreetAddress(value: string | null | undefined) {
   if (!value) return "Address not provided";
   return value.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (_match, prefix, letter) => `${prefix}${letter.toUpperCase()}`);
 }
-
 function displayBorough(value: string | null | undefined) {
   const key = value?.trim().toUpperCase() ?? "";
   const labels: Record<string, string> = {
@@ -65,7 +62,6 @@ function displayBorough(value: string | null | undefined) {
   if (key === "NYC BOROUGH NOT STATED" || key === "BOROUGH NOT CONFIRMED") return "Borough not confirmed";
   return labels[key] ?? (value ? displayStreetAddress(value) : "Borough not confirmed");
 }
-
 type SearchResultAddress = {
   address: string;
   borough?: string | null;
@@ -80,11 +76,9 @@ function propertyLocationText(property: SearchResultAddress, region: SearchRegio
     ? `New York City · borough not confirmed${postcode}`
     : `${borough}, NY${postcode}`;
 }
-
 function SourceLink({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noreferrer">{children} <ExternalLink size={13} /></a>;
 }
-
 function UnavailableMessage({ message, sourceLinks }: { message: string; sourceLinks?: Record<string, string> }) {
   return (
     <section className="not-ready-panel" aria-live="polite">
@@ -101,7 +95,6 @@ function UnavailableMessage({ message, sourceLinks }: { message: string; sourceL
     </section>
   );
 }
-
 function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
   const groups = new Map<string, {
     key: string;
@@ -113,7 +106,6 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
     apartments: Set<string>;
     problemCount: number;
   }>();
-
   for (const problem of problems) {
     const key = problem.complaintId ?? `problem:${problem.problemId ?? `${problem.receivedDate}-${problem.majorCategory}`}`;
     let group = groups.get(key);
@@ -140,12 +132,10 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
     if (problem.statusDescription) group.descriptions.add(problem.statusDescription);
     if (problem.apartment) group.apartments.add(problem.apartment);
   }
-
   return [...groups.values()].sort((left, right) =>
     publicDateTimestamp(right.receivedDate) - publicDateTimestamp(left.receivedDate),
   );
 }
-
 function ConditionRow({
   title,
   status,
@@ -188,16 +178,16 @@ function ConditionRow({
     </div>
   );
 }
-
 type HpdComplaintGroup = ReturnType<typeof groupComplaintProblems>[number];
 
-type YonkersParcelResult = Extract<Awaited<ReturnType<typeof searchYonkersParcelAddress>>, { status: "partial" }>;
+// The Yonkers connector returns one result shape with a union-valued status field.
+// Do not Extract on that shape: Extract<..., { status: "partial" }> resolves to never.
+type YonkersParcelResult = Awaited<ReturnType<typeof searchYonkersParcelAddress>>;
 
 function describeYonkersClass(parcel: YonkersParcelResult["results"][number]) {
   if (parcel.propertyClassLabel && parcel.propertyClass) return `${parcel.propertyClassLabel} · class ${parcel.propertyClass}`;
   return parcel.propertyClass ? `Class code ${parcel.propertyClass}` : "Not provided";
 }
-
 function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
   return (
     <div className="yonkers-search-results">
@@ -205,7 +195,6 @@ function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
         <div><CheckCircle2 size={17} /> Yonkers parcel lookup checked</div>
         <p>Westchester County matched this address to {result.results.length} tax parcel{result.results.length === 1 ? "" : "s"}. This verifies the parcel reference, not the building's condition history.</p>
       </section>
-
       <section className="property-result-card yonkers-parcel-card" aria-label="Yonkers parcel information">
         <div className="property-result-topline">
           <span className="property-source-tag"><Database size={13} /> Westchester County parcel record</span>
@@ -231,7 +220,6 @@ function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
         <p className="evidence-caveat">County parcel information is for general reference. Parcel boundaries and attributes are not a survey, deed, or title determination.</p>
         <div className="yonkers-source-actions"><SourceLink href={result.sourceLinks.parcelMap}>Westchester County parcel map</SourceLink><SourceLink href={result.sourceLinks.propertyViewer}>Yonkers property assessment viewer</SourceLink><SourceLink href={result.sourceLinks.propertyClassGuide}>How New York property classes work</SourceLink></div>
       </section>
-
       <section className="yonkers-condition-access" aria-label="Yonkers building-condition records">
         <div className="result-subsection-heading"><h3>Building complaints and violations</h3></div>
         <p>The City publishes building complaints and violations through CitySquared. Ownr cannot yet retrieve the full address history directly, so these records open in the City's system.</p>
@@ -250,7 +238,6 @@ function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
     </div>
   );
 }
-
 function HpdViolationRow({ violation }: { violation: NycHpdProperty["violations"][number] }) {
   const title = violation.classCode ? `Housing-code violation — Class ${violation.classCode}` : "Housing-code violation";
   const status = violation.status === "Open"
@@ -270,7 +257,6 @@ function HpdViolationRow({ violation }: { violation: NycHpdProperty["violations"
     />
   );
 }
-
 function HpdComplaintRow({ complaint }: { complaint: HpdComplaintGroup }) {
   const outcome = explainHpdComplaintStatus([...complaint.statuses], [...complaint.descriptions]);
   return (
@@ -284,7 +270,6 @@ function HpdComplaintRow({ complaint }: { complaint: HpdComplaintGroup }) {
     />
   );
 }
-
 function PropertyResult({
   property,
   observedAt,
@@ -306,7 +291,6 @@ function PropertyResult({
   const openHighHazardCount = counts.openClassBViolations + counts.openClassCViolations;
   const visibleViolations = violations.slice(0, 10);
   const visibleComplaints = complaintGroups.slice(0, 10);
-
   return (
     <article className="property-result-card">
       <div className="property-result-topline">
@@ -319,11 +303,9 @@ function PropertyResult({
           <p>{propertyLocationText(property, "nyc")}</p>
         </div>
       </div>
-
       <section className="result-subsection condition-history-section">
         <div className="result-subsection-heading">
           <h3>Complaints &amp; violations</h3>
-
         </div>
         <div className="condition-counts renter-condition-counts">
           <div><strong>{violationDataAvailable ? counts.openViolations.toLocaleString() : "—"}</strong><span>Violations still open</span></div>
@@ -350,7 +332,6 @@ function PropertyResult({
             </p>
           </div>
         )}
-
         <div className="condition-columns">
           <div className="condition-list">
             <h4><FileWarning size={15} /> Housing-code violations</h4>
@@ -379,7 +360,6 @@ function PropertyResult({
             )}
             <SourceLink href={property.sourceLinks.violations}>Open HPD violation dataset</SourceLink>
           </div>
-
           <div className="condition-list complaint-list">
             <h4><CircleAlert size={15} /> Housing complaints</h4>
             {!complaintDataAvailable ? (
@@ -427,7 +407,6 @@ function PropertyResult({
           <SourceLink href="https://www.nyc.gov/site/hpd/services-and-information/orders.page">HPD orders and vacate orders</SourceLink>
         </details>
       </section>
-
       <details className="secondary-property-details">
         <summary>Building and parcel details</summary>
         <div className="property-facts-grid">
@@ -446,7 +425,6 @@ function PropertyResult({
         <p className="evidence-caveat">BBL and BIN are city identification numbers for the tax parcel and building. The codes above are government record fields, not a full inspection or apartment-by-apartment description.</p>
         <SourceLink href={property.buildingProfile.sourceUrl}>HPD building information source</SourceLink>
       </details>
-
       <footer className="property-result-footer">
         <span><CalendarDays size={13} /> Retrieved {displayDateTime(observedAt)}</span>
         <div>
@@ -457,7 +435,6 @@ function PropertyResult({
     </article>
   );
 }
-
 type DobDetail = { label: string; value: string };
 type DobDisplayRecord = {
   key: string;
@@ -470,7 +447,6 @@ type DobDisplayRecord = {
   description?: string;
   details: DobDetail[];
 };
-
 function DobRecordCard({
   title,
   count,
@@ -540,14 +516,12 @@ function DobRecordCard({
     </section>
   );
 }
-
 function compactDetail(label: string, value: string | null | undefined): DobDetail | null {
   return value ? { label, value } : null;
 }
 
 function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | undefined }) {
   if (!records || records.status !== "success") return null;
-
   const complaintRows: DobDisplayRecord[] = records.complaints.map((row) => {
     const categoryLabels: Record<string, string> = {
       "01": "Construction or plumbing accident reported",
@@ -580,7 +554,6 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
     const categoryText = categoryLabels[category] ?? (category ? `DOB complaint category ${category}` : "Complaint category not provided");
     const dispositionText = dispositionLabels[disposition]
       ?? (disposition ? `DOB response code ${disposition}; meaning not confirmed` : null);
-
     return {
       key: `dob-complaint-${row.id ?? `${row.dateEntered}-${row.category}`}`,
       kind: "Complaint",
@@ -598,7 +571,6 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       ].filter((item): item is DobDetail => Boolean(item)),
     };
   }).sort((left, right) => publicDateTimestamp(right.date) - publicDateTimestamp(left.date));
-
   const violationRows: DobDisplayRecord[] = [
     ...records.legacyViolations.map((row) => ({
       key: `legacy-${row.id ?? row.violationNumber ?? row.issueDate}`,
@@ -648,7 +620,6 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       ].filter((item): item is DobDetail => Boolean(item)),
     })),
   ].sort((left, right) => publicDateTimestamp(right.date) - publicDateTimestamp(left.date));
-
   const sourceStatuses = Object.values(records.sources);
   const complaintsSource = records.sources.dobComplaints;
   const complaintUnavailable = complaintsSource?.status === "unavailable";
@@ -665,7 +636,6 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
     { label: "DOB NOW safety violations", href: records.sourceLinks.safetyViolations },
     { label: "OATH/ECB summonses", href: records.sourceLinks.ecbViolations },
   ];
-
   return (
     <section className="result-subsection dob-history-section">
       <div className="result-subsection-heading">
@@ -702,11 +672,9 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
     </section>
   );
 }
-
 function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> }) {
   const entries = Object.entries(sources);
   if (!entries.length) return null;
-
   return (
     <details className="source-status-panel">
       <summary><Database size={15} /> How the records were checked</summary>
@@ -747,14 +715,12 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
     </details>
   );
 }
-
 const regionLabels: Record<SearchRegion, string> = {
   all: "Automatic area detection",
   nyc: "New York City",
   yonkers: "Yonkers",
   new_jersey: "New Jersey",
 };
-
 export default async function SearchPage({
   searchParams,
 }: {
@@ -765,7 +731,6 @@ export default async function SearchPage({
   const region: SearchRegion = params.region && Object.hasOwn(regionLabels, params.region)
     ? (params.region as SearchRegion)
     : "all";
-
   let result: Awaited<ReturnType<typeof runPropertySearch>> | null = null;
   let searchError: string | null = null;
   if (query.length >= 3) {
@@ -775,11 +740,14 @@ export default async function SearchPage({
       searchError = getSearchErrorMessage(error);
     }
   }
-
   const sources = result && "sources" in result && result.sources ? result.sources as Record<string, SourceStatus> : {};
-  const properties = result?.results ?? [];
+  // Keep mixed-jurisdiction rows for the heading. The NYC-only renderer must
+  // receive only HPD records; Yonkers parcel rows have a different contract.
+  const resultProperties = result?.results ?? [];
+  const properties: NycHpdProperty[] = resultProperties.filter(
+    (property): property is NycHpdProperty => "buildingId" in property,
+  );
   const limitations = result && "limitations" in result ? result.limitations ?? [] : [];
-
   return (
     <>
       <SiteHeader />
@@ -792,7 +760,7 @@ export default async function SearchPage({
           <div className="search-page-heading">
             <div className="search-page-heading-copy">
               <p className="plain-label">{regionLabels[region]}</p>
-              <h1>{query ? `Records for ${properties.length === 1 ? `${displayStreetAddress(properties[0].address)}, ${propertyLocationText(properties[0], region)}` : query}` : "Search a building"}</h1>
+              <h1>{query ? `Records for ${resultProperties.length === 1 ? `${displayStreetAddress(resultProperties[0].address)}, ${propertyLocationText(resultProperties[0], region)}` : query}` : "Search a building"}</h1>
               <p>{region === "nyc" || region === "all"
                 ? "Review NYC housing complaints, code violations, and Department of Buildings records."
                 : region === "yonkers"
@@ -806,9 +774,7 @@ export default async function SearchPage({
           <div className="search-again-panel">
             <SearchForm initialQuery={query} initialRegion={region} compact />
           </div>
-
           {searchError && <UnavailableMessage message={searchError} sourceLinks={{ "NYC HPD Online": "https://hpdonline.nyc.gov/hpdonline/", "NYC Open Data": "https://data.cityofnewyork.us/" }} />}
-
           {!query && (
             <section className="no-property-results">
               <h2>Enter an address to review its public record.</h2>
@@ -819,18 +785,15 @@ export default async function SearchPage({
                 : "Enter a street address. NYC searches check HPD housing conditions and DOB building records; Yonkers checks county parcels and links to City records."}</p>
             </section>
           )}
-
           {result?.status === "not_connected" && (
             <UnavailableMessage message={result.message ?? "This jurisdiction is not connected yet."} sourceLinks={result.sourceLinks} />
           )}
-
           {result?.status === "invalid_query" && (
             <UnavailableMessage
               message={result.message ?? "Enter a street address with a house number and street name."}
               sourceLinks={region === "yonkers" ? result.sourceLinks : { "HPD building index": "https://data.cityofnewyork.us/d/kj4p-ruqc", "HPD Online": "https://hpdonline.nyc.gov/hpdonline/" }}
             />
           )}
-
           {result?.status === "partial" && region === "yonkers" && (
             <YonkersParcelResults result={result} />
           )}
@@ -838,30 +801,25 @@ export default async function SearchPage({
           {result?.status === "not_found" && region === "yonkers" && (
             <UnavailableMessage message="No matching Yonkers parcel was returned for this address. Check the house number and street spelling, or use the City's property viewer directly." sourceLinks={result.sourceLinks} />
           )}
-
           {result?.status === "source_unavailable" && region === "yonkers" && (
             <UnavailableMessage message={result.message ?? "The county parcel service is temporarily unavailable."} sourceLinks={result.sourceLinks} />
           )}
-
           {result?.status === "success" && (
             <>
               <section className="live-search-status">
                 <div><CheckCircle2 size={17} /> NYC public building-condition records checked</div>
                 <p>Live lookups of NYC HPD and DOB records. Reports and enforcement actions are shown separately. Records may be incomplete and do not replace a current building inspection.</p>
               </section>
-
               {result.message && (
                 <section className="region-coverage-notice">
                   <div><CircleAlert size={17} /> Partial regional coverage</div>
                   <p>{result.message} NYC has live HPD/DOB condition records. Yonkers has county parcel verification and official City record links; New Jersey condition records are still in development.</p>
                 </section>
               )}
-
               <div className="results-count-line">
                 <strong>{properties.length.toLocaleString()} matching HPD building{properties.length === 1 ? "" : "s"}</strong>
                 <span>{result.truncated ? "A source query cap was reached; additional records may exist." : sources.buildings?.status === "unavailable" ? "Address matched from daily condition records; building index unavailable" : "Address match against HPD's building-jurisdiction index"}</span>
               </div>
-
               {properties.length > 0 ? (
                 <div className="property-results-list">
                   {properties.map((property) => (
@@ -889,11 +847,9 @@ export default async function SearchPage({
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>
                 </section>
               )}
-
               <DobAgencyHistory records={result.dob} />
 
               <SourceStatusPanel sources={sources} />
-
               {limitations.length > 0 && (
                 <details className="search-disclosures">
                   <summary>About these records and sources</summary>

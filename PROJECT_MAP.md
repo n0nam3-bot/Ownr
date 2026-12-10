@@ -12,17 +12,14 @@
 ├── package.json                      # App scripts and runtime dependencies
 ├── .env.example                      # Safe environment-variable template
 ├── data/sources/catalog.json         # Official source catalog; catalogued != ingested
-├── database/
-│   ├── migrations/                   # Canonical PostgreSQL schema
-│   └── seeds/                        # Source catalog seed data
+├── database/                         # Canonical PostgreSQL migrations and seeds
 ├── ingestion/                        # Source connectors, normalizers, scheduled jobs
-├── OWNR_DELETE.txt.example           # Example deletion manifest (not active)
 ├── docs/
 │   ├── architecture/                 # Invariants, schema, source inventory, matching
 │   ├── operations/                   # Ingestion, hosting, quality, session and delivery logs
 │   └── product/                      # Roadmap and decisions
 ├── scripts/import_zip.py             # ZIP path validation/extraction helper
-├── tests/                            # Geocoder, source catalog, NYC HPD/DOB, importer and design-contract tests
+├── tests/                            # Connector, UX-contract, importer and regression tests
 ├── src/
 │   ├── app/                          # Next.js pages and API endpoints
 │   │   └── api/
@@ -32,40 +29,50 @@
 │   ├── components/                   # Search form, autocomplete, navigation, source UI
 │   └── lib/
 │       ├── data-sources/              # Catalog types and access
-│       ├── geocoding/                 # Photon/OpenStreetMap suggestion normalization and borough labeling
+│       ├── geocoding/                 # Photon/OpenStreetMap normalization and borough labels
 │       ├── db/                        # Server-side Neon client
 │       ├── jurisdictions/             # Region registry and jurisdiction policies
-│       │   └── nyc/                   # HPD/DOB adapters, address normalization, and plain-language record explanations
+│       │   ├── nyc/                   # HPD/DOB adapters and plain-language explanations
+│       │   └── yonkers/               # County parcel lookup and source constraints
 │       ├── search/                    # Cross-jurisdiction server search service/contract
 │       ├── date-format.mjs             # Shared public-record date parsing/formatting/sorting
 │       ├── date-format.d.mts           # Date utility TypeScript declarations
 │       ├── release.ts                 # Application release marker
 │       └── entity-resolution/         # Explainable relationship matching (planned)
-└── uploads/                           # ZIP-import inbox (not included as source data)
+└── uploads/                           # ZIP-import inbox (not included in source deliveries)
 ```
 
-The GitHub import workflow is installed at `.github/workflows/import-zip.yml`; ordinary update ZIPs must not contain workflow changes.
+The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. Ordinary update ZIPs must not contain workflow changes.
 
-### Address discovery
-- `src/app/api/address-suggestions/route.ts` — server-side Photon proxy, with jurisdiction filtering.
+## Address discovery
+
+- `src/app/api/address-suggestions/route.ts` — server-side Photon proxy with jurisdiction filtering.
 - `src/lib/geocoding/photon.mjs` — Photon result normalization, region inference, and selected-region filtering.
 - `src/components/search-form.tsx` — debounced, keyboard-accessible typeahead and submit loading lock.
-- `tests/address-suggestions.test.mjs` — NYC/Yonkers/NJ fixture normalization and filtering.
+- `tests/address-suggestions.test.mjs` — NYC/Yonkers/New Jersey fixture normalization and filtering.
 
-### Plain-language records
-- `src/lib/jurisdictions/nyc/plain-language.mjs` — documented translations for HPD classes, complaints, status descriptions, rent-impairing flags, and common DOB record types.
-- `src/app/search/page.tsx` — shared record-row components apply these translations to visible and expanded records; original agency wording is preserved in details.
+## Plain-language records
+
+- `src/lib/jurisdictions/nyc/plain-language.mjs` — documented explanations for HPD classes, complaints, status descriptions, rent-impairing flags, and common DOB record types.
+- `src/app/search/page.tsx` — record rows preserve source text and apply renter-oriented explanations.
 - `tests/plain-language.test.mjs` — language and non-overclaiming regression tests.
 
-### Public record dates and DOB history
+## Public-record dates and DOB history
+
 - `src/lib/date-format.mjs` normalizes agency date formats to `MM/DD/YYYY` and provides the same parsed date for newest-first sorting.
-- `src/app/search/page.tsx` renders DOB complaints in one full-width card and all DOB enforcement records in a second full-width card; source descriptions and record details remain visible inline.
-- `tests/date-format.test.mjs`, `tests/nyc-dob.test.mjs`, and `tests/dob-presentation.test.mjs` cover format variants, ordering, card grouping, and inline source information.
+- `src/app/search/page.tsx` renders DOB complaints in one full-width card and DOB enforcement records in another; descriptions and relevant source fields remain inline.
+- `tests/date-format.test.mjs`, `tests/nyc-dob.test.mjs`, and `tests/dob-presentation.test.mjs` cover formats, ordering, card grouping, and source details.
 
+## Yonkers parcel lookup
 
-### Yonkers parcel lookup
-- `src/lib/jurisdictions/yonkers/parcels.mjs` — normalizes Yonkers street addresses and queries Westchester County GIS Yonkers Tax Parcels layer 483. Requests only renter-relevant parcel fields; owner-name/address fields are excluded.
-- `src/lib/jurisdictions/yonkers/parcels.d.mts` — TypeScript declarations for the read-only parcel connector.
-- `src/lib/jurisdictions/yonkers/README.md` — source limitations, safe integration rules, class translation, and official portal links.
-- `src/app/search/page.tsx` — displays verified parcel matches, supported class labels, CitySquared/registry links, assessment viewer, and complaint intake; clearly states that City complaint/violation history is not yet integrated.
-- `tests/yonkers-parcels.test.mjs` — address parsing, safe ArcGIS filters, field minimization, class translation, empty/failure responses, and coverage disclosures.
+- `src/lib/jurisdictions/yonkers/parcels.mjs` queries Westchester County GIS Yonkers Tax Parcels layer 483 with renter-relevant fields only.
+- `src/lib/jurisdictions/yonkers/parcels.d.mts` provides TypeScript declarations for the read-only connector.
+- `src/lib/jurisdictions/yonkers/README.md` documents source limitations, class translation, and official portal links.
+- `src/app/search/page.tsx` displays parcel matches and official record links while disclosing that City complaints/violations are not integrated inline.
+- `tests/yonkers-parcels.test.mjs` covers parsing, safe ArcGIS filters, field minimization, class translation, failures, and portal-only disclosures.
+
+## Type boundaries and delivery safety
+
+- `src/app/search/page.tsx` keeps Yonkers parcel result typing separate from NYC HPD property rendering. HPD renderer rows are guarded by the HPD `buildingId` field.
+- `tests/search-page-types.test.mjs` protects this boundary and the Yonkers connector return-type alias.
+- `scripts/import_zip.py` rejects unsafe archive paths and workflow changes. The importer removes its uploaded ZIP after extraction; preserve `uploads/.gitkeep` and keep ZIP archives out of source deliveries.
