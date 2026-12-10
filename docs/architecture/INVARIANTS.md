@@ -15,3 +15,6 @@
 13. `catalogued` is not `connected`; `connected` requires a successful tested ingestion and freshness telemetry.
 14. Empty search results are not proof that a property, owner, violation, or relationship does not exist.
 15. A source outage or failed ingestion must never be masked by stale data presented as current.
+
+16. Never use a DOB OATH/ECB respondent address as the subject property address. Associate ECB summonses to the searched property only through a verified building BIN.
+17. Do not merge or sum DOB BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as though they are one homogeneous violation type.

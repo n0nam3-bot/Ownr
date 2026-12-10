@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ownr — Know who owns the property",
+  title: "Ownr — Check the building before you move in",
   description:
-    "Free housing complaints and building violations lookup for renters in NYC, with Yonkers and New Jersey planned.",
+    "Free public housing complaints and building violations lookup for renters in NYC. Yonkers and New Jersey coverage is being developed.",
   applicationName: "Ownr",
   openGraph: {
-    title: "Ownr — Know who owns the property",
+    title: "Ownr — Check the building before you move in",
     description:
-      "Check public housing complaints and violations before you rent. Free NYC building history search, with Yonkers and New Jersey planned.",
+      "Check public housing complaints and violations before you rent. Free NYC building history search, with Yonkers and New Jersey coverage planned.",
     type: "website",
   },
 };

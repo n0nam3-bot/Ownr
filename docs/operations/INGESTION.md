@@ -1,6 +1,6 @@
 # Data Ingestion Operations
 
-The NYC HPD address connector is implemented as a live read-only query. It is not yet a bulk ingestion job and does not persist source payloads or normalized records into Neon. Yonkers and New Jersey ingestion connectors are not active.
+The NYC HPD and DOB address connectors are implemented as live read-only queries. They are not bulk ingestion jobs and do not persist source payloads or normalized records into Neon. Yonkers and New Jersey ingestion connectors are not active.
 
 ## Current NYC HPD read-only lookup
 
@@ -33,3 +33,17 @@ Do not mark the HPD source `connected` until the live Vercel deployment has succ
 ## Safety
 
 Respect robots/access restrictions, terms, rate limits, API keys, paid access, and personal-data laws. Never bypass Daniel's Law redactions or high-volume ACRIS restrictions. Do not scrape a web portal unless permitted and technically appropriate; document manual-source links instead.
+
+
+## NYC DOB read-only lookup
+
+The search service also queries four official DOB Open Data resources: DOB Complaints Received (`eabe-havv`), older DOB Violations/BIS civil penalties (`3h2n-5cm9`), DOB Safety Violations/DOB NOW (`855j-jady`), and DOB ECB Violations/OATH summonses (`6bgk-3dad`). It searches by HPD-linked BINs where available and can use normalized address matching where needed. DOB complaints are not proof of substantiated conditions. Older and newer civil-penalty feeds may overlap, so the UI keeps the source families separate and does not sum them into a unique count. Each query is capped at 750 records and cached for ten minutes. Source-specific retrieval failures remain `unavailable`, not zero.
+
+Do not mark the DOB source `connected` until live Vercel searches confirm address/BIN matches, response schemas, source statuses, freshness and rate-limit behavior.
+
+
+## DOB query association rule
+
+- For DOB Complaints Received, older DOB Violations, and DOB Safety Violations, use the subject-building address fields published by each source and include HPD-linked BIN values when available.
+- For DOB ECB Violations, query only by HPD-linked subject-building BIN. `respondent_house_number`, `respondent_street`, and related respondent fields identify a cited party and must not be treated as the subject property's address. If no BIN is available, mark ECB as `not_searched` and disclose the reason.
+- Preserve ECB status, hearing date, service date, severity, and violation type. Do not convert ECB status into HPD's open/closed vocabulary.

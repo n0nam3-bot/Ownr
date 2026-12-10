@@ -1,4 +1,4 @@
-# NYC HPD renter-search connector
+# NYC renter-search connectors
 
 ## Active sources and matching
 
@@ -40,3 +40,21 @@ Public Socrata queries do not require an app token. If Ownr's Vercel outbound tr
 ## Verification status
 
 Unit tests use mocked Socrata responses to verify address parsing, building-index joins, direct address fallback, complaint grouping, hazard classes, caps, and source failures. The external live query has not yet been exercised from the deployed Ownr environment. Keep `nyc-hpd-open-data` at `in_progress` until live Vercel requests and data freshness have been verified.
+
+
+## Supplemental NYC DOB complaints and enforcement
+
+`src/lib/jurisdictions/nyc/dob.mjs` performs live, read-only searches against four NYC Department of Buildings datasets:
+
+| Dataset | ID | Record meaning | Publisher cadence |
+|---|---|---|---|
+| DOB Complaints Received | `eabe-havv` | Complaints received by DOB, including reports originating from 311 or entered by DOB staff | Daily |
+| DOB Violations | `3h2n-5cm9` | Older civil penalties issued in the Buildings Information System (BIS) | Weekdays |
+| DOB Safety Violations | `855j-jady` | Newer civil penalties issued or payable in DOB NOW | Daily |
+| DOB ECB Violations | `6bgk-3dad` | DOB summonses adjudicated by OATH/ECB | Weekdays |
+
+The connector matches HPD-linked BIN values when available and also includes exact normalized house-number/street matching for DOB complaints, older BIS violations, and DOB NOW safety violations, whose schemas publish the subject building address. ZIP is applied only where that dataset publishes a ZIP field. ECB summonses are associated with the subject building only through an HPD-linked BIN. The ECB dataset's respondent address fields identify a cited party and are not assumed to be the subject building address; without an HPD BIN the ECB source is marked `not_searched`. The query limit is 750 rows per dataset for one address search; results are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
+
+DOB complaints are reports, not proof that the agency substantiated a condition. The complaint feed includes reports from 311 and staff-entered complaints. Legacy civil penalties, newer DOB NOW safety violations, and OATH/ECB summonses remain separate in the UI; their statuses are not translated into an HPD open/closed classification. NYC Open Data notes possible overlap between older BIS and newer DOB NOW civil-penalty feeds, so Ownr does not sum those records as unique violations.
+
+All DOB records and source statuses remain separate from HPD's housing-maintenance violations and complaints. A missing row does not prove that no agency record exists. The DOB connector remains `in_progress` until deployed Vercel queries and representative BIN/address matches are verified.

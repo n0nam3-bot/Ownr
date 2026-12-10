@@ -7,7 +7,7 @@ Ownr is a free public housing-history research tool for renters in New York City
 
 ## Current stage
 
-The current code includes a live, read-only NYC HPD renter search. It begins with HPD's Buildings Subject to HPD Jurisdiction index and joins housing-code violations and complaint problems by building ID. If the monthly building index misses an address or is unavailable, it also queries the daily condition datasets directly by address. The visitor experience leads with open violations, Class B/C hazard counts, HPD rent-impairing flags, distinct complaint IDs, problem records, dates, source links, and explicit unavailable/cap warnings. Registration contacts, ownership, and LLC research are deferred. Core search is free, with no visitor account, subscription, paid report, or paywall. The connector remains pending deployed verification and does not persist records into Neon. Yonkers and New Jersey live search remain future phases. No sample property data is shown.
+The current code includes live, read-only NYC HPD and supplemental Department of Buildings (DOB) renter searches. HPD search begins with Buildings Subject to HPD Jurisdiction and joins housing-code violations and complaint problems by building ID. If the monthly building index misses an address or is unavailable, it also queries the daily condition datasets directly by address. DOB adds separate datasets for complaints received, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses. Address matching is used only where a dataset contains the subject building address; ECB summonses are associated with a building only through an HPD-linked BIN, never by respondent address. The visitor experience leads with open violations, Class B/C hazard counts, HPD rent-impairing flags, distinct complaint IDs, problem records, dates, source links, and explicit unavailable/cap warnings. Registration contacts, ownership, and LLC research are deferred. DOB complaint, BIS civil penalty, DOB NOW safety, and OATH/ECB records are shown as distinct source families and may overlap. Core search is free, with no visitor account, subscription, paid report, or paywall. Both agency connectors remain pending deployed verification and do not persist records into Neon. ECB summonses are matched only with an HPD-linked subject-building BIN; respondent addresses are not treated as building addresses. Yonkers and New Jersey live search remain future phases. No sample property data is shown.
 
 ## Stack
 
@@ -15,7 +15,11 @@ The current code includes a live, read-only NYC HPD renter search. It begins wit
 - React and Tailwind CSS
 - Neon PostgreSQL (planned for later durable ingestion; not required for current read-only search)
 - MapLibre (planned after verified geographic data is available)
-- Vercel (planned hosting)
+- Vercel (recommended application hosting; connect the GitHub repository for automatic `main` deployments)
+
+## Hosting
+
+Ownr is a full-stack Next.js application. Host the application on Vercel, not GitHub Pages. The installed GitHub Actions ZIP importer only validates, extracts, and commits uploaded source files; it does not publish the website. After connecting `n0nam3-bot/Ownr` to a Vercel project and selecting `main` as the production branch, each successful ZIP-import commit to `main` can trigger a Vercel production deployment automatically. See `docs/operations/HOSTING.md`.
 
 ## Local development
 

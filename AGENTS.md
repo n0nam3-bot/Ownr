@@ -9,6 +9,7 @@
 - Complaints are not verified violations. Agent/registered-contact matches are not ownership proof.
 - Respect Daniel's Law redactions and source restrictions, including ACRIS automated-access restrictions.
 - Keep all secrets in server-side environment variables. Never put database credentials in `NEXT_PUBLIC_*` variables.
-- Keep the public search experience usable without authentication; do not add sign-in walls to basic public information.
+- Keep the public search experience free and usable without authentication; do not add sign-in walls, subscriptions, paid reports, or paywalls to basic public information.
+- The renter-search path queries NYC HPD complaints/violations and supplemental NYC DOB complaints/enforcement records. Preserve each agency's record meanings and statuses. ECB summonses must be matched only through a verified subject-building BIN; never use respondent addresses as building addresses. Defer registrations, owner contacts, LLC/entity research, and portfolios until housing-history coverage is dependable.
 - Ordinary update ZIPs must be delta-only and must exclude `.github/workflows/` and uploaded ZIPs.
 - Run `npm test`, `npm run typecheck`, and `npm run build` when dependencies and network are available. Report unavailable checks honestly.

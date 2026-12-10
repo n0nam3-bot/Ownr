@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 
 const regions = [
-  { value: "all", label: "All areas" },
+  { value: "all", label: "All available areas (NYC live now)" },
   { value: "nyc", label: "New York City" },
   { value: "yonkers", label: "Yonkers" },
   { value: "new_jersey", label: "New Jersey" },
@@ -15,7 +15,7 @@ const regions = [
 export function SearchForm() {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [region, setRegion] = useState("all");
+  const [region, setRegion] = useState("nyc");
   const [error, setError] = useState("");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,13 +35,13 @@ export function SearchForm() {
       <div className="search-input-wrap">
         <Search className="search-symbol" size={21} strokeWidth={1.8} />
         <label className="visually-hidden" htmlFor="property-query">
-          NYC street address with house number and street name
+          Building street address with house number and street name
         </label>
         <input
           id="property-query"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Enter a NYC street address with house number and street name"
+          placeholder="Enter a building address (street, borough, ZIP)"
           autoComplete="off"
         />
       </div>

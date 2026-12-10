@@ -10,10 +10,10 @@ export default function AboutPage() {
         <div className="page-shell subpage-shell about-shell">
           <Link href="/" className="back-link"><ArrowLeft size={15} /> Back to Ownr</Link>
           <span className="section-kicker">ABOUT THE PROJECT</span>
-          <h1>Public records.<br /><em>Clearer connections.</em></h1>
-          <p>Ownr is an independent property research platform being developed for New York City, Yonkers, and New Jersey. Its goal is to make fragmented public property records easier to search and understand without overstating what those records prove.</p>
-          <div className="about-principle"><ShieldCheck size={24} /><div><strong>Evidence before inference.</strong><p>Every ownership or entity relationship must be supported by cited records. Shared addresses, agents, or contacts alone are not proof of common ownership.</p></div></div>
-          <p className="subpage-disclaimer">Ownr is not a government agency, law firm, title company, or consumer reporting agency. It is not a substitute for legal advice, a title search, or confirmation from the official record custodian.</p>
+          <h1>Check the record.<br /><em>Before you move in.</em></h1>
+          <p>Ownr is an independent, free public-record research tool being developed for renters across New York City, Yonkers, and New Jersey. Its first priority is making building-level housing complaints and violations easier to find before someone commits to a rental.</p>
+          <div className="about-principle"><ShieldCheck size={24} /><div><strong>Free public access.</strong><p>Core building searches are intended to remain free for visitors, with no account requirement, paid report, subscription, or paywall. Ownr uses public government records and links visitors back to the source agency.</p></div></div>
+          <p className="subpage-disclaimer">A complaint is a report, not proof that a condition exists. An open violation is active in the agency's records, but does not confirm whether the physical condition has since been corrected. Ownr does not grade a building or replace an in-person inspection, official record review, or legal advice.</p>
         </div>
       </main>
     </>

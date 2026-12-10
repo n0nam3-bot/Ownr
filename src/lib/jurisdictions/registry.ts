@@ -15,7 +15,7 @@ export const jurisdictions: Jurisdiction[] = [
     shortName: "NYC",
     region: "Bronx · Brooklyn · Manhattan · Queens · Staten Island",
     coverageNote:
-      "Live on-demand renter search begins with HPD’s Buildings Subject to HPD Jurisdiction index, then retrieves complaints and violations. If the monthly building index misses an address, it searches the two daily condition datasets directly. This is not every NYC building. Bulk ingestion, DOB condition records, owner/LLC search, ACRIS, and persistent portfolios are deferred.",
+      "Live on-demand renter search uses HPD’s Buildings Subject to HPD Jurisdiction index, HPD violations and complaints, plus supplemental DOB complaints, BIS civil penalties, DOB NOW safety violations and OATH/ECB summonses. HPD also has a direct address fallback when the monthly building index misses. This is not every NYC building; DOB record families have distinct meanings and may overlap. Bulk ingestion, owner/LLC search, ACRIS and persistent portfolios are deferred.",
   },
   {
     id: "yonkers",

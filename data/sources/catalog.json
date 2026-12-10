@@ -20,6 +20,25 @@
     "integrationStatus": "in_progress"
   },
   {
+    "id": "nyc-dob-open-data",
+    "jurisdiction": "nyc",
+    "name": "NYC Department of Buildings Open Data",
+    "category": "building_complaints_and_enforcement",
+    "officialUrl": "https://www.nyc.gov/site/buildings/dob/dob-data.page",
+    "access": "socrata_public_api",
+    "refreshCadence": "DOB Complaints Received: daily; DOB Safety Violations: daily; older DOB Violations and DOB ECB Violations: weekdays, as published by NYC Open Data.",
+    "coverage": "Free read-only visitor lookup for DOB complaints received, older BIS civil penalties, newer DOB NOW safety violations, and OATH/ECB summonses. HPD-linked BINs are used to associate enforcement records with the searched building. DOB complaint, legacy violation, and safety violation datasets may also be queried by normalized address where their own schema provides the building address.",
+    "limitations": [
+      "DOB complaints include reports received by DOB, including reports originating from 311 or entered by DOB staff. A complaint is not proof that a violation was found or that a condition exists today.",
+      "DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses are separate record types with different procedures and status meanings. Preserve each source status rather than translating all records into a single open/closed property condition label.",
+      "NYC Open Data states that some civil penalties may appear in both the older DOB Violations and newer DOB Safety Violations datasets. Do not sum raw rows as unique violations without deduplication against official identifiers.",
+      "ECB summons records are associated to the searched building only through an HPD-linked BIN. Respondent addresses identify cited parties and are not used as building addresses; if HPD has no BIN, the ECB dataset is marked not searched.",
+      "Each DOB dataset query is capped at 750 rows per address lookup. Reaching a cap may mean additional records exist.",
+      "The connector is a read-only query and does not persist records into Neon. A missing row is not proof that the agency has no record."
+    ],
+    "integrationStatus": "in_progress"
+  },
+  {
     "id": "nyc-hpd-online",
     "jurisdiction": "nyc",
     "name": "NYC HPD Online",

@@ -39,3 +39,10 @@
 - A shared agent/contact/address is not proof of common ownership.
 - A deed grantee/party is not automatically the current owner; subsequent records and dates must be considered.
 - Respect Daniel's Law redactions in New Jersey and source-specific access restrictions such as ACRIS automated-access limits.
+
+
+## Hosting and delivery separation
+
+- Host the full-stack Next.js application on Vercel. Do not use GitHub Pages for the current server-rendered pages and API route handlers.
+- The installed GitHub Actions ZIP importer only validates, extracts, and commits source files; it does not publish the website. Vercel Git integration is responsible for deployments from `main` after the owner connects the repository and verifies the production project.
+- Do not add `pages.yml` or a second hosting workflow. Keep the import and hosting responsibilities separate.

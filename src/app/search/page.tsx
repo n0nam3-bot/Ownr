@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NycHpdProperty } from "@/lib/jurisdictions/nyc/hpd.mjs";
+import type { NycDobSearchResult } from "@/lib/jurisdictions/nyc/dob.mjs";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -334,6 +335,94 @@ function PropertyResult({
   );
 }
 
+function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | undefined }) {
+  if (!records || records.status !== "success") return null;
+  const complaintRows = records.complaints.slice(0, 10);
+  const violationRows = [
+    ...records.legacyViolations.map((row) => ({
+      key: `legacy-${row.id ?? row.violationNumber ?? row.issueDate}`,
+      title: `DOB violation${row.violationNumber ? ` #${row.violationNumber}` : ""}`,
+      status: row.dispositionDate ? "Disposition date recorded" : "No disposition date listed",
+      description: [row.violationType, row.description, row.dispositionComments].filter(Boolean).join(" · "),
+      date: row.issueDate,
+      source: "DOB BIS civil penalty",
+    })),
+    ...records.safetyViolations.map((row) => ({
+      key: `safety-${row.id ?? row.issueDate}`,
+      title: `DOB NOW safety violation${row.violationNumber ? ` #${row.violationNumber}` : ""}`,
+      status: row.status ?? "Status not stated",
+      description: [row.violationType, row.remarks, row.deviceType ? `Device: ${row.deviceType}` : null].filter(Boolean).join(" · "),
+      date: row.issueDate,
+      source: "DOB NOW",
+    })),
+    ...records.ecbViolations.map((row) => ({
+      key: `ecb-${row.id ?? row.issueDate}`,
+      title: `OATH/ECB summons${row.violationNumber ? ` #${row.violationNumber}` : ""}`,
+      status: row.status ?? "Status not stated",
+      description: [row.severity ? `Severity: ${row.severity}` : null, row.violationType, row.dobViolationNumber ? `DOB violation #${row.dobViolationNumber}` : null].filter(Boolean).join(" · "),
+      date: row.issueDate,
+      source: "OATH/ECB",
+    })),
+  ].sort((left, right) => (Date.parse(right.date ?? "") || 0) - (Date.parse(left.date ?? "") || 0));
+  const complaintLinks = records.sourceLinks.complaints;
+  const hasAnyRows = complaintRows.length > 0 || violationRows.length > 0;
+  const sourceStatuses = Object.values(records.sources);
+  const allUnavailable = sourceStatuses.length > 0 && sourceStatuses.every((source) => source.status === "unavailable");
+  const hasUnavailableSource = sourceStatuses.some((source) => source.status === "unavailable");
+
+  return (
+    <section className="result-subsection dob-history-section">
+      <div className="result-subsection-heading">
+        <h3>Additional NYC Department of Buildings records</h3>
+        <span>Supplemental public history</span>
+      </div>
+      <p className="evidence-caveat">DOB records are separate from HPD housing-maintenance records. DOB complaints include reports received by the agency; DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses have different procedures and status meanings. They are not interchangeable with HPD violations.</p>
+      {allUnavailable ? (
+        <p className="empty-subsection">NYC DOB sources could not be retrieved for this search. This is unknown, not zero. Review HPD records above and retry later.</p>
+      ) : !hasAnyRows && hasUnavailableSource ? (
+        <p className="empty-subsection">Some DOB sources could not be retrieved, and the sources that responded returned no matching rows. This is an incomplete search, not a finding that the building has no DOB history. Review each source status below and retry later.</p>
+      ) : !hasAnyRows ? (
+        <p className="empty-subsection">No matching rows were returned from the DOB datasets that were queried. This does not establish that no other building or agency records exist.</p>
+      ) : (
+        <div className="condition-columns">
+          <div className="condition-list complaint-list">
+            <h4><CircleAlert size={15} /> DOB complaints received</h4>
+            {records.complaints.length ? (
+              <>
+                {complaintRows.map((row) => (
+                  <ConditionRow
+                    key={row.id ?? `${row.dateEntered}-${row.category}`}
+                    title={`${row.category ? `Category ${row.category}` : "DOB building complaint"}${row.id ? ` · #${row.id}` : ""}`}
+                    status={row.status ?? "Status not stated"}
+                    description={[row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null, row.dispositionDate ? `Disposition date: ${displayDate(row.dispositionDate)}` : null, row.inspectionDate ? `Inspection date: ${displayDate(row.inspectionDate)}` : null].filter(Boolean).join(" · ") || null}
+                    dateLabel={`Entered ${displayDate(row.dateEntered)}${row.unit ? ` · Unit ${row.unit}` : ""}`}
+                  />
+                ))}
+                {records.complaints.length > complaintRows.length && <details className="remaining-records"><summary>View {(records.complaints.length - complaintRows.length).toLocaleString()} more DOB complaint records</summary>{records.complaints.slice(complaintRows.length).map((row) => <ConditionRow key={row.id ?? `${row.dateEntered}-${row.category}`} title={`${row.category ? `Category ${row.category}` : "DOB building complaint"}${row.id ? ` · #${row.id}` : ""}`} status={row.status ?? "Status not stated"} description={[row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null, row.dispositionDate ? `Disposition date: ${displayDate(row.dispositionDate)}` : null, row.inspectionDate ? `Inspection date: ${displayDate(row.inspectionDate)}` : null].filter(Boolean).join(" · ") || null} dateLabel={`Entered ${displayDate(row.dateEntered)}${row.unit ? ` · Unit ${row.unit}` : ""}`} />)}</details>}
+              </>
+            ) : <p className="empty-subsection">No DOB complaint rows were returned.</p>}
+            <SourceLink href={complaintLinks}>Open DOB complaints dataset</SourceLink>
+          </div>
+          <div className="condition-list">
+            <h4><FileWarning size={15} /> DOB violations and summonses</h4>
+            {violationRows.length ? (
+              <>
+                {violationRows.slice(0, 10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || row.source} dateLabel={`${row.source} · Issued ${displayDate(row.date)}`} />)}
+                {violationRows.length > 10 && <details className="remaining-records"><summary>View {(violationRows.length - 10).toLocaleString()} more DOB enforcement records</summary>{violationRows.slice(10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || row.source} dateLabel={`${row.source} · Issued ${displayDate(row.date)}`} />)}</details>}
+              </>
+            ) : <p className="empty-subsection">No DOB violation or summons rows were returned.</p>}
+            <div className="search-source-links">
+              <SourceLink href={records.sourceLinks.legacyViolations}>Older DOB violations</SourceLink>
+              <SourceLink href={records.sourceLinks.safetyViolations}>DOB NOW safety violations</SourceLink>
+              <SourceLink href={records.sourceLinks.ecbViolations}>OATH/ECB summonses</SourceLink>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> }) {
   const entries = Object.entries(sources);
   if (!entries.length) return null;
@@ -401,7 +490,7 @@ export default async function SearchPage({
           <div className="search-results-head">
             <span className="section-kicker">FREE PUBLIC HOUSING-RECORD SEARCH</span>
             <h1>Check the building<br /><em>before you move in.</em></h1>
-            <p>Review reported housing problems and HPD violations from public records. No account, subscription, or payment is required.</p>
+            <p>Review reported housing problems, HPD violations, and supplemental DOB records from public sources. No account, subscription, or payment is required.</p>
           </div>
 
           {query && (
@@ -418,7 +507,7 @@ export default async function SearchPage({
             <section className="no-property-results">
               <div><Search size={22} /></div>
               <h2>Look up a building's housing history.</h2>
-              <p>Enter a New York City street address with a house number and street name. The live connector searches HPD's Buildings Subject to HPD Jurisdiction index, then retrieves available violations and complaint problem records. Yonkers and New Jersey searches are not connected yet.</p>
+              <p>Enter a New York City street address with a house number and street name. The live lookup searches HPD building, complaint, and violation records, then checks supplemental DOB complaints and enforcement datasets where the property can be matched reliably. Yonkers and New Jersey searches are not connected yet.</p>
               <Link href="/#search" className="solid-link">Start a free search <ArrowUpRight size={15} /></Link>
             </section>
           )}
@@ -434,8 +523,8 @@ export default async function SearchPage({
           {result?.status === "success" && (
             <>
               <section className="live-search-status">
-                <div><CheckCircle2 size={17} /> NYC HPD public records checked</div>
-                <p>Ownr first matches the address against HPD's broader Buildings Subject to HPD Jurisdiction index, then retrieves available housing-code violations and reported complaint problems by HPD Building ID. Complaint counts are grouped by unique complaint ID rather than counting each problem row as a separate complaint. HPD rent-impairing flags are shown where the violation dataset provides them.</p>
+                <div><CheckCircle2 size={17} /> NYC public building-condition records checked</div>
+                <p>Ownr checks HPD housing-maintenance records and supplemental Department of Buildings complaints, civil penalties, safety violations, and OATH/ECB summonses. Each agency record type is kept separate because its definitions and status meanings differ. ECB summonses are matched only by the searched building's HPD-linked BIN; respondent addresses are never treated as the building address. These are live public-source lookups, not a complete building inspection or a guarantee of current conditions.</p>
               </section>
 
               {result.message && (
@@ -472,12 +561,14 @@ export default async function SearchPage({
                   ) : (
                     <>
                       <h2>No matching HPD building record was returned.</h2>
-                      <p>This does not establish that the property does not exist or has no housing history. The HPD Buildings Subject to HPD Jurisdiction index is not a directory of every NYC building and is updated monthly. Check the address spelling or use the official source directly.</p>
+                      <p>This does not establish that the property does not exist or has no housing history. DOB records, when returned below, are shown separately and are not a substitute for an HPD building match. The HPD Buildings Subject to HPD Jurisdiction index is not a directory of every NYC building and is updated monthly.</p>
                     </>
                   )}
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>
                 </section>
               )}
+
+              <DobAgencyHistory records={result.dob} />
 
               <SourceStatusPanel sources={sources} />
 
@@ -489,6 +580,10 @@ export default async function SearchPage({
                     <SourceLink href="https://data.cityofnewyork.us/d/kj4p-ruqc">HPD building index</SourceLink>
                     <SourceLink href="https://data.cityofnewyork.us/d/wvxf-dwi5">HPD violations</SourceLink>
                     <SourceLink href="https://data.cityofnewyork.us/d/ygpa-z7cr">HPD complaints</SourceLink>
+                    <SourceLink href="https://data.cityofnewyork.us/d/eabe-havv">DOB complaints</SourceLink>
+                    <SourceLink href="https://data.cityofnewyork.us/d/3h2n-5cm9">DOB violations</SourceLink>
+                    <SourceLink href="https://data.cityofnewyork.us/d/855j-jady">DOB safety violations</SourceLink>
+                    <SourceLink href="https://data.cityofnewyork.us/d/6bgk-3dad">DOB ECB violations</SourceLink>
                   </div>
                 </section>
               )}

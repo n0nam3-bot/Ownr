@@ -18,8 +18,10 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Surface HPD's `RentImpairing` flag and count open rent-impairing violations separately.
 - [x] Increase condition-record retrieval to 5,000 rows per dataset query and flag when the cap is reached.
 - [x] Cache repeated NYC Open Data requests for ten minutes to reduce API traffic.
-- [ ] Verify live deployed queries and real field values against the three active HPD datasets (building index, violations, complaints), including the `rentimpairing` field.
-- [ ] Add additional NYC building-condition sources where structured public access and field semantics can be verified (DOB safety/civil violations, ECB summonses, DOB complaints and permits).
+- [ ] Verify live deployed queries and real field values against the active HPD datasets (building index, violations, complaints), including the `rentimpairing` field.
+- [x] Add supplemental NYC DOB complaints, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as separate read-only source families; keep status semantics and duplicate caveats intact.
+- [ ] Verify deployed DOB source queries and real address/BIN matches against live NYC Open Data.
+- [ ] Add DOB permits and inspection records after source audit.
 - [ ] Add address matching/reconciliation for range buildings, alternate address spellings, and complaint/violation records without linked Building IDs.
 - [x] Let visitors expand beyond the first ten violation and complaint records up to the current source response cap.
 - [ ] Build a complete, readable history timeline with source-backed pagination/continuation for buildings with extensive records.

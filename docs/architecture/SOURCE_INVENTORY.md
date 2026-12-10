@@ -5,6 +5,7 @@ The machine-readable inventory lives in `data/sources/catalog.json`. Some source
 | Jurisdiction | Source | Data families | Material limitation |
 |---|---|---|---|
 | NYC | HPD Open Data | Live renter search through HPD building index, housing-code violations, and complaint problems | Buildings Subject to HPD Jurisdiction `kj4p-ruqc` (monthly), violations `wvxf-dwi5` (daily), complaints/problems `ygpa-z7cr` (daily). If the monthly building index misses an address or is unavailable, Ownr searches both condition datasets directly by address. Registration/contact datasets are deferred from the renter path. Complaints are not verified violations. HPD's Rent-Impairing flag is surfaced as a source field when provided. Lookup is read-only and does not yet persist records. |
+| NYC | Department of Buildings Open Data | DOB complaints received, older BIS civil penalties, DOB NOW safety violations, OATH/ECB summonses | Daily / weekday sources queried live by BIN or normalized address when the source schema contains the subject building address. DOB complaints are reports; civil penalties, safety violations, and summonses have distinct semantics. Older and newer civil-penalty datasets may overlap. ECB summonses are matched only by an HPD-linked BIN; respondent addresses are not treated as building addresses. Read-only and capped at 750 rows per dataset/query. |
 | NYC | HPD Online | Individual building profile | Official lookup; connector/API method still needs validation. |
 | NYC | ACRIS | Recorded deeds, mortgages, land records | ACRIS covers Manhattan, Queens, Bronx, Brooklyn, not Staten Island; NYC DOF restricts high-volume automated access. |
 | NYC | DOF Property Data | Assessment and tax information | Values are tax-year-specific and not interchangeable. |
@@ -56,3 +57,15 @@ Do not change a source to `connected` merely because a link opens or a one-time 
 - Source responses are cached for ten minutes in the Next.js server fetch cache to reduce repeat traffic. Basic lookup does not require an NYC Open Data app token; `NYC_OPEN_DATA_APP_TOKEN` remains optional.
 - Core search and public results must remain free and accountless.
 - The NYC connector remains `in_progress` until the deployed application has been checked against the live datasets.
+
+
+## NYC DOB connector implementation notes (2026-12-10)
+
+- Code: `src/lib/jurisdictions/nyc/dob.mjs`; type declarations: `dob.d.mts`.
+- The live read-only connector queries four official datasets: DOB Complaints Received (`eabe-havv`), DOB Violations (`3h2n-5cm9`), DOB Safety Violations (`855j-jady`), and DOB ECB Violations (`6bgk-3dad`).
+- When an HPD building result includes a BIN, the same query also searches by BIN. If no BIN is available, the connector can match the normalized house number and street name; ZIP is added where the source provides a ZIP field.
+- DOB complaints remain separately labeled as complaints received by DOB. Their presence does not mean DOB substantiated the report.
+- Legacy civil penalties, DOB NOW safety violations, and OATH/ECB summonses are displayed as separate record families. Preserve source status and disposition fields; do not infer a single open/closed state from an absent disposition date.
+- NYC Open Data notes possible overlap between older DOB Violations and DOB Safety Violations. The UI keeps those rows separate and does not add their counts as unique violations.
+- Each dataset request is capped at 750 rows, cached for ten minutes, and uses the optional server-only `NYC_OPEN_DATA_APP_TOKEN`.
+- DOB connector remains `in_progress` until live Vercel queries, returned values, source freshness, and representative address matches are verified.

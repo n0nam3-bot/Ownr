@@ -8,7 +8,7 @@ The initial workflow is installed at `.github/workflows/import-zip.yml`. It was 
 2. Upload the ZIP under `uploads/` through GitHub's web interface.
 3. Confirm the `Import Ownr ZIP uploads` GitHub Actions run completes successfully.
 4. Verify the importer removed the uploaded ZIP, preserved `uploads/.gitkeep`, committed the extracted files, and did not change protected workflow paths.
-5. Compare the new commit's changed-file manifest against `docs/operations/LAST_DELIVERY.json` before proceeding.
+5. Compare the new commit's changed-file manifest against `docs/operations/LAST_DELIVERY.json` before proceeding. Treat a recorded base SHA as traceability only, never as an import gate.
 
 Do not upload the whole repository, a previous delivery ZIP, or any `.github/workflows/` files in an ordinary update ZIP. Workflow changes must be installed separately.
 

@@ -30,7 +30,7 @@ The initial migration is `database/migrations/0001_initial_schema.sql`; seed the
 
 ## Current read-only search shape
 
-The NYC HPD search route currently presents source rows directly from live Socrata queries. It does not write these rows into the canonical schema. Child lookups expose `retrieved`, `unavailable`, and `not_queried` states; row counts are capped query results, not lifetime totals. The planned persistent ingestion must preserve the source dataset ID, source row identifier, raw payload, observed timestamp, and the exact `registrationid`/`buildingid` joins before creating normalized `properties`, `entities`, `property_entity_links`, and `building_conditions` records.
+The NYC renter search currently presents HPD and DOB source rows directly from live Socrata queries. It does not write these rows into the canonical schema. Child lookups expose `retrieved`, `unavailable`, and `not_searched` states; row counts are capped query results, not lifetime totals. The planned persistent ingestion must preserve the source dataset ID, source row identifier, raw payload, observed timestamp, and exact publisher joins (HPD `buildingid`/`building_id`; DOB BIN or source-specific subject-building address) before creating normalized `properties` and `building_conditions` records. DOB complaints, BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses remain separate source families. ECB summonses require a subject-building BIN; respondent address fields are not property join keys.
 
 
 ## HPD registration contact roles

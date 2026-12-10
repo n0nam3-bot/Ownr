@@ -25,7 +25,10 @@ Secondary work, after the renter-focused experience is reliable, may include:
 
 ### New York City
 - All five boroughs.
-- HPD buildings, multiple-dwelling registrations and contacts, complaints, violations, charges, and related datasets.
+- Renter-first condition history: HPD Buildings Subject to HPD Jurisdiction, housing complaints/problems, and housing-code violations.
+- Supplemental Department of Buildings records: DOB complaints received, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses.
+- ECB summonses must only be associated to a subject building using a verified BIN; respondent mailing/contact addresses must never be treated as the building address.
+- Multiple-dwelling registrations and contacts, charges, and other ownership datasets are secondary research, deferred until the renter-history phase is reliable.
 - ACRIS records for Manhattan, Queens, the Bronx, and Brooklyn.
 - Richmond County Clerk records for Staten Island; ACRIS does not cover Staten Island.
 - Department of Finance property, tax, and assessment information.
@@ -63,7 +66,7 @@ Secondary work, after the renter-focused experience is reliable, may include:
 
 **Build first:**
 - Free, public address search with no account required.
-- Building profiles centered on housing complaints, verified violations, inspections, and enforcement history.
+- Building profiles centered on housing complaints, official violations, inspections, and enforcement history. Keep HPD, DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses as distinct source families.
 - Clear distinction between complaints, individual reported problem rows, violations, closed records, open records, and unavailable sources.
 - Hazard classification and source-specific status descriptions where the agency publishes them.
 - Dates, source update status, original record links, and query-cap disclosures.
@@ -84,7 +87,7 @@ Initial stack:
 - React and Tailwind CSS.
 - Neon PostgreSQL; spatial extensions can be enabled when the geographic ingestion work is ready.
 - MapLibre for maps when sourced coordinates/geometry are available.
-- Vercel hosting.
+- Vercel hosting for the full-stack Next.js app. GitHub Actions ZIP import is only the source-code import/commit mechanism; do not add GitHub Pages hosting or `pages.yml` for the current server-rendered app and API routes.
 - Jurisdiction-specific ingestion connectors and shared normalization/entity-resolution services.
 
 Keep these concerns separated:

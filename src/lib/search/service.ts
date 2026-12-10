@@ -1,20 +1,27 @@
 import type { JurisdictionId } from "@/lib/data-sources/catalog";
 import { HpdSourceError, searchNycHpdAddress } from "@/lib/jurisdictions/nyc/hpd.mjs";
+import { searchNycDobAddress } from "@/lib/jurisdictions/nyc/dob.mjs";
 
 export type SearchRegion = "all" | JurisdictionId;
 
 export async function runPropertySearch(query: string, region: SearchRegion) {
   if (region === "nyc" || region === "all") {
     const result = await searchNycHpdAddress(query);
+    const dob = result.status === "success"
+      ? await searchNycDobAddress(query, { buildingBins: result.results.map((property) => property.bin).filter((value): value is string => Boolean(value)) })
+      : null;
     return {
       ...result,
+      dob,
+      sources: { ...(result.sources ?? {}), ...(dob?.sources ?? {}) },
+      limitations: [...(result.limitations ?? []), ...(dob?.limitations ?? [])],
       region,
       coverage: {
         searched: ["nyc"],
         notConnected: region === "all" ? ["yonkers", "new_jersey"] : [],
       },
       message: region === "all"
-        ? "NYC HPD records were checked. Yonkers and New Jersey connectors are not active yet."
+        ? "NYC HPD and Department of Buildings records were checked. Yonkers and New Jersey connectors are not active yet."
         : undefined,
     };
   }

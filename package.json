@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
-  "description": "Free renter-focused housing complaints and violation history for NYC, with Yonkers and New Jersey planned.",
+  "description": "Free renter-focused HPD and DOB complaints and enforcement history for NYC, with Yonkers and New Jersey planned.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

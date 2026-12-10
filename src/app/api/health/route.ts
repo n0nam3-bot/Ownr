@@ -9,7 +9,10 @@ export async function GET() {
     application: "Ownr",
     release: APP_RELEASE,
     databaseConfigured: Boolean(process.env.DATABASE_URL),
-    propertySearch: "not_connected",
+    propertySearch: { status: "configured_unverified", mode: "read_only", sources: ["NYC HPD", "NYC DOB"] },
+    supportedJurisdictions: ["nyc"],
+    plannedJurisdictions: ["yonkers", "new_jersey"],
+    freePublicSearch: true,
     timestamp: new Date().toISOString(),
   });
 }
