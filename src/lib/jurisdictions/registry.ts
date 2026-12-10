@@ -15,7 +15,7 @@ export const jurisdictions: Jurisdiction[] = [
     shortName: "NYC",
     region: "Bronx · Brooklyn · Manhattan · Queens · Staten Island",
     coverageNote:
-      "HPD registrations, contacts, building conditions, and land records are catalogued; structured ingestion is not yet active.",
+      "Live on-demand address lookup is implemented for HPD registrations, registration contacts, complaints, and violations. Bulk ingestion, owner/LLC search, ACRIS, and persistent portfolios are not yet active.",
   },
   {
     id: "yonkers",

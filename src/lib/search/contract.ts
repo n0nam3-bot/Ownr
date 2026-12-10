@@ -6,12 +6,8 @@ export type PropertySearchRequest = {
 };
 
 export type SearchAvailability =
-  | { status: "available"; results: never[] }
-  | {
-      status: "not_connected";
-      message: string;
-      jurisdictions: JurisdictionId[];
-    };
+  | { status: "success" | "partial"; results: unknown[] }
+  | { status: "not_connected" | "invalid_query"; message: string; jurisdictions: JurisdictionId[] };
 
 export const CONNECTORS_NOT_READY_MESSAGE =
-  "Ownr's public-record connectors are not live yet. No property results have been generated. You can use the official source links in the coverage guide while integrations are being built.";
+  "NYC HPD address search is implemented as a live read-only connector. Owner-name, LLC, parcel-only, Yonkers, and New Jersey searches are still being developed. No sample property records are used.";

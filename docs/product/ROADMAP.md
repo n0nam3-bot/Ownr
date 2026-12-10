@@ -1,25 +1,30 @@
 # Ownr Product Roadmap
 
 ## Phase 0 — Bootstrap and repository foundation
-- [x] Confirm empty Ownr repository.
-- [x] Establish product instructions, app shell, source catalog, schema, tests, and handoff records.
-- [ ] Install the initial ZIP import workflow.
-- [ ] Import bootstrap ZIP and verify the GitHub Actions commit.
-- [ ] Connect Vercel and provision Neon; verify health endpoint and deployment.
+- [x] Confirm the Ownr repository and establish the initial project instructions, application shell, source catalog, schema, tests, and handoff records.
+- [x] Install the ZIP import workflow separately.
+- [x] Import the bootstrap ZIP and verify the successful GitHub Actions commit and ZIP cleanup.
+- [ ] Connect Vercel and provision Neon; verify the deployment, health endpoint, and database connection.
 
-## Phase 1 — NYC data foundation
-- [ ] Review HPD dataset schemas and identifiers for Buildings, Multiple Dwelling Registrations, and Registration Contacts.
-- [ ] Build repeatable HPD ingestion with raw-source preservation and import run telemetry.
-- [ ] Normalize NYC borough/block/lot and property addresses.
-- [ ] Build building profile and source-backed registration-contact roles.
-- [ ] Integrate HPD complaints and violations with distinct record types and statuses.
-- [ ] Add reconciliation tests and show source freshness.
+## Phase 1 — NYC HPD address-search preview
+- [x] Review the published HPD Multiple Dwelling Registrations and Registration Contacts schemas and identifiers.
+- [x] Review the published HPD Housing Maintenance Code Violations and Complaints/Problems datasets, keys, and update cadence.
+- [x] Implement address parsing, borough/ZIP filters, and exact house-number/street-name matching.
+- [x] Implement read-only Socrata lookups and identifier joins through `registrationid` and `buildingid`.
+- [x] Display latest processed registration, expiry date, HPD contact roles, violations, complaint problems, source links, and retrieval status.
+- [x] Keep complaints separate from violations and prevent unavailable/not-queried sources from being displayed as zero records.
+- [x] Add mocked connector tests for joins, registration selection, no-match behavior, and partial-source failure.
+- [ ] Deploy and verify live requests against all four HPD datasets; record response freshness and production results before marking the source connected.
+- [ ] Implement repeatable bulk ingestion with raw-source preservation, hashes, idempotency, and import-run telemetry.
+- [ ] Persist HPD building, registration, contact, violation, and complaint records into the canonical schema.
+- [ ] Add address normalization/reconciliation for range addresses and authoritative parcel identifiers.
 
 ## Phase 2 — NYC ownership and transaction records
 - [ ] Review ACRIS API/data access terms and rate restrictions; obtain approved bulk access if required.
-- [ ] Build a documented transaction-party timeline without claiming a deed party is always current owner.
+- [ ] Build a documented deed/mortgage transaction-party timeline without claiming a deed party is always current owner.
 - [ ] Link NYC Department of State business-entity records where legally and technically supported.
 - [ ] Implement explainable entity/portfolio matching with human review for ambiguous links.
+- [ ] Enable owner/LLC search across ingested HPD registrations and source-backed linked properties.
 
 ## Phase 3 — Yonkers
 - [ ] Validate Yonkers parcel/property viewer access and reusable data methods.

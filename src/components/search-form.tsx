@@ -35,13 +35,13 @@ export function SearchForm() {
       <div className="search-input-wrap">
         <Search className="search-symbol" size={21} strokeWidth={1.8} />
         <label className="visually-hidden" htmlFor="property-query">
-          Property address, owner, LLC, or parcel number
+          NYC street address with house number and street name
         </label>
         <input
           id="property-query"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Enter an address, owner, LLC, or parcel number"
+          placeholder="Enter a NYC street address with house number and street name"
           autoComplete="off"
         />
       </div>

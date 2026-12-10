@@ -1,6 +1,12 @@
 # Data Ingestion Operations
 
-No production ingestion connector is active in the bootstrap release.
+The NYC HPD address connector is implemented as a live read-only query. It is not yet a bulk ingestion job and does not persist source payloads or normalized records into Neon. Yonkers and New Jersey ingestion connectors are not active.
+
+## Current NYC HPD read-only lookup
+
+The search page currently queries the NYC Open Data Socrata resources documented in `src/lib/jurisdictions/nyc/README.md`. It joins registration records to contacts by `registrationid`, and to violations/complaint problems by `buildingid`. Query failure is reported as unavailable, and skipped child lookups are reported as not queried; neither is rendered as zero records. Displayed condition counts are limited to returned rows under connector caps. No database writes occur during public search.
+
+Do not mark the HPD source `connected` until the live Vercel deployment has successfully executed representative queries for each dataset and source freshness/response status has been verified.
 
 ## Connector lifecycle
 

@@ -21,8 +21,18 @@ The initial migration is `database/migrations/0001_initial_schema.sql`; seed the
 ## Design notes
 
 - Keep current and historical roles. Use `valid_from`, `valid_to`, and `is_current` only when the source justifies those values.
-- Preserve the raw source status and store normalized status separately.
+- Preserve the raw source status and store normalized status separately. An HPD violation marked open is active on HPD's records; do not infer that the physical condition remains present at the time of lookup.
 - ACRIS and county clerk transaction parties must be modeled as transaction roles; do not infer a current-owner state without reviewing sequence and effective dates.
 - Add jurisdiction-specific raw staging tables only when an actual connector requires them. Keep source payloads immutable or content-addressed.
 - Use `latitude` and `longitude` for the bootstrap. Enable PostGIS and add spatial indexes only after the selected Neon extension configuration is verified.
 - User accounts and saved searches are intentionally deferred from the first migration.
+
+
+## Current read-only search shape
+
+The NYC HPD search route currently presents source rows directly from live Socrata queries. It does not write these rows into the canonical schema. Child lookups expose `retrieved`, `unavailable`, and `not_queried` states; row counts are capped query results, not lifetime totals. The planned persistent ingestion must preserve the source dataset ID, source row identifier, raw payload, observed timestamp, and the exact `registrationid`/`buildingid` joins before creating normalized `properties`, `entities`, `property_entity_links`, and `building_conditions` records.
+
+
+## HPD registration contact roles
+
+NYC HPD contact `type` values are preserved semantically and normalized for display. `IndividualOwner`, `CorporateOwner`, and `JointOwner` are grouped as HPD-listed owner contacts; roles such as `Agent`, `HeadOfficer`, `Officer`, `Shareholder`, `SiteManager`, and `Lessee` remain separate. These remain registration roles, not independent proof of recorded or beneficial ownership.

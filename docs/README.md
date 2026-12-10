@@ -13,6 +13,7 @@
 - `architecture/DATA_MODEL.md` — canonical record and relationship model.
 - `../database/seeds/001_source_catalog.sql` — initial official source catalog seed.
 - `architecture/SOURCE_INVENTORY.md` — official sources, access limits, and integration state.
+- `../src/lib/jurisdictions/nyc/README.md` — NYC HPD read-only lookup, joins, field semantics, result limits, and verification state.
 - `architecture/ENTITY_RESOLUTION.md` — explainable identity and relationship matching.
 
 ## Operations

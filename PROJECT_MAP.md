@@ -21,7 +21,7 @@
 │   ├── operations/                   # Ingestion, quality, session and delivery logs
 │   └── product/                      # Roadmap and decisions
 ├── scripts/import_zip.py             # ZIP path validation/extraction helper
-├── tests/                            # Source catalog and ZIP path integrity tests
+├── tests/                            # Source catalog, NYC HPD connector, and ZIP path tests
 ├── src/
 │   ├── app/                          # Next.js routes, pages, API endpoints, global CSS
 │   ├── components/                   # Reusable Ownr UI components
@@ -29,10 +29,11 @@
 │       ├── data-sources/              # Catalog types and access
 │       ├── db/                        # Server-side Neon client
 │       ├── jurisdictions/             # Region registry and jurisdiction policies
-│       ├── search/                    # Search request contract / unavailable state
+│       │   └── nyc/                   # HPD Socrata adapter, data types, and address normalizer
+│       ├── search/                    # Cross-jurisdiction server search service/contract
 │       ├── release.ts                 # Application release marker
 │       └── entity-resolution/         # Explainable relationship matching (planned)
 └── uploads/                           # ZIP-import inbox (not included as source data)
 ```
 
-The GitHub import workflow is delivered separately at `.github/workflows/import-zip.yml` and must be installed before the first bootstrap ZIP can be extracted.
+The GitHub import workflow is installed at `.github/workflows/import-zip.yml`; ordinary update ZIPs must not contain workflow changes.

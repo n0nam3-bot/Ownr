@@ -27,7 +27,7 @@
 
 ## Current product boundary
 
-The bootstrap provides the Ownr interface and source catalog only. Search is intentionally unavailable until ingestion exists. No sample or illustrative property records may be represented as real records.
+The current application code includes an NYC HPD live read-only street-address lookup across Multiple Dwelling Registrations, Registration Contacts, Housing Maintenance Code Violations, and Housing Maintenance Code Complaints and Problems. It displays HPD registration expiry when supplied, and distinguishes retrieved, unavailable, and not-queried sources. Counts are capped query results, not lifetime totals. It does not persist records into Neon or provide owner/LLC/parcel search, bulk ingestion, or cross-property portfolios yet. Yonkers and New Jersey remain source-catalogued while connectors are developed. The NYC connector remains in progress until deployed live requests are verified. No sample or illustrative property records may be represented as real records.
 
 ## Decisions
 

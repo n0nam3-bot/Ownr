@@ -34,7 +34,7 @@ export default async function SourcesPage({
             {sources.map((source) => (
               <article className="catalog-source" key={source.id}>
                 <div className="catalog-source-main">
-                  <div className="catalog-source-top"><span className="catalog-region">{source.scopeLabel ?? jurisdictionLabels[source.jurisdiction]}</span><span className="catalog-status">CATALOGUED · NOT INGESTED</span></div>
+                  <div className="catalog-source-top"><span className="catalog-region">{source.scopeLabel ?? jurisdictionLabels[source.jurisdiction]}</span><span className="catalog-status">{source.integrationStatus.replaceAll("_", " ").toUpperCase()}</span></div>
                   <h2>{source.name}</h2>
                   <p>{source.coverage}</p>
                   <div className="catalog-meta"><strong>Access</strong><span>{source.access.replaceAll("_", " ")}</span><strong>Refresh</strong><span>{source.refreshCadence}</span></div>
@@ -44,7 +44,7 @@ export default async function SourcesPage({
               </article>
             ))}
           </div>
-          <div className="catalog-footnote">Catalog status means Ownr has documented the source. It does not mean that source records are already imported, searchable, or refreshed automatically.</div>
+          <div className="catalog-footnote">Catalog status describes integration progress, not legal or data completeness. A source may support a live read-only lookup without bulk ingestion or persistence; review each source’s coverage and limitations before relying on it.</div>
         </div>
       </main>
     </>

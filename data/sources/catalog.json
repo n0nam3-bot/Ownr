@@ -5,15 +5,17 @@
     "name": "NYC HPD Open Data",
     "category": "housing_records",
     "officialUrl": "https://www.nyc.gov/site/hpd/about/open-data.page",
-    "access": "open_data_portal",
-    "refreshCadence": "Dataset-specific; HPD states violation status files are updated daily.",
-    "coverage": "Buildings, multiple-dwelling registrations and contacts, complaints, violations, and related housing datasets.",
+    "access": "socrata_public_api",
+    "refreshCadence": "HPD Multiple Dwelling Registrations and Registration Contacts: monthly; Housing Maintenance Code Violations and Complaints/Problems: daily as published by HPD.",
+    "coverage": "Live on-demand address lookup is implemented against Multiple Dwelling Registrations, Registration Contacts, Housing Maintenance Code Violations, and Housing Maintenance Code Complaints and Problems. Results are joined by HPD registration and building identifiers; no bulk ingestion or persistent portfolio index is implemented yet.",
     "limitations": [
-      "Registration contacts are not automatically beneficial owners.",
-      "A complaint is a reported condition and is not proof that a violation was confirmed.",
-      "Violation status must be interpreted using the source status and relevant dates."
+      "The address lookup begins with the Multiple Dwelling Registrations dataset; a missing match does not prove a property is absent from other NYC records.",
+      "Registration contacts are shown using their HPD-listed role and are not independent proof of current deed ownership or beneficial ownership.",
+      "Complaints/Problems are reported conditions and are not verified violations; HPD violations are displayed separately.",
+      "This connector performs live read-only queries; it does not yet persist raw records into Neon or create cross-property ownership portfolios.",
+      "Public Socrata requests may be rate-limited; configure the optional server-side NYC_OPEN_DATA_APP_TOKEN in Vercel when available."
     ],
-    "integrationStatus": "catalogued"
+    "integrationStatus": "in_progress"
   },
   {
     "id": "nyc-hpd-online",
@@ -79,7 +81,7 @@
       "nyc",
       "yonkers"
     ],
-    "scopeLabel": "New York State \u00b7 NYC + Yonkers"
+    "scopeLabel": "New York State · NYC + Yonkers"
   },
   {
     "id": "njgin-parcels-modiv",

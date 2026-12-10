@@ -2,12 +2,12 @@
 
 Ownr is an evidence-led public property ownership and building research platform for New York City, Yonkers, and New Jersey.
 
-**Repository:** https://github.com/n0nam3-bot/Ownr  
+**Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 
 ## Current stage
 
-This is the initial application foundation. The responsive Ownr site, region coverage overview, source catalog, data-integrity rules, and initial database schema are established. Property search is intentionally not connected yet; no sample property data is shown.
+The Ownr application foundation and source catalog are established. The current code includes a live, read-only NYC HPD address lookup for building registrations, registration contacts, violations, and complaint problems. The connector is still in preview pending deployed Vercel verification; it does not persist records into Neon. Owner-name/LLC/parcel search, bulk ingestion, and live Yonkers/New Jersey search are not connected. No sample property data is shown.
 
 ## Stack
 
@@ -43,7 +43,7 @@ Review and apply `database/migrations/0001_initial_schema.sql`, then run `databa
 
 ## Source catalog
 
-`data/sources/catalog.json` identifies official sources and their limitations. `catalogued` means Ownr has documented a source; it does not mean records are imported or searchable. Read `docs/architecture/SOURCE_INVENTORY.md` before implementing a connector.
+`data/sources/catalog.json` identifies official sources, integration progress, and limitations. A live read-only lookup can be available while bulk ingestion and persistence remain incomplete. Read `docs/architecture/SOURCE_INVENTORY.md` and the applicable jurisdiction README before changing a connector.
 
 ## Data integrity
 
@@ -55,6 +55,6 @@ Review and apply `database/migrations/0001_initial_schema.sql`, then run `databa
 
 ## ZIP workflow
 
-The GitHub Actions importer is supplied separately as `.github/workflows/import-zip.yml`. Install it through the GitHub web interface before uploading the bootstrap ZIP to the repository root. Future update ZIPs go into `uploads/`. Future ordinary updates use delta-only ZIPs and must not include workflow files.
+The GitHub Actions ZIP importer is installed at `.github/workflows/import-zip.yml`. The first bootstrap ZIP was successfully imported. Future update ZIPs go into `uploads/`; ordinary update ZIPs must be delta-only and must not include workflow files.
 
 See `HANDOFF.md` for the verified project state and next development priority.

@@ -22,7 +22,7 @@ const capabilities = [
     number: "01",
     icon: SearchCheck,
     title: "Start with an address",
-    copy: "Search a building, parcel, owner name, or LLC across the jurisdictions you choose.",
+    copy: "Start with a street address. NYC HPD registration and building-condition records are the first live lookup; broader search types are next.",
   },
   {
     number: "02",
@@ -75,10 +75,10 @@ export default function HomePage() {
               <SearchForm />
               <div className="search-hints">
                 <span>Try an address</span><i />
-                <span>Owner or LLC</span><i />
-                <span>Block & lot</span>
+                <span>Borough and ZIP</span><i />
+                <span>Owner / LLC search next</span>
               </div>
-              <p className="search-readiness"><span className="readiness-dot" /> Search interface ready · public-record connectors in development</p>
+              <p className="search-readiness"><span className="readiness-dot" /> NYC HPD address connector implemented · Yonkers and NJ integrations in progress</p>
             </div>
           </div>
           <div className="hero-bottom page-shell">
