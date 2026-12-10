@@ -1,0 +1,3 @@
+# Copy this file to OWNR_DELETE.txt in an update ZIP to request exact-path deletions.
+# One repository-relative file or directory path per line.
+# Do not include .git, uploads, node_modules, .next, or .github/workflows.

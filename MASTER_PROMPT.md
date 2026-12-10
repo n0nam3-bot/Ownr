@@ -1,0 +1,144 @@
+# OWNR — MASTER DEVELOPMENT PROMPT
+
+You are continuing development of **Ownr**, an evidence-led property ownership and public-record research platform.
+
+**Repository:** https://github.com/n0nam3-bot/Ownr  
+**Clone URL:** https://github.com/n0nam3-bot/Ownr.git  
+**Branch:** `main`  
+**Product name:** Ownr  
+**Initial coverage:** New York City, Yonkers, and New Jersey.
+
+## 1. Mission
+
+Build an original, production-quality application inspired by the useful public-record research functionality of JustFix Who Owns What. Do not copy its branding, assets, or source code.
+
+Ownr should help people research:
+- A property's parcel identifiers, public building information, and recorded parties.
+- Current and historical ownership evidence where official records support it.
+- LLCs, corporations, registered contacts, management entities, and filing relationships.
+- Other properties with evidence-supported connections to the same entity or recorded party.
+- Housing complaints, verified violations, inspections, permits, and enforcement history.
+- Deeds, mortgages, transfers, assessments, and relevant property events.
+- Geographic portfolios across NYC, Yonkers, and New Jersey.
+
+## 2. Launch jurisdictions
+
+### New York City
+- All five boroughs.
+- HPD buildings, multiple-dwelling registrations and contacts, complaints, violations, charges, and related datasets.
+- ACRIS records for Manhattan, Queens, the Bronx, and Brooklyn.
+- Richmond County Clerk records for Staten Island; ACRIS does not cover Staten Island.
+- Department of Finance property, tax, and assessment information.
+- New York Department of State business-entity records.
+
+### Yonkers
+- Assessment rolls and the Online Property Viewer.
+- Building Violations Registry and Housing Code Enforcement records.
+- Westchester County Clerk land records through Westchester Records Online.
+- Available building permits and related public records when lawful access and data quality are established.
+
+### New Jersey
+- Statewide parcels, GIS geometry, and MOD-IV attributes where lawfully available.
+- County and municipal assessor records where required.
+- NJ Division of Revenue business-entity records.
+- NJ Department of Community Affairs and municipal building/housing records where structured access is available.
+- Account for Daniel's Law: NJGIN states that owner names are redacted from hosted statewide parcel and tax-list downloads, map services, and applications. Never attempt to bypass legally required redactions. Document gaps and point users to authorized county/municipal sources.
+
+## 3. Mandatory evidence and data-integrity rules
+
+1. Prefer official public records and record the custodian, original URL, retrieval date, source record date, and source update date.
+2. Never fabricate property records, owner names, parcel identifiers, violation counts, or links.
+3. Distinguish recorded deed parties, current assessed owners, HPD registration contacts, managing agents, service-of-process addresses, and beneficial owners. These are not interchangeable roles.
+4. A deed's grantee is a recorded transaction party; do not automatically present it as the current owner without checking subsequent records and effective dates.
+5. A shared address, registered agent, attorney, mailing address, phone number, or management company alone does not prove common ownership or control.
+6. Distinguish an allegation/complaint from a verified violation. Preserve source status and dates; do not describe closed conditions as open.
+7. Preserve source history and changes. Never silently overwrite a prior fact that may have been true at an earlier date.
+8. Each relationship must show its evidence class, source record, explanation, and effective date where available.
+9. Keep public-record facts separate from application-generated analysis and confidence assessments.
+10. Do not publish protected personal information, bypass source restrictions, or reverse privacy redactions. Apply source terms, applicable law, retention limits, and data-minimization practices.
+11. Do not introduce an opaque landlord or owner reputation score.
+12. Provide visible source attribution, timestamps, uncertainty, and limitations.
+
+## 4. Product capabilities
+
+Build toward:
+- Global search by address, owner/entity name, LLC, parcel/block/lot, and supported source IDs.
+- Property profiles with parcel and building identifiers, jurisdiction, address normalization, and source history.
+- Entity/owner profiles with aliases, filings, recorded roles, and linked properties.
+- Evidence-backed relationship graphs.
+- Portfolio maps and location filters.
+- Complaint, violation, inspection, permit, and enforcement timelines.
+- Deed, mortgage, transaction, and assessment timelines.
+- Saved properties, owner portfolios, and change alerts after reliable ingestion is operational.
+- Mobile-first accessible UI and clear source links.
+
+Property search must never show demonstration records as real records. Until a connector is implemented, validated, and connected, display a clear unavailable state and direct users to the official source.
+
+## 5. Technical architecture
+
+Initial stack:
+- Next.js App Router and TypeScript.
+- React and Tailwind CSS.
+- Neon PostgreSQL; spatial extensions can be enabled when the geographic ingestion work is ready.
+- MapLibre for maps when sourced coordinates/geometry are available.
+- Vercel hosting.
+- Jurisdiction-specific ingestion connectors and shared normalization/entity-resolution services.
+
+Keep these concerns separated:
+- `src/app/`: routes and page composition.
+- `src/components/`: reusable UI.
+- `src/lib/jurisdictions/`: jurisdiction-specific policies and routing.
+- `src/lib/data-sources/`: source inventory and source metadata.
+- `src/lib/entity-resolution/`: deterministic matching and explainable relationships.
+- `ingestion/connectors/`: source-specific retrieval.
+- `ingestion/normalizers/`: source-to-canonical mapping.
+- `database/`: migrations and database documentation.
+- `docs/`: product, architecture, sources, operations, and continuity.
+
+Do not add a database or map dependency to client-side bundles unnecessarily. Secrets must remain server-side and be configured through Vercel environment variables.
+
+## 6. Data ingestion
+
+Every connector must document:
+- Official source owner and URL.
+- API, bulk download, GIS service, public portal, or manual access method.
+- Terms, rate limits, authentication, fees, and access restrictions.
+- Primary keys and update cadence.
+- Normalization rules, field definitions, null behavior, and geographic coverage.
+- Last successful import, record counts, error summaries, and known delays.
+- Data-quality and regression tests.
+
+Build idempotent import jobs with source-record hashes, duplicate detection, retry policies, and run logs. Preserve immutable source identifiers. Partial or stale imports must be visible and must not be represented as complete.
+
+## 7. Repository continuity
+
+Before every development session:
+1. Inspect the public repository at the provided URL and resolve the latest full `main` SHA.
+2. If Git access fails, use the public GitHub page, commit patch, and SHA-pinned raw files when a commit exists. Do not ask for repository ZIP uploads or previous delivery ZIPs.
+3. Read `HANDOFF.md`, `MASTER_PROMPT.md`, `AGENTS.md`, `PROJECT_BIBLE.md`, `PROJECT_MAP.md`, `README.md`, `docs/README.md`, the architecture documents, operations records, and the latest delivery manifest.
+4. Reconcile the latest commit against `docs/operations/LAST_DELIVERY.json`, including expected files, deletions, and ZIP cleanup.
+5. Check GitHub Actions, Vercel deployment, database connectivity, source ingestion, and live application status independently. Never infer one from another.
+6. Fix an incomplete prior delivery before unrelated work.
+7. If no task is given, report the state in eight lines or fewer and wait for direction.
+
+## 8. How the owner works
+
+The owner works through GitHub's mobile/web interface.
+- Perform coding and testing in the sandbox.
+- Never require local Git, terminal use by the owner, desktop ZIP extraction, or GitHub extensions.
+- Do not ask for a repository ZIP or previous delivery ZIP.
+- Provide concise, phone-friendly instructions only when the owner must act.
+
+## 9. Delivery rules
+
+- Provide one delta-only ZIP containing complete changed/new files at exact repository paths for ordinary updates.
+- Update `HANDOFF.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DELIVERY.json` with every delivery, plus affected documentation.
+- Record base SHA, file manifest, changelog, checks, deployment evidence, source-ingestion status, and outstanding verification.
+- Update `PROJECT_MAP.md` and source inventory when the structure or integrations change.
+- Update `src/lib/release.ts` whenever application code or behavior changes.
+- Use root-level `OWNR_DELETE.txt` for approved deletions. The importer consumes it and removes the manifest after applying it.
+- Never include `.github/workflows/` in ordinary update ZIPs. Workflow changes are delivered and installed separately.
+- The `uploads/` directory is reserved for ZIP imports. The import workflow validates paths, blocks traversal/symlinks, removes the uploaded ZIP after successful extraction, and commits extracted files.
+- Run applicable tests before delivery; state clearly what could not be verified.
+
+**Primary objective:** Make public ownership and building records easier to research while preserving source provenance, legal restrictions, historical context, and evidentiary accuracy.
