@@ -4,56 +4,65 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Starting commit for this delivery (traceability only):** `9a6a855e6246234f5ebca450f6734ce1563d0b50`
-**Current stage:** Bootstrap is imported. NYC HPD address-search preview is implemented in the current development package; deployed verification is pending.
+**Current release:** `0.4.1-renter-hpd-rent-impairing`
+**Product rule:** Free public housing-history search; complaints and violations are the main feature.
 
-## Repository continuity
+## Current owner-confirmed repository state
 
-- The first ZIP import completed successfully and committed the extracted project to `main` at `9a6a855e6246234f5ebca450f6734ce1563d0b50`.
-- The import commit removed `Ownr-bootstrap-2026-12-10.zip`; the repository-root bootstrap archive is no longer present.
-- `.github/workflows/import-zip.yml` was installed separately before the bootstrap import and is present in the repository. It is intentionally excluded from ordinary update ZIPs.
-- GitHub Actions shows the first push-triggered import succeeded. A later manual dispatch failed because no ZIP was waiting in the inbox; it did not undo or invalidate the successful first import.
-- Sandbox Git transport could not resolve `github.com`. Repository continuity was checked using the public `main` commit page, its full commit patch, and raw files. Do not ask the owner for a repository ZIP.
-- The current delta package has not been pushed. The starting commit above is recorded only for traceability; it is not an import lock, rollback requirement, or restriction on future work. After this update is imported, every subsequent development session must inspect the latest `main` and prepare a fresh update from that current state.
+- The owner confirmed that only the corrected bootstrap `r1` archive was imported successfully. The earlier failed archive had already been deleted and was not imported.
+- The repository contains the bootstrap application and the `0.4.0` NYC HPD renter-search preview as the current starting source tree for this update.
+- The owner explicitly rejected treating a prior SHA as an update gate. Each development update must start from the latest available `main`; SHA is historical metadata only. It must never block a new delta, force rollback, or require reuse of an older ZIP.
+- A sandbox Git clone was not available in this session. The latest project files were inspected using public raw GitHub source; the exact current `main` commit SHA could not be independently resolved. Do not claim an exact base SHA for this delivery.
+- The installed `.github/workflows/import-zip.yml` must remain untouched and excluded from ordinary update ZIPs. Ordinary deltas are uploaded to `uploads/`.
 
-## Implemented application state
+## Product priority and access policy
 
-- Ownr Next.js App Router foundation, responsive mobile-first pages, region/source catalog, source rules, and initial PostgreSQL schema.
-- NYC HPD read-only address lookup across Multiple Dwelling Registrations (`tesw-yqqr`), Registration Contacts (`feu5-w2e2`), Housing Maintenance Code Violations (`wvxf-dwi5`), and Housing Maintenance Code Complaints and Problems (`ygpa-z7cr`).
-- Address normalization supports common borough labels, ZIP codes, unit stripping, common street-suffix variants, and hyphenated house numbers.
-- HPD joins use publisher identifiers (`registrationid` and `buildingid`). The latest processed registration is displayed with its source expiry date when supplied.
-- Result UI separates HPD-listed owner roles from other HPD contacts, violations from complaints, and retrieved/unavailable/not-queried source states. Compact source type codes such as `CorporateOwner`, `IndividualOwner`, and `JointOwner` are normalized to readable role labels; agents and administrative contacts remain separate.
-- Violation and complaint counts represent only rows returned under query caps, not lifetime totals. An open violation is active on HPD's records and does not prove the physical condition remains uncorrected.
-- NYC results are live read-only requests; there is no bulk ingestion, raw-record persistence, Neon write, complete owner/LLC search, or cross-property portfolio index.
-- Yonkers and New Jersey remain catalogued with official source links; their live search connectors are not implemented.
+Ownr is for renters deciding whether to move into a building. The core visitor experience must remain free: no account, subscription, paid report, billing, or paywall for basic public building records. Do not introduce paid data vendors or paid API dependencies without explicit approval. Hosting and public-source rate limits remain operational constraints, not visitor charges.
 
-## Data and legal limitations
+The main feature is address-based housing history:
+1. HPD complaints and reported housing problems.
+2. HPD housing-code violations, open/closed status, class, inspection dates, and descriptions.
+3. Separate counts for complaint IDs and individual reported-problem rows.
+4. Open Class B hazardous and Class C immediately hazardous violation counts.
+5. HPD `RentImpairing` source flag where available, with explanatory caveat.
+6. Source status, query caps, refresh limitations, and direct government-source links.
 
-- HPD registration is required for certain residential rental buildings; it is not a universal NYC property-title register. A missing HPD registration match is not proof that a property has no public record or owner.
-- HPD-listed `Individual Owner`, `Corporate Owner`, and `Joint Owner` contacts are shown only as HPD registration roles, not as independently verified deed owners or beneficial owners. HPD source values may be compact codes (for example `CorporateOwner`); Ownr normalizes them for display.
-- Complaints are public reports of conditions, not verified violations. HPD violation classes and source status are preserved separately; Class I records can be administrative.
-- An HPD registration whose expiration date has passed is not current according to HPD's published data dictionary. The expiry date is a registration fact, not a deed/title conclusion.
-- Respect New Jersey Daniel's Law redactions and NYC ACRIS access restrictions. Do not reconstruct legally redacted owner fields or bypass high-volume access limits.
+Ownership, registration contacts, LLC networks, deeds, portfolio research, maps, and monitoring are later phases. The primary renter search must not spend requests on registration/contact datasets. Do not create a pass/fail or safe/unsafe property score.
 
-## Verification status at this handoff
+## Current implementation in this update
 
-- Node tests: 10/10 passed.
-- Python ZIP-importer tests: 6/6 passed.
-- TypeScript/TSX syntax transpilation: 19 application files passed syntax parsing; this is not a full typecheck. The NYC connector unit suite includes source-style compact owner-contact codes.
-- `npm run typecheck`: attempted but could not complete because project dependencies are not installed in the sandbox (`next`, React, Lucide, Neon, and their types are missing).
-- `npm run build`: attempted but unavailable because the Next.js binary is not installed.
-- External Socrata endpoint calls were not verified from the deployed application. Search results are not yet validated through Vercel.
-- No Neon database has been provisioned or migrated in this session.
-- Vercel deployment, `/api/health`, and public live application status remain unverified.
-- The source remains `in_progress`; do not mark it `connected` until deployed live queries and data freshness are verified.
+- The NYC connector uses three live read-only NYC Open Data resources: Buildings Subject to HPD Jurisdiction (`kj4p-ruqc`, monthly), Housing Maintenance Code Violations (`wvxf-dwi5`, daily), and Housing Maintenance Code Complaints and Problems (`ygpa-z7cr`, daily).
+- The broader building index includes buildings HPD has required to register, litigated, received a complaint about, initiated specified emergency work for, or included in AEP. It is not a directory of every NYC building.
+- The connector joins condition rows by publisher Building ID. If the monthly index has no address match, it queries violations and complaint problems directly by address and uses returned Building IDs to form a limited result.
+- Condition queries are capped at 5,000 rows per dataset per building/address response. Reaching the cap is disclosed and may mean more source records exist. The UI expands all rows returned up to the cap.
+- Repeated server-side source requests are cached for ten minutes. An NYC Open Data app token is optional and must remain server-only.
+- Complaints are reports, not verified violations. A complaint may contain multiple problem rows. An open violation is active on HPD's record but is not proof that the physical condition persists today.
+- Yonkers and New Jersey appear in the product roadmap and official source catalog but do not yet have live Ownr search connectors.
+- No Neon data persistence or bulk historical ingestion is implemented.
+
+## Verification for this delivery
+
+- Node test suite: see `docs/operations/LAST_DELIVERY.json` for the exact result.
+- Python ZIP importer tests: see the delivery manifest.
+- TypeScript/TSX syntax parse: syntax-only, not a full typecheck.
+- `npm run typecheck` and production build must be reported as blocked if dependencies are unavailable; do not mark either passed on the basis of syntax transpilation.
+- Mocked connector tests do not verify real Vercel-to-Socrata runtime requests. Live source queries and data freshness must be verified after import/deployment.
+- Neon migration, Vercel deployment, GitHub import for this update, and live visitor flow remain unverified until the owner imports the ZIP and deployment evidence is available.
 
 ## Next engineering priority
 
-1. Deploy the current application through Vercel and verify representative live queries against all four HPD datasets, including request status and source fields.
-2. Add a documented, idempotent HPD ingestion process with immutable raw source records, source hashes, import-run telemetry, and freshness metadata; only then build owner/LLC portfolio search across properties.
-3. Review ACRIS access limits and transaction-role semantics before adding NYC deed/mortgage history.
-4. Build the Yonkers connector, then expand New Jersey parcel, assessor, and municipal data while respecting redactions and local source limitations.
+1. Import this update, then verify the actual GitHub commit and Vercel build independently.
+2. Test the public search against representative real NYC addresses and validate each source response. Fix address normalization and source behavior found by live tests.
+3. Add New York City DOB/ECB condition data where official access, field semantics, and date/status meaning can be verified, so renters are not limited to HPD history.
+4. Improve address-range matching, full history pagination, and source freshness display.
+5. After NYC renter history is dependable, implement Yonkers and then New Jersey building/housing enforcement search.
+6. Only after housing-history coverage is reliable should ownership/entity research begin.
 
-## Owner workflow
+## Delivery workflow rules
 
-For this ordinary update, upload the delta-only ZIP into the existing repository's `uploads/` directory. The installed workflow should validate/extract and commit it. Do not upload workflow files or a full repository archive. After the workflow run, verify the resulting commit and file manifest before starting another task.
+- Every update is a fresh delta against the latest available `main`. SHA is traceability metadata only; it is never an import gate. If exact SHA cannot be resolved, record that honestly and continue from the best verified public source snapshot available.
+- Do not ask the owner to upload a repository ZIP or old delivery ZIP.
+- Ordinary ZIPs contain complete changed/new files at exact repository-relative paths and are uploaded to `uploads/`. Do not include workflow files.
+- Always update this `HANDOFF.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DELIVERY.json`, plus affected docs. Update `PROJECT_MAP.md` when structure changes.
+- Preserve the ZIP importer and `uploads/.gitkeep`. Use `OWNR_DELETE.txt` only for approved deletions.
+- Owner works through GitHub's phone/web interface; instructions must be short and require no local tools.

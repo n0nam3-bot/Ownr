@@ -339,7 +339,9 @@ button, input, select { font: inherit; }
 .condition-list { margin-top: 18px; }
 .condition-list h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; color: #596d5e; font-size: 11px; }
 .condition-row { padding: 11px 12px; border: 1px solid #edf1eb; border-radius: 7px; margin-top: 7px; }
-.condition-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.condition-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.condition-row-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.condition-record-tag { padding: 3px 6px; border: 1px solid #ead4c9; border-radius: 4px; background: #fff8f4; color: #9a4a32; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .25px; }
 .condition-row-top strong { color: #3b4c40; font-size: 10px; }
 .condition-status { color: #7e8b81; font-size: 9px; font-weight: 700; }
 .condition-status.is-open { color: #ac4b36; }
@@ -386,3 +388,67 @@ button, input, select { font: inherit; }
 .source-status-item strong { display: block; color: #52665a; font-size: 10px; }
 .source-status-item span:not(.source-status-dot) { display: block; margin-top: 3px; color: #87938a; font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
 @media (max-width: 720px) { .source-status-panel { padding: 15px; } .source-status-grid { grid-template-columns: 1fr; } .source-status-heading { align-items: flex-start; flex-wrap: wrap; } .source-status-heading > span { margin-left: 24px; width: 100%; } }
+
+/* Renter-first housing history: complaints and violations lead the profile. */
+.condition-history-section {
+  background: #fbfcfa;
+  border-top-color: #e3e9df;
+}
+.condition-history-section > .result-subsection-heading h3 { font-size: 16px; }
+.renter-condition-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.renter-condition-counts > div { background: #fff; padding: 13px 14px; }
+.renter-condition-counts strong { font-size: 25px; }
+.renter-condition-counts span { font-size: 10px; line-height: 1.4; }
+.condition-count-warning { border-color: #ead4c9 !important; background: #fff8f4 !important; }
+.condition-count-warning strong { color: #a5422e; }
+.hazard-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #efd8cd;
+  border-radius: 8px;
+  background: #fff8f4;
+  color: #a14834;
+}
+.hazard-notice svg { flex: 0 0 auto; margin-top: 1px; }
+.hazard-notice p { margin: 0; color: #7a4b3e; font-size: 11px; line-height: 1.6; }
+.condition-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.condition-columns .condition-list { margin-top: 0; min-width: 0; }
+.condition-columns .condition-list h4 { min-height: 18px; }
+.condition-columns .condition-row { background: #fff; }
+.condition-status.is-hazard { color: #a23d2c; }
+.secondary-property-details {
+  margin: 0 22px 17px;
+  border: 1px solid #edf1eb;
+  border-radius: 8px;
+  background: #fbfcfa;
+}
+.secondary-property-details > summary {
+  cursor: pointer;
+  padding: 13px 15px;
+  color: #607164;
+  font-size: 11px;
+  font-weight: 700;
+  list-style-position: inside;
+}
+.secondary-property-details[open] > summary { border-bottom: 1px solid #edf1eb; }
+.secondary-property-details .property-facts-grid { padding: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.secondary-contact-section { padding: 13px 14px 15px; }
+.condition-history-section .evidence-caveat { margin-top: 15px; }
+@media (max-width: 850px) {
+  .condition-columns { grid-template-columns: 1fr; gap: 24px; }
+  .renter-condition-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .secondary-property-details { margin-left: 15px; margin-right: 15px; }
+  .secondary-property-details .property-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .renter-condition-counts > div { padding: 10px 9px; }
+  .renter-condition-counts strong { font-size: 22px; }
+}
+
+.remaining-records { margin: 12px 0; border: 1px solid #edf1eb; border-radius: 7px; padding: 10px 12px; background: #fff; }
+.remaining-records summary { cursor: pointer; color: #5c765e; font-size: 10px; font-weight: 700; }
+.remaining-records[open] summary { margin-bottom: 8px; }
+@media (max-width: 520px) { .renter-condition-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

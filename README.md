@@ -1,19 +1,19 @@
 # Ownr
 
-Ownr is an evidence-led public property ownership and building research platform for New York City, Yonkers, and New Jersey.
+Ownr is a free public housing-history research tool for renters in New York City, Yonkers, and New Jersey. Its primary purpose is to show building-level housing complaints and violations before a visitor decides whether to rent.
 
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 
 ## Current stage
 
-The Ownr application foundation and source catalog are established. The current code includes a live, read-only NYC HPD address lookup for building registrations, registration contacts, violations, and complaint problems. The connector is still in preview pending deployed Vercel verification; it does not persist records into Neon. Owner-name/LLC/parcel search, bulk ingestion, and live Yonkers/New Jersey search are not connected. No sample property data is shown.
+The current code includes a live, read-only NYC HPD renter search. It begins with HPD's Buildings Subject to HPD Jurisdiction index and joins housing-code violations and complaint problems by building ID. If the monthly building index misses an address or is unavailable, it also queries the daily condition datasets directly by address. The visitor experience leads with open violations, Class B/C hazard counts, HPD rent-impairing flags, distinct complaint IDs, problem records, dates, source links, and explicit unavailable/cap warnings. Registration contacts, ownership, and LLC research are deferred. Core search is free, with no visitor account, subscription, paid report, or paywall. The connector remains pending deployed verification and does not persist records into Neon. Yonkers and New Jersey live search remain future phases. No sample property data is shown.
 
 ## Stack
 
 - Next.js App Router and TypeScript
 - React and Tailwind CSS
-- Neon PostgreSQL (planned; requires `DATABASE_URL`)
+- Neon PostgreSQL (planned for later durable ingestion; not required for current read-only search)
 - MapLibre (planned after verified geographic data is available)
 - Vercel (planned hosting)
 
@@ -44,6 +44,12 @@ Review and apply `database/migrations/0001_initial_schema.sql`, then run `databa
 ## Source catalog
 
 `data/sources/catalog.json` identifies official sources, integration progress, and limitations. A live read-only lookup can be available while bulk ingestion and persistence remain incomplete. Read `docs/architecture/SOURCE_INVENTORY.md` and the applicable jurisdiction README before changing a connector.
+
+## Free-access policy
+
+- Core visitor searches and public-record results are free. No login, paid report, subscription, or paywall is required.
+- Phase 1 uses official public datasets; the NYC Open Data app token is optional and is not required for basic lookup.
+- Do not add paid data providers, visitor billing, or gated public results without an explicit owner decision. Hosting and source rate limits are operational constraints and must be documented honestly.
 
 ## Data integrity
 

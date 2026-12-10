@@ -1,40 +1,42 @@
-# NYC HPD connector
+# NYC HPD renter-search connector
 
-## Implemented lookup
+## Active sources and matching
 
-`src/lib/jurisdictions/nyc/hpd.mjs` performs a live, read-only address lookup against four NYC Open Data Socrata resources:
+`src/lib/jurisdictions/nyc/hpd.mjs` performs live, read-only address lookups against three NYC Open Data Socrata resources:
 
 | Dataset | ID | Role in Ownr | Publisher cadence |
 |---|---|---|---|
-| Multiple Dwelling Registrations | `tesw-yqqr` | Address-to-building and registration match | Monthly |
-| Registration Contacts | `feu5-w2e2` | HPD-listed individual/corporate owner and other registration contacts | Monthly |
-| Housing Maintenance Code Violations | `wvxf-dwi5` | Verified HPD violation records and source status | Daily |
-| Housing Maintenance Code Complaints and Problems | `ygpa-z7cr` | Publicly reported housing problem records | Daily |
+| Buildings Subject to HPD Jurisdiction | `kj4p-ruqc` | Main address-to-building index and property identifiers | Monthly |
+| Housing Maintenance Code Violations | `wvxf-dwi5` | HPD-issued housing-code violations, classes, status and inspection dates | Daily |
+| Housing Maintenance Code Complaints and Problems | `ygpa-z7cr` | Publicly reported condition problems, complaint IDs and received dates | Daily |
 
-The connector begins with a conservative street-address parse, then joins the datasets only on publisher identifiers: `registrationid` and `buildingid`. It does not join on names or mailing addresses.
+The building index covers buildings HPD has required to register, litigated, received a complaint about, initiated specified emergency work for, or added to the Alternative Enforcement Program. It is broader than the multiple-dwelling registration file, but it is not a directory of every NYC building.
+
+Address matching starts with exact normalized house-number and street-name comparisons against the building index, including main/low/high number fields, common suffix variants, and optional borough/ZIP filters. If the monthly building index has no match or is unavailable, Ownr also searches violations and complaints directly by address. Condition records are otherwise joined to buildings through their publisher IDs (`buildingid` and `building_id`); names and mailing addresses are not used as join keys.
+
+## Renter-first scope
+
+The first live visitor search focuses on complaints and violations. It does not query multiple-dwelling registration or contact datasets. Ownership, LLC, deed, portfolio, and contact research are deliberately deferred. Parcel/building identifiers from the building index are shown as secondary details.
 
 ## Query boundaries
 
-- The first release supports street-address lookup only. Owner-name, LLC-name, and parcel-only searches are not enabled.
-- The initial property match is against HPD Multiple Dwelling Registrations, which cover residential buildings subject to HPD registration requirements. No match does not prove that a property is absent from other NYC data or has no public records.
-- A building's latest `lastregistrationdate` value selects the registration row whose contacts are displayed. The connector also displays `registrationenddate`; HPD's data dictionary explains that an expiration date in the past means the registration is not current. Neither date is a legal determination of current title ownership.
-- HPD's published contact values may use compact codes such as `IndividualOwner`, `CorporateOwner`, `JointOwner`, `Agent`, `HeadOfficer`, and `SiteManager`. Ownr normalizes these for display; Individual Owner, Corporate Owner, and Joint Owner are grouped as HPD-listed owner contacts. Agents, officers, shareholders, site managers, and lessees remain separate roles.
-- The connector makes live read-only requests. It does not yet persist raw records, create a bulk snapshot, or generate cross-property owner portfolios.
-- Result limits: 25 registration rows, up to 8 distinct buildings, 300 latest-registration contacts, 100 violation rows across the matched-building query, and 100 complaint-problem rows across the matched-building query.
-- The condition counts are counts of rows returned within those limits, not lifetime totals for a property.
-- If no building matches, child datasets are marked `not_queried`; an unavailable source is marked `unavailable`. Neither state is represented as zero records.
+- Street-address search is the only live Ownr query mode. Owner-name, LLC-name, and parcel-only searches are not enabled.
+- Up to 8 distinct HPD building IDs are returned for one address; a query reaching the source cap is disclosed.
+- Each condition dataset is limited to 5,000 returned records per address lookup. This is a response cap, not a lifetime count.
+- Direct-address fallback may return fewer parcel/building details when the monthly building index has not caught up.
 - Source IDs used in secondary SoQL `IN` clauses are validated as numeric identifiers before query construction.
+- No raw records are persisted into Neon and no bulk ingestion is active.
 
 ## Data interpretation
 
-HPD defines complaints as public reports of conditions; a complaint is not proof that a violation was issued. Violation records are separate. Violation classes A, B, C, and I retain HPD's own classification; Class I records can be administrative and should not be described as inspector-confirmed conditions. HPD describes an open violation as active on its records, but notes that the owner may or may not have physically corrected the condition; Ownr must not imply that an open record proves the condition remains present today.
+HPD complaints are public reports of conditions; a complaint is not proof that a violation was issued. The complaints/problems dataset has one row per reported problem, and a complaint may contain multiple problem rows. Ownr reports distinct complaint IDs separately from problem-row counts.
 
-Registration contact records do not independently prove current deed ownership or beneficial ownership. ACRIS research and state/corporate filings are separate future workstreams.
+HPD violation classes are A (non-hazardous), B (hazardous), C (immediately hazardous), and I (information orders). Class I should not be described as an inspector-confirmed hazard. An open violation is active on HPD's records, but HPD notes that the owner may or may not have physically corrected the condition. Ownr also shows HPD's `rentimpairing` yes/no flag where available. HPD defines a rent-impairing condition as one that constitutes, or if not promptly corrected will constitute, a fire hazard or serious threat to occupants. The flag is preserved as an HPD source attribute, not an independent current-condition assessment. Ownr does not assign a safe/unsafe grade.
 
 ## Rate limiting and credentials
 
-Public Socrata queries do not require an app token. If Ownr's Vercel outbound traffic reaches the shared rate limit, configure `NYC_OPEN_DATA_APP_TOKEN` as a server-only Vercel environment variable. Never expose it through a `NEXT_PUBLIC_*` variable.
+Public Socrata queries do not require an app token. If Ownr's Vercel outbound traffic reaches the shared rate limit, configure `NYC_OPEN_DATA_APP_TOKEN` as a server-only Vercel environment variable. It is optional and must never be exposed through a `NEXT_PUBLIC_*` variable. Condition query responses are cached by the Next.js server fetch cache for ten minutes.
 
 ## Verification status
 
-Unit tests use mocked Socrata responses to verify parsing, identifier joins, status separation, BBL construction, and empty-result handling. The external live query has not yet been exercised from the deployed Ownr environment. Keep `nyc-hpd-open-data` at `in_progress` until live Vercel requests and a successful freshness/health check are verified.
+Unit tests use mocked Socrata responses to verify address parsing, building-index joins, direct address fallback, complaint grouping, hazard classes, caps, and source failures. The external live query has not yet been exercised from the deployed Ownr environment. Keep `nyc-hpd-open-data` at `in_progress` until live Vercel requests and data freshness have been verified.

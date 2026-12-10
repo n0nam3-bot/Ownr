@@ -1,6 +1,7 @@
 import { normalizeBorough, parseNycAddress } from "./address-normalize.mjs";
 
 export const HPD_DATASETS = {
+  buildings: { id: "kj4p-ruqc", title: "Buildings Subject to HPD Jurisdiction" },
   registrations: { id: "tesw-yqqr", title: "Multiple Dwelling Registrations" },
   contacts: { id: "feu5-w2e2", title: "Registration Contacts" },
   violations: { id: "wvxf-dwi5", title: "Housing Maintenance Code Violations" },
@@ -9,14 +10,17 @@ export const HPD_DATASETS = {
 
 const SOCRATA_BASE = "https://data.cityofnewyork.us/resource";
 const SOURCE_LINKS = {
-  registrations: "https://data.cityofnewyork.us/d/tesw-yqqr",
-  contacts: "https://data.cityofnewyork.us/d/feu5-w2e2",
+  buildings: "https://data.cityofnewyork.us/d/kj4p-ruqc",
   violations: "https://data.cityofnewyork.us/d/wvxf-dwi5",
   complaints: "https://data.cityofnewyork.us/d/ygpa-z7cr",
   hpdOnline: "https://hpdonline.nyc.gov/hpdonline/",
 };
 const MAX_BUILDINGS = 8;
+// Keep enough of the building history to be useful while bounding a single search.
+// Socrata supports larger page sizes; the UI marks a source capped at this limit.
+const MAX_CONDITION_RECORDS = 5_000;
 const REQUEST_TIMEOUT_MS = 15_000;
+const SOURCE_CACHE_SECONDS = 600;
 
 export class HpdSourceError extends Error {
   constructor(message, status = 502) {
@@ -30,20 +34,59 @@ function soqlQuote(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
 
-function buildAddressWhere(parsed) {
+function buildAddressWhere(parsed, fields = {}) {
+  const houseFields = fields.houseFields ?? ["housenumber", "lowhousenumber", "highhousenumber"];
+  const streetField = fields.streetField ?? "streetname";
+  const boroughField = fields.boroughField ?? "boro";
+  const zipField = fields.zipField ?? "zip";
   const streetCondition = parsed.streetVariants
-    .map((street) => `upper(streetname) = ${soqlQuote(street)}`)
+    .map((street) => `upper(${streetField}) = ${soqlQuote(street)}`)
     .join(" OR ");
-  const houseNumberCondition = ["housenumber", "lowhousenumber", "highhousenumber"]
+  const houseNumberCondition = houseFields
     .map((field) => `upper(${field}) = ${soqlQuote(parsed.houseNumber)}`)
     .join(" OR ");
-  const parts = [
-    `(${houseNumberCondition})`,
-    `(${streetCondition})`,
-  ];
-  if (parsed.borough) parts.push(`upper(boro) = ${soqlQuote(parsed.borough)}`);
-  if (parsed.zip) parts.push(`zip = ${soqlQuote(parsed.zip)}`);
+  const parts = [`(${houseNumberCondition})`, `(${streetCondition})`];
+  if (parsed.borough) parts.push(`upper(${boroughField}) = ${soqlQuote(parsed.borough)}`);
+  if (parsed.zip) parts.push(`${zipField} = ${soqlQuote(parsed.zip)}`);
   return parts.join(" AND ");
+}
+
+function boroughIdFor(value) {
+  const borough = normalizeBorough(value);
+  return ({ MANHATTAN: "1", BRONX: "2", BROOKLYN: "3", QUEENS: "4", "STATEN ISLAND": "5" })[borough] ?? null;
+}
+
+function conditionAddressRow(row, type) {
+  if (type === "violation") {
+    return {
+      buildingid: asText(row.buildingid),
+      boroid: asText(row.boroid) ?? boroughIdFor(row.boro),
+      boro: asText(row.boro),
+      housenumber: asText(row.housenumber),
+      lowhousenumber: asText(row.lowhousenumber),
+      highhousenumber: asText(row.highhousenumber),
+      streetname: asText(row.streetname),
+      zip: asText(row.zip),
+      block: asText(row.block),
+      lot: asText(row.lot),
+      bin: null,
+      communityboard: null,
+    };
+  }
+  return {
+    buildingid: asText(row.building_id),
+    boroid: boroughIdFor(row.borough),
+    boro: asText(row.borough),
+    housenumber: asText(row.house_number),
+    lowhousenumber: asText(row.house_number),
+    highhousenumber: asText(row.house_number),
+    streetname: asText(row.street_name),
+    zip: asText(row.post_code),
+    block: asText(row.block),
+    lot: asText(row.lot),
+    bin: null,
+    communityboard: null,
+  };
 }
 
 async function fetchSocrataRows(datasetId, params, fetchImpl = fetch) {
@@ -59,7 +102,8 @@ async function fetchSocrataRows(datasetId, params, fetchImpl = fetch) {
     response = await fetchImpl(url, {
       method: "GET",
       headers,
-      cache: "no-store",
+      cache: "force-cache",
+      next: { revalidate: SOURCE_CACHE_SECONDS },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
@@ -102,59 +146,20 @@ function asNumberText(value) {
   return text && /^\d+$/.test(text) ? text : null;
 }
 
-function buildBbl(registration) {
-  const borough = asNumberText(registration.boroid);
-  const block = asNumberText(registration.block);
-  const lot = asNumberText(registration.lot);
+function buildBbl(building) {
+  const borough = asNumberText(building.boroid);
+  const block = asNumberText(building.block);
+  const lot = asNumberText(building.lot);
   if (!borough || !block || !lot || !["1", "2", "3", "4", "5"].includes(borough)) return null;
   return `${borough}${block.padStart(5, "0")}${lot.padStart(4, "0")}`;
 }
 
-function registrationAddress(row) {
+function buildingAddress(row) {
   const low = asText(row.lowhousenumber);
   const high = asText(row.highhousenumber);
   const house = asText(row.housenumber) ?? (low && high && low !== high ? `${low}-${high}` : low ?? high ?? "");
   const street = asText(row.streetname) ?? "";
   return [house, street].filter(Boolean).join(" ");
-}
-
-const CONTACT_ROLE_LABELS = {
-  individualowner: "Individual Owner",
-  corporateowner: "Corporate Owner",
-  jointowner: "Joint Owner",
-  agent: "Agent",
-  managingagent: "Managing Agent",
-  headofficer: "Head Officer",
-  officer: "Officer",
-  shareholder: "Shareholder",
-  sitemanager: "Site Manager",
-  lessee: "Lessee",
-};
-
-function contactRoleKey(value) {
-  return String(value ?? "").replace(/[\s_-]/g, "").toLowerCase();
-}
-
-function mapContact(row) {
-  const corporation = asText(row.corporationname);
-  const person = [row.firstname, row.middleinitial, row.lastname]
-    .map(asText)
-    .filter(Boolean)
-    .join(" ");
-  const rawRole = asText(row.type);
-  const role = CONTACT_ROLE_LABELS[contactRoleKey(rawRole)] ?? rawRole ?? "Unspecified registration contact";
-  return {
-    id: asText(row.registrationcontactid),
-    registrationId: asText(row.registrationid),
-    role,
-    name: corporation ?? person ?? asText(row.contactdescription) ?? "Name not provided",
-    contactDescription: asText(row.contactdescription),
-    isOrganization: Boolean(corporation),
-  };
-}
-
-function isRegisteredOwnerRole(role) {
-  return ["individualowner", "corporateowner", "jointowner"].includes(contactRoleKey(role));
 }
 
 function mapViolation(row) {
@@ -176,6 +181,7 @@ function mapViolation(row) {
     inspectionDate: asText(row.inspectiondate),
     approvedDate: asText(row.approveddate),
     statusDate: asText(row.currentstatusdate),
+    rentImpairing: asText(row.rentimpairing)?.toUpperCase() === "Y" ? true : asText(row.rentimpairing)?.toUpperCase() === "N" ? false : null,
     apartment: asText(row.apartment),
     sourceUrl: SOURCE_LINKS.violations,
   };
@@ -193,14 +199,6 @@ function mapComplaint(row) {
     apartment: asText(row.apartment),
     sourceUrl: SOURCE_LINKS.complaints,
   };
-}
-
-function latestRegistration(rows) {
-  return [...rows].sort((left, right) => {
-    const leftDate = Date.parse(left.lastregistrationdate ?? "") || 0;
-    const rightDate = Date.parse(right.lastregistrationdate ?? "") || 0;
-    return rightDate - leftDate;
-  })[0];
 }
 
 function groupBy(values, keyFn) {
@@ -236,23 +234,67 @@ export async function searchNycHpdAddress(query, options = {}) {
   }
 
   const fetchImpl = options.fetchImpl ?? fetch;
-  const registrationRows = await fetchSocrataRows(HPD_DATASETS.registrations.id, {
-    $select: "registrationid,buildingid,boroid,boro,housenumber,lowhousenumber,highhousenumber,streetname,zip,block,lot,bin,communityboard,lastregistrationdate,registrationenddate",
+  // This wider HPD building file includes buildings HPD has registered, received
+  // complaints about, litigated, or worked on; it is a better search root than
+  // the registrations file alone.
+  const buildingResult = await settledRows("buildings", HPD_DATASETS.buildings.id, {
+    $select: "buildingid,boroid,boro,housenumber,lowhousenumber,highhousenumber,streetname,zip,block,lot,bin,communityboard,managementprogram,dobbuildingclass,legalclassa,legalclassb,legalstories,lifecycle,recordstatus",
     $where: buildAddressWhere(parsed),
-    $order: "lastregistrationdate DESC",
     $limit: "25",
   }, fetchImpl);
-
-  const registrationsByBuilding = groupBy(
-    registrationRows.filter((row) => asText(row.buildingid) !== null),
+  const buildingRows = buildingResult.rows;
+  const buildingsById = groupBy(
+    buildingRows.filter((row) => asText(row.buildingid) !== null),
     (row) => String(row.buildingid),
   );
-  const selectedBuildings = [...registrationsByBuilding.entries()].slice(0, MAX_BUILDINGS);
-  const buildingIds = selectedBuildings.map(([buildingId]) => buildingId);
-  const latestRegistrationIds = selectedBuildings
-    .map(([, rows]) => asText(latestRegistration(rows)?.registrationid))
-    .filter(Boolean);
+  let selectedBuildings = [...buildingsById.entries()].slice(0, MAX_BUILDINGS);
+  let directAddressFallback = !selectedBuildings.length;
+  let directFallbackBuildingCount = 0;
+  let directViolationsResult = null;
+  let directComplaintsResult = null;
 
+  // The monthly building index can lag newer daily complaint/violation records.
+  // If it has no address match, try the daily condition datasets by address so a
+  // recently reported building is not silently presented as having no history.
+  if (!selectedBuildings.length) {
+    const [directViolations, directComplaints] = await Promise.all([
+      settledRows("violations", HPD_DATASETS.violations.id, {
+        $select: "violationid,buildingid,boroid,boro,housenumber,lowhousenumber,highhousenumber,streetname,zip,block,lot,apartment,class,inspectiondate,approveddate,novdescription,currentstatus,currentstatusdate,violationstatus,rentimpairing",
+        $where: buildAddressWhere(parsed),
+        $order: "inspectiondate DESC",
+        $limit: String(MAX_CONDITION_RECORDS),
+      }, fetchImpl),
+      settledRows("complaints", HPD_DATASETS.complaints.id, {
+        $select: "problem_id,complaint_id,building_id,borough,house_number,street_name,post_code,block,lot,apartment,received_date,major_category,minor_category,problem_status,problem_status_date,status_description",
+        $where: buildAddressWhere(parsed, {
+          houseFields: ["house_number"],
+          streetField: "street_name",
+          boroughField: "borough",
+          zipField: "post_code",
+        }),
+        $order: "received_date DESC",
+        $limit: String(MAX_CONDITION_RECORDS),
+      }, fetchImpl),
+    ]);
+    directViolationsResult = directViolations;
+    directComplaintsResult = directComplaints;
+    const fallbackRows = new Map();
+    for (const [type, rows] of [["violation", directViolations.rows], ["complaint", directComplaints.rows]]) {
+      for (const row of rows) {
+        const id = type === "violation" ? asText(row.buildingid) : asText(row.building_id);
+        if (!id) continue;
+        const normalized = conditionAddressRow(row, type);
+        const existing = fallbackRows.get(id);
+        fallbackRows.set(id, existing ? Object.fromEntries(
+          Object.entries(normalized).map(([key, value]) => [key, value ?? existing[key] ?? null]),
+        ) : normalized);
+      }
+    }
+    directFallbackBuildingCount = fallbackRows.size;
+    selectedBuildings = [...fallbackRows.entries()].slice(0, MAX_BUILDINGS).map(([id, row]) => [id, [row]]);
+  }
+
+  const buildingIds = selectedBuildings.map(([buildingId]) => buildingId);
   const sourceParams = (ids, field, limit) => {
     const safeIds = ids.map(asNumberText).filter(Boolean);
     if (!safeIds.length) return null;
@@ -262,51 +304,33 @@ export async function searchNycHpdAddress(query, options = {}) {
     };
   };
 
-  let contactsResult = { rows: [], error: null, notQueried: true };
   let violationsResult = { rows: [], error: null, notQueried: true };
   let complaintsResult = { rows: [], error: null, notQueried: true };
   if (buildingIds.length) {
-    const contactsParams = sourceParams(latestRegistrationIds, "registrationid", 300);
-    const violationsParams = sourceParams(buildingIds, "buildingid", 100);
-    const complaintsParams = sourceParams(buildingIds, "building_id", 100);
-    const [contacts, violations, complaints] = await Promise.all([
-      contactsParams
-        ? settledRows("contacts", HPD_DATASETS.contacts.id, {
-            ...contactsParams,
-            $select: "registrationcontactid,registrationid,type,contactdescription,corporationname,title,firstname,middleinitial,lastname",
-          }, fetchImpl)
-        : Promise.resolve({ rows: [], error: null, notQueried: true }),
-      violationsParams
+    const violationsParams = sourceParams(buildingIds, "buildingid", MAX_CONDITION_RECORDS);
+    const complaintsParams = sourceParams(buildingIds, "building_id", MAX_CONDITION_RECORDS);
+    const [violations, complaints] = await Promise.all([
+      directViolationsResult ?? (violationsParams
         ? settledRows("violations", HPD_DATASETS.violations.id, {
             ...violationsParams,
-            $select: "violationid,buildingid,registrationid,class,inspectiondate,approveddate,novdescription,currentstatus,currentstatusdate,violationstatus,apartment",
+            $select: "violationid,buildingid,class,inspectiondate,approveddate,novdescription,currentstatus,currentstatusdate,violationstatus,rentimpairing,apartment",
             $order: "inspectiondate DESC",
           }, fetchImpl)
-        : Promise.resolve({ rows: [], error: null, notQueried: true }),
-      complaintsParams
+        : Promise.resolve({ rows: [], error: null, notQueried: true })),
+      directComplaintsResult ?? (complaintsParams
         ? settledRows("complaints", HPD_DATASETS.complaints.id, {
             ...complaintsParams,
             $select: "problem_id,complaint_id,building_id,received_date,major_category,minor_category,problem_status,problem_status_date,status_description,apartment",
             $order: "received_date DESC",
           }, fetchImpl)
-        : Promise.resolve({ rows: [], error: null, notQueried: true }),
+        : Promise.resolve({ rows: [], error: null, notQueried: true })),
     ]);
-    contactsResult = contacts;
     violationsResult = violations;
     complaintsResult = complaints;
-  }
 
-  const contactsByRegistration = groupBy(contactsResult.rows, (row) => String(row.registrationid));
-  const violationsByBuilding = groupBy(violationsResult.rows, (row) => String(row.buildingid));
-  const complaintsByBuilding = groupBy(complaintsResult.rows, (row) => String(row.building_id));
+    const violationsByBuilding = groupBy(violationsResult.rows, (row) => String(row.buildingid));
+    const complaintsByBuilding = groupBy(complaintsResult.rows, (row) => String(row.building_id));
 
-  const results = selectedBuildings.map(([buildingId, registrationList]) => {
-    const registration = latestRegistration(registrationList);
-    const registrationId = asText(registration.registrationid);
-    const contacts = (contactsByRegistration.get(String(registrationId)) ?? []).map(mapContact);
-    const violations = (violationsByBuilding.get(String(buildingId)) ?? []).map(mapViolation);
-    const complaints = (complaintsByBuilding.get(String(buildingId)) ?? []).map(mapComplaint);
-    const boro = normalizeBorough(registration.boro);
     const boroughLabels = {
       MANHATTAN: "Manhattan",
       BRONX: "Bronx",
@@ -314,62 +338,98 @@ export async function searchNycHpdAddress(query, options = {}) {
       QUEENS: "Queens",
       "STATEN ISLAND": "Staten Island",
     };
-    const owners = contacts.filter((contact) => isRegisteredOwnerRole(contact.role));
-    const otherContacts = contacts.filter((contact) => !isRegisteredOwnerRole(contact.role));
+
+    const results = selectedBuildings.map(([buildingId, buildingList]) => {
+      const building = buildingList[0];
+      const violations = (violationsByBuilding.get(String(buildingId)) ?? []).map(mapViolation);
+      const complaints = (complaintsByBuilding.get(String(buildingId)) ?? []).map(mapComplaint);
+      const boro = normalizeBorough(building.boro);
+      return {
+        id: `hpd-${buildingId}`,
+        buildingId,
+        address: buildingAddress(building),
+        borough: boroughLabels[boro] ?? boro ?? "NYC borough not stated",
+        zip: asText(building.zip),
+        bbl: buildBbl(building),
+        block: asText(building.block),
+        lot: asText(building.lot),
+        bin: asText(building.bin),
+        communityBoard: asText(building.communityboard),
+        buildingProfile: {
+          sourceUrl: SOURCE_LINKS.buildings,
+          managementProgram: asText(building.managementprogram),
+          dobBuildingClass: asText(building.dobbuildingclass),
+          legalClassAUnits: asText(building.legalclassa),
+          legalClassBUnits: asText(building.legalclassb),
+          legalStories: asText(building.legalstories),
+          lifecycle: asText(building.lifecycle),
+          recordStatus: asText(building.recordstatus),
+        },
+        violations,
+        complaints,
+        counts: {
+          openViolations: violations.filter((item) => item.status === "Open").length,
+          closedViolations: violations.filter((item) => item.status === "Closed").length,
+          openClassBViolations: violations.filter((item) => item.status === "Open" && item.classCode === "B").length,
+          openClassCViolations: violations.filter((item) => item.status === "Open" && item.classCode === "C").length,
+          openRentImpairingViolations: violations.filter((item) => item.status === "Open" && item.rentImpairing === true).length,
+          informationOrders: violations.filter((item) => item.classCode === "I").length,
+          // The complaints dataset has one row per reported problem, not one row per complaint.
+          complaints: new Set(complaints.map((item) => item.complaintId ?? `problem:${item.problemId ?? "unknown"}`)).size,
+          complaintProblems: complaints.length,
+        },
+        sourceLinks: SOURCE_LINKS,
+      };
+    });
+
     return {
-      id: `hpd-${buildingId}`,
-      buildingId,
-      address: registrationAddress(registration),
-      borough: boroughLabels[boro] ?? boro ?? "NYC borough not stated",
-      zip: asText(registration.zip),
-      bbl: buildBbl(registration),
-      block: asText(registration.block),
-      lot: asText(registration.lot),
-      bin: asText(registration.bin),
-      communityBoard: asText(registration.communityboard),
-      registration: {
-        registrationId,
-        lastProcessedDate: asText(registration.lastregistrationdate),
-        expirationDate: asText(registration.registrationenddate),
-        sourceUrl: SOURCE_LINKS.registrations,
-        totalRecordsForBuilding: registrationList.length,
+      status: "success",
+      jurisdiction: "nyc",
+      parsedAddress: parsed,
+      observedAt: new Date().toISOString(),
+      results,
+      matchedBuildings: results.length,
+      truncated: buildingRows.length >= 25 || buildingsById.size > MAX_BUILDINGS || directFallbackBuildingCount > MAX_BUILDINGS || (directViolationsResult?.rows.length ?? 0) >= MAX_CONDITION_RECORDS || (directComplaintsResult?.rows.length ?? 0) >= MAX_CONDITION_RECORDS,
+      sources: {
+        buildings: { id: HPD_DATASETS.buildings.id, title: HPD_DATASETS.buildings.title, status: buildingResult.error ? "unavailable" : "retrieved", recordCount: buildingRows.length, truncated: buildingRows.length >= 25, error: buildingResult.error },
+        violations: { id: HPD_DATASETS.violations.id, title: HPD_DATASETS.violations.title, status: violationsResult.error ? "unavailable" : violationsResult.notQueried ? "not_queried" : "retrieved", recordCount: violationsResult.rows.length, truncated: violationsResult.rows.length >= MAX_CONDITION_RECORDS, error: violationsResult.error },
+        complaints: { id: HPD_DATASETS.complaints.id, title: HPD_DATASETS.complaints.title, status: complaintsResult.error ? "unavailable" : complaintsResult.notQueried ? "not_queried" : "retrieved", recordCount: complaintsResult.rows.length, truncated: complaintsResult.rows.length >= MAX_CONDITION_RECORDS, error: complaintsResult.error },
       },
-      registeredOwnerContacts: owners,
-      otherRegistrationContacts: otherContacts,
-      violations,
-      complaints,
-      counts: {
-        ownerContacts: owners.length,
-        otherContacts: otherContacts.length,
-        openViolations: violations.filter((item) => item.status === "Open").length,
-        closedViolations: violations.filter((item) => item.status === "Closed").length,
-        complaintProblems: complaints.length,
-      },
+      limitations: [
+        "This lookup starts with HPD's Buildings Subject to HPD Jurisdiction dataset, which covers buildings HPD has registered, received a complaint about, litigated, worked on, or included in the Alternative Enforcement Program. It is broader than the registration file but is not a directory of every NYC building.",
+        ...(directAddressFallback ? [buildingResult.error
+          ? "The monthly HPD building index was unavailable, so Ownr searched the daily complaints and violations datasets directly by address. Results from that fallback may have fewer parcel or building-profile details."
+          : "The monthly HPD building index did not match this address, so Ownr also searched the daily complaints and violations datasets directly by address. Results from that fallback may have fewer parcel or building-profile details."] : []),
+        "The Buildings Subject to HPD Jurisdiction file is updated monthly; the complaints and violations datasets update daily. A newly added building may take time to appear in the building file.",
+        "Ownership contacts, registrations, and title research are intentionally deferred from this renter-focused search and are not included in its current results.",
+        "Complaints are public reports of housing problems and are not verified violations. HPD's complaints dataset contains one row per reported problem; a single complaint may therefore produce multiple problem rows. Ownr reports distinct complaint IDs separately from problem rows.",
+        "An open HPD violation is active on HPD's records; this does not establish whether the physical condition has since been corrected.",
+        "The Rent-Impairing flag is an HPD data field indicating a condition that constitutes, or if not promptly corrected will constitute, a fire hazard or serious threat to occupants; it is shown as HPD reports it and should be reviewed in the original record.",
+        "Condition history is capped at 5,000 returned records per dataset for a single search. If the cap is reached, additional records may exist; use HPD Online and the linked source datasets for the complete official record.",
+        "This is a live read-only source lookup. Records are not yet persisted into Ownr's database and are not a complete ownership portfolio search.",
+      ],
       sourceLinks: SOURCE_LINKS,
     };
-  });
+  }
 
   return {
     status: "success",
     jurisdiction: "nyc",
     parsedAddress: parsed,
     observedAt: new Date().toISOString(),
-    results,
-    matchedBuildings: results.length,
-    truncated: registrationRows.length >= 25 || registrationsByBuilding.size > MAX_BUILDINGS,
+    results: [],
+    matchedBuildings: 0,
+    truncated: buildingRows.length >= 25 || (directViolationsResult?.rows.length ?? 0) >= MAX_CONDITION_RECORDS || (directComplaintsResult?.rows.length ?? 0) >= MAX_CONDITION_RECORDS,
     sources: {
-      registrations: { id: HPD_DATASETS.registrations.id, title: HPD_DATASETS.registrations.title, status: "retrieved", recordCount: registrationRows.length, error: null },
-      contacts: { id: HPD_DATASETS.contacts.id, title: HPD_DATASETS.contacts.title, status: contactsResult.error ? "unavailable" : contactsResult.notQueried ? "not_queried" : "retrieved", recordCount: contactsResult.rows.length, error: contactsResult.error },
-      violations: { id: HPD_DATASETS.violations.id, title: HPD_DATASETS.violations.title, status: violationsResult.error ? "unavailable" : violationsResult.notQueried ? "not_queried" : "retrieved", recordCount: violationsResult.rows.length, error: violationsResult.error },
-      complaints: { id: HPD_DATASETS.complaints.id, title: HPD_DATASETS.complaints.title, status: complaintsResult.error ? "unavailable" : complaintsResult.notQueried ? "not_queried" : "retrieved", recordCount: complaintsResult.rows.length, error: complaintsResult.error },
+      buildings: { id: HPD_DATASETS.buildings.id, title: HPD_DATASETS.buildings.title, status: buildingResult.error ? "unavailable" : "retrieved", recordCount: buildingRows.length, truncated: buildingRows.length >= 25, error: buildingResult.error },
+      violations: { id: HPD_DATASETS.violations.id, title: HPD_DATASETS.violations.title, status: directViolationsResult?.error ? "unavailable" : directViolationsResult ? "retrieved" : "not_queried", recordCount: directViolationsResult?.rows.length ?? 0, truncated: (directViolationsResult?.rows.length ?? 0) >= MAX_CONDITION_RECORDS, error: directViolationsResult?.error ?? null },
+      complaints: { id: HPD_DATASETS.complaints.id, title: HPD_DATASETS.complaints.title, status: directComplaintsResult?.error ? "unavailable" : directComplaintsResult ? "retrieved" : "not_queried", recordCount: directComplaintsResult?.rows.length ?? 0, truncated: (directComplaintsResult?.rows.length ?? 0) >= MAX_CONDITION_RECORDS, error: directComplaintsResult?.error ?? null },
     },
     limitations: [
-      "This lookup searches HPD Multiple Dwelling Registrations for residential buildings subject to HPD registration requirements. A missing match does not establish that a property does not exist or has no public records.",
-      "The latest processed registration is not a title record. Its expiration date is shown when supplied; an expired registration is not current according to the HPD record.",
-      "HPD registration contacts are shown with the role HPD lists; registration contacts are not independent proof of current deed ownership or beneficial ownership.",
-      "Complaints are reports of housing problems and are not verified violations. HPD violation status and class are shown separately.",
-      "An open HPD violation is active on HPD's records; this does not establish whether the physical condition has since been corrected.",
-      "This is a live read-only source lookup. Records are not yet persisted into Ownr's database and are not a complete ownership portfolio search.",
+      buildingResult.error
+        ? "The HPD building index could not be retrieved. Ownr attempted direct address searches against the daily violation and complaint datasets but did not receive a building ID that could be used to construct a profile."
+        : "No building ID linked to this address was returned by the HPD building index or the direct address searches of the HPD violations and complaints datasets. This does not establish that the property has no housing history in other agency records.",
+      "HPD's building index is updated monthly; direct complaint and violation datasets update daily. Address variations or missing building identifiers can still prevent a match.",
     ],
     sourceLinks: SOURCE_LINKS,
   };

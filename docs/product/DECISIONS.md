@@ -1,34 +1,41 @@
 # Ownr Product and Architecture Decisions
 
-## 2026-12-10
+## 2026-12-10 — Product identity and architecture
 
-### Product name and repository
+### Product identity and geography
 - Product name: **Ownr**.
-- Public repository: `n0nam3-bot/Ownr`.
-- Clone URL: `https://github.com/n0nam3-bot/Ownr.git`.
+- Public repository: `n0nam3-bot/Ownr`; clone URL: `https://github.com/n0nam3-bot/Ownr.git`.
+- Geographic goal: New York City (all five boroughs), Yonkers, and New Jersey where official public records can be lawfully and reliably integrated.
+- Maintain jurisdiction-specific connectors because data structures, laws, access methods, and update schedules differ.
 
-### Geographic scope
-- Launch geography is NYC (all five boroughs), Yonkers, and New Jersey statewide where lawful/source coverage permits.
-- NYC, Yonkers, and NJ have separate source adapters because source formats, ownership fields, laws, and update schedules differ.
-
-### Initial implementation
-- Next.js App Router, TypeScript, React, Tailwind CSS, Neon PostgreSQL, Vercel.
-- MapLibre is planned for map display after reliable geographic coordinates/geometry are ingested.
+### Technical architecture
+- Next.js App Router, TypeScript, React, Tailwind CSS, Neon PostgreSQL, and Vercel.
+- MapLibre is planned after reliable geographic coordinates and geometry are available.
+- Public search uses official government datasets where available. Paid data providers are not part of the product without explicit owner approval.
 
 ### Search truthfulness
-- The first search preview is a live, read-only NYC HPD address lookup across registration, contact, violation, and complaint datasets.
-- The preview is not bulk ingestion, persistent storage, a universal property register, or owner/LLC/parcel search.
+- The first public search is a live, read-only NYC HPD address lookup across the Buildings Subject to HPD Jurisdiction index, housing-code violations, and complaint problems.
+- If the monthly building index misses an address, query both daily condition datasets directly by address as a fallback.
+- Do not query registration or contact data in the primary renter search; ownership research follows the housing-history phase.
+- The search is not bulk ingestion, persistent storage, a universal property register, or owner/LLC/parcel search.
 - Yonkers and New Jersey are not connected to live search yet.
 - Never use fictional sample properties in production-facing search results.
 
-### Ownership evidence
-- Record roles and evidence classes explicitly.
-- Shared agent/contact/address is not proof of common ownership.
-- HPD registration contacts are displayed using their HPD-listed roles, not independently certified title or beneficial ownership.
-- Complaints and confirmed violations remain distinct. An HPD violation marked open is active on HPD's records, not proof that the underlying condition still physically exists.
-- Deed grantee/party is not automatically current property owner.
+### Interpretation and evidence
+- Complaints are public reports, not confirmed violations. Show distinct complaint IDs separately from the reported problem rows.
+- HPD violation classes must retain their official meaning: A non-hazardous, B hazardous, C immediately hazardous, and I information order.
+- An HPD violation marked open is active in HPD records; it does not prove the condition remains physically present today.
+- Show HPD's `RentImpairing` flag when supplied, but explain it as an agency source classification rather than a live assessment of current building conditions.
+- Never create an opaque landlord/property reputation score or pass/fail safety grade.
 
-### Source restrictions
-- Respect Daniel's Law redactions in New Jersey statewide parcel data.
-- Respect NYC DOF ACRIS restrictions on high-volume automated access.
-- HPD registration expiry is displayed as a source fact; it is not a deed/title conclusion.
+### Free access
+- Public address search and core public-record results must remain free without account registration, subscriptions, paid reports, or paywalls.
+- Do not add visitor billing or paid data/API vendors without explicit owner approval.
+
+## Secondary ownership phase
+
+- Ownership, LLC/entity networks, deeds, mortgages, portfolios, maps, and monitoring are later phases, after housing-history coverage is dependable.
+- Registered contacts, agents, deed parties, assessed owners, and beneficial owners are separate concepts.
+- A shared agent/contact/address is not proof of common ownership.
+- A deed grantee/party is not automatically the current owner; subsequent records and dates must be considered.
+- Respect Daniel's Law redactions in New Jersey and source-specific access restrictions such as ACRIS automated-access limits.

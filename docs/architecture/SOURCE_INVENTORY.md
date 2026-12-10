@@ -1,10 +1,10 @@
 # Source Inventory
 
-The machine-readable inventory lives in `data/sources/catalog.json`. Some sources apply to more than one jurisdiction (for example, NY Department of State entity records apply to both NYC and Yonkers). The NYC HPD Open Data source has an on-demand address connector implemented and remains `in_progress` pending a live Vercel verification. No source has been marked `connected`; bulk ingestion and persistent snapshots are not active.
+The machine-readable inventory lives in `data/sources/catalog.json`. Some sources apply to more than one jurisdiction (for example, NY Department of State entity records apply to both NYC and Yonkers). The NYC HPD Open Data source has an on-demand, renter-first address connector implemented and remains `in_progress` pending live Vercel verification. No source has been marked `connected`; bulk ingestion and persistent snapshots are not active.
 
 | Jurisdiction | Source | Data families | Material limitation |
 |---|---|---|---|
-| NYC | HPD Open Data | Live address matching through registrations, latest-registration contacts, violations, and complaints/problems | Socrata datasets: registrations `tesw-yqqr` (monthly), contacts `feu5-w2e2` (monthly), violations `wvxf-dwi5` (daily), complaints/problems `ygpa-z7cr` (daily). Registration contact codes such as `IndividualOwner`, `CorporateOwner`, and `JointOwner` are normalized for display; these roles are not independent proof of current title. Complaints are not proof of violations. Lookup is read-only and does not yet persist records. |
+| NYC | HPD Open Data | Live renter search through HPD building index, housing-code violations, and complaint problems | Buildings Subject to HPD Jurisdiction `kj4p-ruqc` (monthly), violations `wvxf-dwi5` (daily), complaints/problems `ygpa-z7cr` (daily). If the monthly building index misses an address or is unavailable, Ownr searches both condition datasets directly by address. Registration/contact datasets are deferred from the renter path. Complaints are not verified violations. HPD's Rent-Impairing flag is surfaced as a source field when provided. Lookup is read-only and does not yet persist records. |
 | NYC | HPD Online | Individual building profile | Official lookup; connector/API method still needs validation. |
 | NYC | ACRIS | Recorded deeds, mortgages, land records | ACRIS covers Manhattan, Queens, Bronx, Brooklyn, not Staten Island; NYC DOF restricts high-volume automated access. |
 | NYC | DOF Property Data | Assessment and tax information | Values are tax-year-specific and not interchangeable. |
@@ -19,9 +19,9 @@ The machine-readable inventory lives in `data/sources/catalog.json`. Some source
 ## NYC HPD connector implementation notes
 
 - Code: `src/lib/jurisdictions/nyc/hpd.mjs`; address parser: `src/lib/jurisdictions/nyc/address-normalize.mjs`.
-- Address lookup uses exact normalized house-number and street-name comparisons against the main, low, and high house-number fields, with common street-suffix variants and optional borough/ZIP filters.
-- The selected registration row includes its source expiration date. HPD's published data dictionary says a past expiration date means the registration is not current; this is not a deed/title conclusion.
-- Contacts are joined to the latest processed registration by `registrationid`; violations and complaint problems are joined by `buildingid`.
+- Address lookup starts from HPD Buildings Subject to HPD Jurisdiction using normalized house-number/street-name matches, common suffix variants, and optional borough/ZIP filters. If the monthly building index has no match or is unavailable, the connector falls back to direct address matching against the daily violations and complaints datasets.
+- Violations and complaint problems are joined to HPD building records by their published building IDs. If the monthly building index has no match, both daily condition datasets are queried directly by address. The renter-search path does not query registration or contact records; those are deferred to the ownership phase.
+- Violation records include HPD's `rentimpairing` field where returned; open rent-impairing violations are counted separately and tagged in the record list.
 - `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Connector status remains `in_progress` until live Vercel end-to-end requests and freshness behavior are verified.
 
@@ -46,3 +46,13 @@ The machine-readable inventory lives in `data/sources/catalog.json`. Some source
 - `blocked`: source or legal/technical restriction prevents current integration; official source links may still be provided.
 
 Do not change a source to `connected` merely because a link opens or a one-time file download worked.
+
+
+## NYC HPD condition-history handling (2026-12-10)
+
+- The complaints/problems dataset is row-based at the problem level. A single complaint may contain multiple reported problems; Ownr must show unique complaint IDs separately from the count of problem rows.
+- The violation and complaint queries are bounded at 5,000 rows each per address lookup. A response at the cap is explicitly marked as possibly incomplete.
+- HPD violation classes must preserve the source classification (A non-hazardous, B hazardous, C immediately hazardous, I information order). Do not collapse Class I into a hazard class. Preserve the source `RentImpairing` flag separately from class and status.
+- Source responses are cached for ten minutes in the Next.js server fetch cache to reduce repeat traffic. Basic lookup does not require an NYC Open Data app token; `NYC_OPEN_DATA_APP_TOKEN` remains optional.
+- Core search and public results must remain free and accountless.
+- The NYC connector remains `in_progress` until the deployed application has been checked against the live datasets.

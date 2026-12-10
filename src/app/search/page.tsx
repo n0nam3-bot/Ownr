@@ -1,17 +1,41 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NycHpdProperty } from "@/lib/jurisdictions/nyc/hpd.mjs";
-import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, CheckCircle2, CircleAlert, Database, ExternalLink, FileWarning, MapPin, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowUpRight,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  CircleAlert,
+  Database,
+  ExternalLink,
+  FileWarning,
+  MapPin,
+  Search,
+  ShieldAlert,
+} from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { runPropertySearch, getSearchErrorMessage } from "@/lib/search/service";
-import type { SearchRegion } from "@/lib/search/service";
 
 export const dynamic = "force-dynamic";
+
+type SourceStatus = {
+  id: string;
+  title: string;
+  status: string;
+  recordCount: number;
+  truncated?: boolean;
+  error: string | null;
+};
 
 function displayDate(value: string | null | undefined) {
   if (!value) return "Date not provided";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date);
 }
 
 function displayDateTime(value: string) {
@@ -19,14 +43,6 @@ function displayDateTime(value: string) {
   return Number.isNaN(date.getTime())
     ? value
     : new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(date);
-}
-
-function registrationExpiryLabel(expirationDate: string | null, observedAt: string) {
-  if (!expirationDate) return "Not stated by HPD";
-  const expiry = expirationDate.slice(0, 10);
-  const observed = observedAt.slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry) || !/^\d{4}-\d{2}-\d{2}$/.test(observed)) return "Date status unknown";
-  return expiry < observed ? "Expired in HPD record" : "Not expired in HPD record";
 }
 
 function SourceLink({ href, children }: { href: string; children: ReactNode }) {
@@ -51,6 +67,81 @@ function UnavailableMessage({ message, sourceLinks }: { message: string; sourceL
   );
 }
 
+function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
+  const groups = new Map<string, {
+    key: string;
+    complaintId: string | null;
+    receivedDate: string | null;
+    categories: Set<string>;
+    statuses: Set<string>;
+    descriptions: Set<string>;
+    apartments: Set<string>;
+    problemCount: number;
+  }>();
+
+  for (const problem of problems) {
+    const key = problem.complaintId ?? `problem:${problem.problemId ?? `${problem.receivedDate}-${problem.majorCategory}`}`;
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        key,
+        complaintId: problem.complaintId,
+        receivedDate: problem.receivedDate,
+        categories: new Set(),
+        statuses: new Set(),
+        descriptions: new Set(),
+        apartments: new Set(),
+        problemCount: 0,
+      };
+      groups.set(key, group);
+    }
+    group.problemCount += 1;
+    if (problem.receivedDate && (!group.receivedDate || Date.parse(problem.receivedDate) > Date.parse(group.receivedDate))) {
+      group.receivedDate = problem.receivedDate;
+    }
+    const category = [problem.majorCategory, problem.minorCategory].filter(Boolean).join(" · ");
+    if (category) group.categories.add(category);
+    if (problem.problemStatus) group.statuses.add(problem.problemStatus);
+    if (problem.statusDescription) group.descriptions.add(problem.statusDescription);
+    if (problem.apartment) group.apartments.add(problem.apartment);
+  }
+
+  return [...groups.values()].sort((left, right) =>
+    (Date.parse(right.receivedDate ?? "") || 0) - (Date.parse(left.receivedDate ?? "") || 0),
+  );
+}
+
+function ConditionRow({
+  title,
+  status,
+  description,
+  dateLabel,
+  apartment,
+  severity,
+  tag,
+}: {
+  title: string;
+  status: string;
+  description?: string | null;
+  dateLabel: string;
+  apartment?: string | null;
+  severity?: "open" | "closed" | "hazard";
+  tag?: string | null;
+}) {
+  return (
+    <div className="condition-row">
+      <div className="condition-row-top">
+        <div className="condition-row-labels"><strong>{title}</strong>{tag && <span className="condition-record-tag">{tag}</span>}</div>
+        <span className={`condition-status${severity === "open" || severity === "hazard" ? " is-open" : ""}${severity === "hazard" ? " is-hazard" : ""}`}>
+          {status}
+        </span>
+      </div>
+      {description && <p>{description}</p>}
+      <span className="condition-date">{dateLabel}{apartment ? ` · Apt ${apartment}` : ""}</span>
+    </div>
+  );
+}
+
 function PropertyResult({
   property,
   observedAt,
@@ -58,13 +149,22 @@ function PropertyResult({
 }: {
   property: NycHpdProperty;
   observedAt: string;
-  sourceStatuses: Record<string, { id: string; title: string; status: string; recordCount: number; error: string | null }>;
+  sourceStatuses: Record<string, SourceStatus>;
 }) {
-  const owners = property.registeredOwnerContacts;
-  const otherContacts = property.otherRegistrationContacts;
-  const violations = property.violations;
-  const complaints = property.complaints;
+  const violations = [...property.violations].sort((left, right) => {
+    const openOrder = Number(right.status === "Open") - Number(left.status === "Open");
+    if (openOrder) return openOrder;
+    return (Date.parse(right.inspectionDate ?? "") || 0) - (Date.parse(left.inspectionDate ?? "") || 0);
+  });
+  const complaintGroups = groupComplaintProblems(property.complaints);
   const counts = property.counts;
+  const violationSource = sourceStatuses.violations;
+  const complaintSource = sourceStatuses.complaints;
+  const violationDataAvailable = violationSource?.status === "retrieved";
+  const complaintDataAvailable = complaintSource?.status === "retrieved";
+  const openHighHazardCount = counts.openClassBViolations + counts.openClassCViolations;
+  const visibleViolations = violations.slice(0, 10);
+  const visibleComplaints = complaintGroups.slice(0, 10);
 
   return (
     <article className="property-result-card">
@@ -79,86 +179,174 @@ function PropertyResult({
         </div>
         <span className="building-id">HPD BUILDING {property.buildingId}</span>
       </div>
-      <div className="property-facts-grid">
-        <div><span>BBL</span><strong>{property.bbl ?? "Not provided"}</strong></div>
-        <div><span>BIN</span><strong>{property.bin ?? "Not provided"}</strong></div>
-        <div><span>Block / Lot</span><strong>{property.block ?? "—"} / {property.lot ?? "—"}</strong></div>
-        <div><span>Registration processed</span><strong>{displayDate(property.registration.lastProcessedDate)}</strong></div>
-        <div><span>HPD registration expiry</span><strong>{displayDate(property.registration.expirationDate)}</strong><small className="registration-expiry-note">{registrationExpiryLabel(property.registration.expirationDate, observedAt)}</small></div>
-      </div>
 
-      <section className="result-subsection">
-        <div className="result-subsection-heading"><h3>Registration contacts</h3><span>{owners.length + otherContacts.length} listed</span></div>
-        {owners.length ? <div className="contact-list">
-          {owners.map((contact) => <div className="contact-row" key={`${contact.id}-${contact.role}`}>
-            <div className="contact-avatar"><Building2 size={16} /></div>
-            <div><strong>{contact.name}</strong><span>Listed by HPD as {contact.role}</span></div>
-          </div>)}
-        </div> : <p className="empty-subsection">{sourceStatuses.contacts?.status === "unavailable" ? "HPD Registration Contacts could not be retrieved for this search. Review source status below." : "No individual or corporate owner contact was returned for the latest registration record."}</p>}
-        {otherContacts.length > 0 && <details className="other-contacts">
-          <summary>Other HPD registration contacts ({otherContacts.length})</summary>
-          <div className="contact-list">
-            {otherContacts.map((contact) => <div className="contact-row" key={`${contact.id}-${contact.role}`}>
-              <div className="contact-avatar"><Building2 size={16} /></div>
-              <div><strong>{contact.name}</strong><span>{contact.role}</span></div>
-            </div>)}
-          </div>
-        </details>}
-        <p className="evidence-caveat">These are the roles recorded on an HPD registration, not independent confirmation of current deed ownership or beneficial ownership.</p>
-      </section>
-
-      <section className="result-subsection">
-        <div className="result-subsection-heading"><h3>Housing conditions</h3><span>Source records</span></div>
-        <div className="condition-counts">
-          <div><strong>{sourceStatuses.violations?.status === "retrieved" ? counts.openViolations : "—"}</strong><span>Returned open</span></div>
-          <div><strong>{sourceStatuses.violations?.status === "retrieved" ? counts.closedViolations : "—"}</strong><span>Returned closed</span></div>
-          <div><strong>{sourceStatuses.complaints?.status === "retrieved" ? counts.complaintProblems : "—"}</strong><span>Returned complaint problems</span></div>
+      <section className="result-subsection condition-history-section">
+        <div className="result-subsection-heading">
+          <h3>Complaints &amp; violations</h3>
+          <span>Primary renter research</span>
         </div>
-        {violations.length > 0 && <div className="condition-list">
-          <h4><FileWarning size={15} /> HPD violations</h4>
-          {violations.slice(0, 5).map((violation) => <div className="condition-row" key={violation.id ?? `${violation.description}-${violation.inspectionDate}`}>
-            <div className="condition-row-top"><strong>{violation.classLabel}</strong><span className={`condition-status ${violation.status === "Open" ? "is-open" : ""}`}>{violation.status === "Open" ? "Open in HPD records" : violation.status === "Closed" ? "Closed in HPD records" : violation.status}</span></div>
-            <p>{violation.description}</p>
-            <span className="condition-date">Inspected {displayDate(violation.inspectionDate)}{violation.apartment ? ` · Apt ${violation.apartment}` : ""}</span>
-          </div>)}
-          {violations.length > 5 && <p className="more-records-note">Showing 5 of {violations.length} returned violation records.</p>}
-        </div>}
-        {complaints.length > 0 && <div className="condition-list complaint-list">
-          <h4><CircleAlert size={15} /> Public complaints (not verified violations)</h4>
-          {complaints.slice(0, 4).map((complaint) => <div className="condition-row" key={complaint.problemId ?? `${complaint.complaintId}-${complaint.receivedDate}`}>
-            <div className="condition-row-top"><strong>{[complaint.majorCategory, complaint.minorCategory].filter(Boolean).join(" · ") || "Housing problem report"}</strong><span className="condition-status">{complaint.problemStatus ?? "Status not stated"}</span></div>
-            {complaint.statusDescription && <p>{complaint.statusDescription}</p>}
-            <span className="condition-date">Received {displayDate(complaint.receivedDate)}{complaint.apartment ? ` · Apt ${complaint.apartment}` : ""}</span>
-          </div>)}
-          {complaints.length > 4 && <p className="more-records-note">Showing 4 of {complaints.length} returned problem records.</p>}
-        </div>}
-        <p className="evidence-caveat">These are records returned within the connector's query limits, not lifetime totals. An unavailable source is shown as unavailable rather than counted as zero. HPD describes an open violation as active on its records; that status does not confirm the physical condition remains uncorrected today.</p>
-        {violations.length === 0 && complaints.length === 0 && <p className="empty-subsection">{sourceStatuses.violations?.status === "unavailable" || sourceStatuses.complaints?.status === "unavailable" ? "One or more HPD condition datasets could not be retrieved. Review source status below; an unavailable query must not be interpreted as zero records." : "No condition records were returned by these two HPD datasets for this building. This is not a statement that no other records exist."}</p>}
+        <div className="condition-counts renter-condition-counts">
+          <div><strong>{violationDataAvailable ? counts.openViolations.toLocaleString() : "—"}</strong><span>Open HPD violations</span></div>
+          <div className={violationDataAvailable && counts.openClassBViolations > 0 ? "condition-count-warning" : ""}>
+            <strong>{violationDataAvailable ? counts.openClassBViolations.toLocaleString() : "—"}</strong><span>Open Class B · hazardous</span>
+          </div>
+          <div className={violationDataAvailable && counts.openClassCViolations > 0 ? "condition-count-warning" : ""}>
+            <strong>{violationDataAvailable ? counts.openClassCViolations.toLocaleString() : "—"}</strong><span>Open Class C · immediately hazardous</span>
+          </div>
+          <div className={violationDataAvailable && counts.openRentImpairingViolations > 0 ? "condition-count-warning" : ""}>
+            <strong>{violationDataAvailable ? counts.openRentImpairingViolations.toLocaleString() : "—"}</strong><span>Open rent-impairing violations</span>
+          </div>
+          <div><strong>{complaintDataAvailable ? counts.complaints.toLocaleString() : "—"}</strong><span>Distinct HPD complaints</span></div>
+          <div><strong>{complaintDataAvailable ? counts.complaintProblems.toLocaleString() : "—"}</strong><span>Reported problem records</span></div>
+        </div>
+        {violationDataAvailable && openHighHazardCount > 0 && (
+          <div className="hazard-notice" role="note">
+            <AlertTriangle size={17} />
+            <p>
+              HPD's records include {counts.openClassBViolations} open Class B hazardous violation{counts.openClassBViolations === 1 ? "" : "s"}
+              {counts.openClassCViolations > 0 ? ` and ${counts.openClassCViolations} open Class C immediately hazardous violation${counts.openClassCViolations === 1 ? "" : "s"}` : ""}.
+              Review the underlying records and current condition before making a housing decision.
+              {counts.openRentImpairingViolations > 0 ? ` HPD also flags ${counts.openRentImpairingViolations} open rent-impairing violation${counts.openRentImpairingViolations === 1 ? "" : "s"}.` : ""}
+            </p>
+          </div>
+        )}
+
+        <div className="condition-columns">
+          <div className="condition-list">
+            <h4><FileWarning size={15} /> HPD housing-code violations</h4>
+            {!violationDataAvailable ? (
+              <p className="empty-subsection">HPD's violations dataset could not be retrieved. This is unknown, not zero. Check the source status below.</p>
+            ) : violations.length > 0 ? (
+              <>
+                {visibleViolations.map((violation) => (
+                  <ConditionRow
+                    key={violation.id ?? `${violation.description}-${violation.inspectionDate}`}
+                    title={violation.classLabel}
+                    status={violation.status === "Open" ? "Open in HPD records" : violation.status === "Closed" ? "Closed in HPD records" : violation.status}
+                    severity={violation.status === "Open" && violation.classCode === "C" ? "hazard" : violation.status === "Open" ? "open" : "closed"}
+                    description={violation.description}
+                    dateLabel={`Inspected ${displayDate(violation.inspectionDate)}${violation.id ? ` · Violation #${violation.id}` : ""}`}
+                    apartment={violation.apartment}
+                    tag={violation.rentImpairing ? "HPD rent-impairing" : null}
+                  />
+                ))}
+                {violations.length > visibleViolations.length && (
+                  <details className="remaining-records">
+                    <summary>View { (violations.length - visibleViolations.length).toLocaleString() } more violation records</summary>
+                    {violations.slice(visibleViolations.length).map((violation) => (
+                      <ConditionRow
+                        key={violation.id ?? `${violation.description}-${violation.inspectionDate}`}
+                        title={violation.classLabel}
+                        status={violation.status === "Open" ? "Open in HPD records" : violation.status === "Closed" ? "Closed in HPD records" : violation.status}
+                        severity={violation.status === "Open" && violation.classCode === "C" ? "hazard" : violation.status === "Open" ? "open" : "closed"}
+                        description={violation.description}
+                        dateLabel={`Inspected ${displayDate(violation.inspectionDate)}${violation.id ? ` · Violation #${violation.id}` : ""}`}
+                        apartment={violation.apartment}
+                        tag={violation.rentImpairing ? "HPD rent-impairing" : null}
+                      />
+                    ))}
+                  </details>
+                )}
+                <p className="more-records-note">
+                  Showing {visibleViolations.length} of {violations.length.toLocaleString()} returned violation records.
+                  {violationSource.truncated ? " The 5,000-record query cap was reached; more records may exist." : ""}
+                </p>
+              </>
+            ) : (
+              <p className="empty-subsection">No HPD violation rows were returned for this building in the connected dataset. This does not rule out violations held by other agencies or records not captured by this search.</p>
+            )}
+            <SourceLink href={property.sourceLinks.violations}>Open HPD violation dataset</SourceLink>
+          </div>
+
+          <div className="condition-list complaint-list">
+            <h4><CircleAlert size={15} /> HPD housing complaints</h4>
+            {!complaintDataAvailable ? (
+              <p className="empty-subsection">HPD's complaints dataset could not be retrieved. This is unknown, not zero. Check the source status below.</p>
+            ) : complaintGroups.length > 0 ? (
+              <>
+                {visibleComplaints.map((complaint) => (
+                  <ConditionRow
+                    key={complaint.key}
+                    title={[...complaint.categories].join(" · ") || "Reported housing problem"}
+                    status={[...complaint.statuses].join(" / ") || "Status not stated"}
+                    description={[...complaint.descriptions].join(" · ") || (complaint.problemCount > 1 ? `${complaint.problemCount} reported problems were attached to this complaint.` : null)}
+                    dateLabel={`Received ${displayDate(complaint.receivedDate)}${complaint.complaintId ? ` · Complaint #${complaint.complaintId}` : ""}`}
+                    apartment={[...complaint.apartments].join(", ") || null}
+                  />
+                ))}
+                {complaintGroups.length > visibleComplaints.length && (
+                  <details className="remaining-records">
+                    <summary>View {(complaintGroups.length - visibleComplaints.length).toLocaleString()} more complaints</summary>
+                    {complaintGroups.slice(visibleComplaints.length).map((complaint) => (
+                      <ConditionRow
+                        key={complaint.key}
+                        title={[...complaint.categories].join(" · ") || "Reported housing problem"}
+                        status={[...complaint.statuses].join(" / ") || "Status not stated"}
+                        description={[...complaint.descriptions].join(" · ") || (complaint.problemCount > 1 ? `${complaint.problemCount} reported problems were attached to this complaint.` : null)}
+                        dateLabel={`Received ${displayDate(complaint.receivedDate)}${complaint.complaintId ? ` · Complaint #${complaint.complaintId}` : ""}`}
+                        apartment={[...complaint.apartments].join(", ") || null}
+                      />
+                    ))}
+                  </details>
+                )}
+                <p className="more-records-note">
+                  Showing {visibleComplaints.length} of {complaintGroups.length.toLocaleString()} distinct complaints from {counts.complaintProblems.toLocaleString()} problem records.
+                  {complaintSource.truncated ? " The 5,000-record query cap was reached; more records may exist." : ""}
+                </p>
+              </>
+            ) : (
+              <p className="empty-subsection">No HPD complaint problem rows were returned for this building in the connected dataset. This does not rule out complaints held by other agencies or records not captured by this search.</p>
+            )}
+            <SourceLink href={property.sourceLinks.complaints}>Open HPD complaint dataset</SourceLink>
+          </div>
+        </div>
+        <p className="evidence-caveat">
+          A complaint is a report, not proof that a condition exists. HPD violation classes describe the agency's classification; an open status is active in HPD's records and does not prove the condition remains unchanged today. HPD's Rent-Impairing flag identifies a source-classified condition that constitutes, or if not promptly corrected may constitute, a fire hazard or serious threat to occupants. Ownr shows the flag as published and does not assign a pass/fail housing grade.
+        </p>
       </section>
+
+      <details className="secondary-property-details">
+        <summary>Building and parcel details</summary>
+        <div className="property-facts-grid">
+          <div><span>BBL</span><strong>{property.bbl ?? "Not provided"}</strong></div>
+          <div><span>BIN</span><strong>{property.bin ?? "Not provided"}</strong></div>
+          <div><span>Block / Lot</span><strong>{property.block ?? "—"} / {property.lot ?? "—"}</strong></div>
+          <div><span>Community board</span><strong>{property.communityBoard ?? "Not provided"}</strong></div>
+          <div><span>HPD building class</span><strong>{property.buildingProfile.dobBuildingClass ?? "Not provided"}</strong></div>
+          <div><span>Legal stories</span><strong>{property.buildingProfile.legalStories ?? "Not provided"}</strong></div>
+          <div><span>Class A apartments</span><strong>{property.buildingProfile.legalClassAUnits ?? "Not provided"}</strong></div>
+          <div><span>Class B rooms</span><strong>{property.buildingProfile.legalClassBUnits ?? "Not provided"}</strong></div>
+          <div><span>Management program</span><strong>{property.buildingProfile.managementProgram ?? "Not stated"}</strong></div>
+          <div><span>HPD record status</span><strong>{property.buildingProfile.recordStatus ?? "Not stated"}</strong></div>
+        </div>
+        <p className="evidence-caveat">Building details are shown as published by HPD and may not describe every use, unit, or current physical condition.</p>
+        <SourceLink href={property.buildingProfile.sourceUrl}>HPD building information source</SourceLink>
+      </details>
 
       <footer className="property-result-footer">
         <span><CalendarDays size={13} /> Retrieved {displayDateTime(observedAt)}</span>
         <div>
-          <SourceLink href={property.registration.sourceUrl}>Registration source</SourceLink>
+          <SourceLink href={property.sourceLinks.buildings}>HPD building index</SourceLink>
           <SourceLink href={property.sourceLinks.hpdOnline}>HPD Online</SourceLink>
         </div>
       </footer>
     </article>
   );
 }
-function SourceStatusPanel({ sources }: { sources: Record<string, { id: string; title: string; status: string; recordCount: number; error: string | null }> }) {
+
+function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> }) {
   const entries = Object.entries(sources);
   if (!entries.length) return null;
 
   return (
     <section className="source-status-panel" aria-label="Public data source status">
-      <div className="source-status-heading"><Database size={15} /> Source retrieval status <span>Live lookup · not a bulk import</span></div>
+      <div className="source-status-heading"><Database size={15} /> Source retrieval status <span>Live lookup · no visitor account required</span></div>
       <div className="source-status-grid">
         {entries.map(([key, source]) => {
           const isOk = source.status === "retrieved";
           const isError = source.status === "unavailable";
           const description = isOk
-            ? `${source.recordCount.toLocaleString()} rows retrieved · ${source.id}`
+            ? `${source.recordCount.toLocaleString()} rows retrieved${source.truncated ? " · query cap reached" : ""} · ${source.id}`
             : isError
               ? `${source.error ?? "Source request unavailable"} · ${source.id}`
               : `Not queried for this result · ${source.id}`;
@@ -200,10 +388,9 @@ export default async function SearchPage({
     }
   }
 
-  const sources = result && "sources" in result && result.sources ? result.sources : {};
+  const sources = result && "sources" in result && result.sources ? result.sources as Record<string, SourceStatus> : {};
   const properties = result?.results ?? [];
   const limitations = result && "limitations" in result ? result.limitations ?? [] : [];
-  const sourceLinks = result?.sourceLinks ?? {};
 
   return (
     <>
@@ -212,9 +399,9 @@ export default async function SearchPage({
         <div className="page-shell subpage-shell">
           <Link href="/" className="back-link"><ArrowLeft size={15} /> Back to Ownr</Link>
           <div className="search-results-head">
-            <span className="section-kicker">PROPERTY & PUBLIC-RECORD SEARCH</span>
-            <h1>Research <em>the record.</em></h1>
-            <p>Search results show what the connected public source returned—not a title opinion or a complete statement of ownership.</p>
+            <span className="section-kicker">FREE PUBLIC HOUSING-RECORD SEARCH</span>
+            <h1>Check the building<br /><em>before you move in.</em></h1>
+            <p>Review reported housing problems and HPD violations from public records. No account, subscription, or payment is required.</p>
           </div>
 
           {query && (
@@ -230,9 +417,9 @@ export default async function SearchPage({
           {!query && (
             <section className="no-property-results">
               <div><Search size={22} /></div>
-              <h2>Start with a property address.</h2>
-              <p>Enter a street address with a house number and street name. The current live connector searches NYC HPD registration records; owner-name, LLC, parcel-only, Yonkers, and New Jersey searches are still in development.</p>
-              <Link href="/#search" className="solid-link">Start a search <ArrowUpRight size={15} /></Link>
+              <h2>Look up a building's housing history.</h2>
+              <p>Enter a New York City street address with a house number and street name. The live connector searches HPD's Buildings Subject to HPD Jurisdiction index, then retrieves available violations and complaint problem records. Yonkers and New Jersey searches are not connected yet.</p>
+              <Link href="/#search" className="solid-link">Start a free search <ArrowUpRight size={15} /></Link>
             </section>
           )}
 
@@ -241,26 +428,26 @@ export default async function SearchPage({
           )}
 
           {result?.status === "invalid_query" && (
-            <UnavailableMessage message={result.message ?? "Enter a NYC street address with a house number and street name."} sourceLinks={{ registrations: "https://data.cityofnewyork.us/d/tesw-yqqr", hpdOnline: "https://hpdonline.nyc.gov/hpdonline/" }} />
+            <UnavailableMessage message={result.message ?? "Enter a NYC street address with a house number and street name."} sourceLinks={{ "HPD building index": "https://data.cityofnewyork.us/d/kj4p-ruqc", hpdOnline: "https://hpdonline.nyc.gov/hpdonline/" }} />
           )}
 
           {result?.status === "success" && (
             <>
               <section className="live-search-status">
-                <div><CheckCircle2 size={17} /> NYC HPD source lookup completed</div>
-                <p>Ownr queried HPD's published registrations and, when a matching building was found, its registration contacts, violations, and complaint-problem records. Retrieved records are not yet stored in Ownr.</p>
+                <div><CheckCircle2 size={17} /> NYC HPD public records checked</div>
+                <p>Ownr first matches the address against HPD's broader Buildings Subject to HPD Jurisdiction index, then retrieves available housing-code violations and reported complaint problems by HPD Building ID. Complaint counts are grouped by unique complaint ID rather than counting each problem row as a separate complaint. HPD rent-impairing flags are shown where the violation dataset provides them.</p>
               </section>
 
               {result.message && (
                 <section className="region-coverage-notice">
                   <div><CircleAlert size={17} /> Partial regional coverage</div>
-                  <p>{result.message} A single search does not yet cover all selected jurisdictions.</p>
+                  <p>{result.message} The all-areas search currently checks NYC only. Yonkers and New Jersey will be added later.</p>
                 </section>
               )}
 
               <div className="results-count-line">
                 <strong>{properties.length.toLocaleString()} matching HPD building{properties.length === 1 ? "" : "s"}</strong>
-                <span>{result.truncated ? "Result cap reached; narrow the address." : "Address match against HPD registrations"}</span>
+                <span>{result.truncated ? "A source query cap was reached; additional records may exist." : sources.buildings?.status === "unavailable" ? "Address matched from daily condition records; building index unavailable" : "Address match against HPD's building-jurisdiction index"}</span>
               </div>
 
               {properties.length > 0 ? (
@@ -272,8 +459,22 @@ export default async function SearchPage({
               ) : (
                 <section className="no-property-results">
                   <div><CircleAlert size={22} /></div>
-                  <h2>No matching HPD registration was returned.</h2>
-                  <p>This does not establish that the property does not exist, has no landlord, or has no public records. HPD's registration dataset is not a complete property-title database. Check the address spelling or use the official source directly.</p>
+                  {sources.violations?.status === "unavailable" && sources.complaints?.status === "unavailable" ? (
+                    <>
+                      <h2>Ownr could not retrieve the condition history.</h2>
+                      <p>Both HPD condition sources were unavailable for this request. This is an incomplete search, not a finding that the building has no complaints or violations. Try again or check HPD Online directly.</p>
+                    </>
+                  ) : sources.violations?.status === "unavailable" || sources.complaints?.status === "unavailable" ? (
+                    <>
+                      <h2>This search is incomplete.</h2>
+                      <p>At least one HPD condition source was unavailable. The source that responded returned no linked property record, but the unavailable source may contain relevant history. Try again or check HPD Online directly.</p>
+                    </>
+                  ) : (
+                    <>
+                      <h2>No matching HPD building record was returned.</h2>
+                      <p>This does not establish that the property does not exist or has no housing history. The HPD Buildings Subject to HPD Jurisdiction index is not a directory of every NYC building and is updated monthly. Check the address spelling or use the official source directly.</p>
+                    </>
+                  )}
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>
                 </section>
               )}
@@ -285,8 +486,7 @@ export default async function SearchPage({
                   <h3>How to interpret these records</h3>
                   <ul>{limitations.map((item) => <li key={item}>{item}</li>)}</ul>
                   <div className="search-source-links">
-                    <SourceLink href="https://data.cityofnewyork.us/d/tesw-yqqr">Registrations</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/feu5-w2e2">Registration contacts</SourceLink>
+                    <SourceLink href="https://data.cityofnewyork.us/d/kj4p-ruqc">HPD building index</SourceLink>
                     <SourceLink href="https://data.cityofnewyork.us/d/wvxf-dwi5">HPD violations</SourceLink>
                     <SourceLink href="https://data.cityofnewyork.us/d/ygpa-z7cr">HPD complaints</SourceLink>
                   </div>

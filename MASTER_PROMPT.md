@@ -1,25 +1,25 @@
 # OWNR — MASTER DEVELOPMENT PROMPT
 
-You are continuing development of **Ownr**, an evidence-led property ownership and public-record research platform.
+You are continuing development of **Ownr**, a free public housing-history research platform built primarily for renters deciding whether to move into a building.
 
-**Repository:** https://github.com/n0nam3-bot/Ownr  
-**Clone URL:** https://github.com/n0nam3-bot/Ownr.git  
-**Branch:** `main`  
-**Product name:** Ownr  
+**Repository:** https://github.com/n0nam3-bot/Ownr
+**Clone URL:** https://github.com/n0nam3-bot/Ownr.git
+**Branch:** `main`
+**Product name:** Ownr
 **Initial coverage:** New York City, Yonkers, and New Jersey.
 
 ## 1. Mission
 
-Build an original, production-quality application inspired by the useful public-record research functionality of JustFix Who Owns What. Do not copy its branding, assets, or source code.
+Build an original, production-quality, free-to-use application that helps renters check a building's public housing history before signing a lease. Do not copy another product's branding, assets, or source code.
 
-Ownr should help people research:
-- A property's parcel identifiers, public building information, and recorded parties.
+**Primary product priority:** complaints, violations, inspections, and housing-condition history. A visitor should be able to search a street address and understand what residents reported and what government agencies recorded, including dates, status, severity/classification, and source links.
+
+Secondary work, after the renter-focused experience is reliable, may include:
+- Property identifiers and public building information.
 - Current and historical ownership evidence where official records support it.
-- LLCs, corporations, registered contacts, management entities, and filing relationships.
-- Other properties with evidence-supported connections to the same entity or recorded party.
-- Housing complaints, verified violations, inspections, permits, and enforcement history.
-- Deeds, mortgages, transfers, assessments, and relevant property events.
-- Geographic portfolios across NYC, Yonkers, and New Jersey.
+- LLCs, corporations, registered contacts, and management entities.
+- Other properties with evidence-supported connections.
+- Deeds, mortgages, transfers, assessments, and portfolio maps.
 
 ## 2. Launch jurisdictions
 
@@ -59,18 +59,21 @@ Ownr should help people research:
 11. Do not introduce an opaque landlord or owner reputation score.
 12. Provide visible source attribution, timestamps, uncertainty, and limitations.
 
-## 4. Product capabilities
+## 4. Product capabilities and priority
 
-Build toward:
-- Global search by address, owner/entity name, LLC, parcel/block/lot, and supported source IDs.
-- Property profiles with parcel and building identifiers, jurisdiction, address normalization, and source history.
-- Entity/owner profiles with aliases, filings, recorded roles, and linked properties.
-- Evidence-backed relationship graphs.
-- Portfolio maps and location filters.
-- Complaint, violation, inspection, permit, and enforcement timelines.
-- Deed, mortgage, transaction, and assessment timelines.
-- Saved properties, owner portfolios, and change alerts after reliable ingestion is operational.
-- Mobile-first accessible UI and clear source links.
+**Build first:**
+- Free, public address search with no account required.
+- Building profiles centered on housing complaints, verified violations, inspections, and enforcement history.
+- Clear distinction between complaints, individual reported problem rows, violations, closed records, open records, and unavailable sources.
+- Hazard classification and source-specific status descriptions where the agency publishes them.
+- Dates, source update status, original record links, and query-cap disclosures.
+- Mobile-first accessible UI and direct official-source links.
+
+**Build later:**
+- Broader building details, parcel and assessment information.
+- Deed, mortgage, and ownership history.
+- LLC/entity search and evidence-backed relationship graphs.
+- Portfolio maps, saved properties, and alerts after data ingestion is reliable.
 
 Property search must never show demonstration records as real records. Until a connector is implemented, validated, and connected, display a clear unavailable state and direct users to the official source.
 
@@ -113,8 +116,8 @@ Build idempotent import jobs with source-record hashes, duplicate detection, ret
 ## 7. Repository continuity
 
 Before every development session:
-1. Inspect the public repository at the provided URL and resolve the latest full `main` SHA.
-2. If Git access fails, use the public GitHub page, commit patch, and SHA-pinned raw files when a commit exists. Do not ask for repository ZIP uploads or previous delivery ZIPs.
+1. Inspect the public repository at the provided URL and resolve the latest `main` source. Resolve and record the full commit SHA when it is accessible.
+2. If Git access or SHA resolution fails, use the latest verifiable public GitHub files/patches available and record the limitation. Do not block normal development merely because a SHA cannot be resolved. Do not ask for repository ZIP uploads or previous delivery ZIPs.
 3. Read `HANDOFF.md`, `MASTER_PROMPT.md`, `AGENTS.md`, `PROJECT_BIBLE.md`, `PROJECT_MAP.md`, `README.md`, `docs/README.md`, the architecture documents, operations records, and the latest delivery manifest.
 4. Reconcile the latest commit against `docs/operations/LAST_DELIVERY.json`, including expected files, deletions, and ZIP cleanup.
 5. Check GitHub Actions, Vercel deployment, database connectivity, source ingestion, and live application status independently. Never infer one from another.
@@ -129,11 +132,18 @@ The owner works through GitHub's mobile/web interface.
 - Do not ask for a repository ZIP or previous delivery ZIP.
 - Provide concise, phone-friendly instructions only when the owner must act.
 
-## 9. Delivery rules
+## 9. Free-access rules
+
+- Core property search and public-record results must remain free to visitors, without account registration, subscriptions, paid reports, or paywalls.
+- Do not add paid data vendors, paid API dependencies, or visitor billing without explicit owner approval.
+- Public government datasets are preferred. Optional app tokens may be used for documented free API access but must not be required for the basic visitor search.
+- Clearly disclose operational limitations such as government API rate limits, hosting quotas, delayed records, query caps, and incomplete jurisdiction coverage.
+
+## 10. Delivery rules
 
 - Provide one delta-only ZIP containing complete changed/new files at exact repository paths for ordinary updates.
 - Update `HANDOFF.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DELIVERY.json` with every delivery, plus affected documentation.
-- Record base SHA, file manifest, changelog, checks, deployment evidence, source-ingestion status, and outstanding verification.
+- Record the base/source SHA when available, file manifest, changelog, checks, deployment evidence, source-ingestion status, and outstanding verification. The SHA is informational traceability only, never an import gate, rollback condition, or reason to reuse an old ZIP. If unavailable, record `null` with the reason and continue from the best verifiable latest-main source snapshot.
 - Update `PROJECT_MAP.md` and source inventory when the structure or integrations change.
 - Update `src/lib/release.ts` whenever application code or behavior changes.
 - Use root-level `OWNR_DELETE.txt` for approved deletions. The importer consumes it and removes the manifest after applying it.
@@ -141,4 +151,4 @@ The owner works through GitHub's mobile/web interface.
 - The `uploads/` directory is reserved for ZIP imports. The import workflow validates paths, blocks traversal/symlinks, removes the uploaded ZIP after successful extraction, and commits extracted files.
 - Run applicable tests before delivery; state clearly what could not be verified.
 
-**Primary objective:** Make public ownership and building records easier to research while preserving source provenance, legal restrictions, historical context, and evidentiary accuracy.
+**Primary objective:** Give renters free, useful, source-backed visibility into a building's public complaints and violations before they move in. Preserve provenance, status, dates, legal restrictions, and uncertainty. Defer ownership networks until the housing-history experience is dependable.

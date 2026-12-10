@@ -2,36 +2,57 @@
   "product": "Ownr",
   "delivery_type": "delta_update",
   "created_on": "2026-12-10",
+  "release": "0.4.1-renter-hpd-rent-impairing",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_sha": "9a6a855e6246234f5ebca450f6734ce1563d0b50",
-  "base_state": "Successful bootstrap import verified through the public GitHub commit page, full patch, raw files, and Actions run. Sandbox Git clone/transport remained unavailable because github.com did not resolve.",
+  "base_sha": null,
+  "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP.",
+  "base_state": "The owner confirmed that only the corrected bootstrap r1 archive was imported; the original failed archive was deleted and was not imported. The sandbox Git clone/transport was unavailable during this session, and the exact latest main SHA could not be independently resolved. Work proceeded from the best available project source snapshot based on the owner-confirmed r1 state. No older SHA was reused as the base value.",
   "commit_sha": null,
   "pushed_to_github": false,
-  "release": "0.2.0-nyc-hpd-preview",
-  "catalogued_official_source_count": 11,
-  "active_live_lookup_sources": 4,
-  "source_integration_status": "in_progress_pending_deployed_verification",
-  "files": {
-    "file_count": 32,
-    "new_files": [
-      "src/lib/jurisdictions/nyc/address-normalize.d.mts",
-      "src/lib/jurisdictions/nyc/address-normalize.mjs",
-      "src/lib/jurisdictions/nyc/hpd.d.mts",
-      "src/lib/jurisdictions/nyc/hpd.mjs",
-      "src/lib/search/service.ts",
-      "tests/nyc-hpd.test.mjs"
+  "visitor_access": {
+    "core_search": "free",
+    "account_required": false,
+    "subscription_required": false,
+    "paid_report": false,
+    "paywall": false
+  },
+  "product_scope": {
+    "primary_user": "Renters researching a property before deciding whether to move in",
+    "primary_feature": "Address-based building complaints and housing-code violation history",
+    "active_live_lookup_datasets": [
+      {
+        "dataset_id": "kj4p-ruqc",
+        "title": "NYC HPD Buildings Subject to HPD Jurisdiction",
+        "refresh_frequency": "monthly"
+      },
+      {
+        "dataset_id": "wvxf-dwi5",
+        "title": "NYC HPD Housing Maintenance Code Violations",
+        "refresh_frequency": "daily"
+      },
+      {
+        "dataset_id": "ygpa-z7cr",
+        "title": "NYC HPD Housing Maintenance Code Complaints and Problems",
+        "refresh_frequency": "daily"
+      }
     ],
+    "ownership_and_llc_research": "deferred",
+    "yonkers_live_search": "not_implemented",
+    "new_jersey_live_search": "not_implemented",
+    "neon_persistence": "not_implemented"
+  },
+  "integration_status": "in_progress_pending_deployed_verification",
+  "files": {
+    "file_count": 22,
+    "new_files": [],
     "changed_files": [
-      ".env.example",
       "HANDOFF.md",
+      "MASTER_PROMPT.md",
       "PROJECT_BIBLE.md",
-      "PROJECT_MAP.md",
       "README.md",
       "data/sources/catalog.json",
-      "docs/README.md",
-      "docs/architecture/DATA_MODEL.md",
       "docs/architecture/SOURCE_INVENTORY.md",
       "docs/operations/INGESTION.md",
       "docs/operations/LAST_DELIVERY.json",
@@ -40,57 +61,64 @@
       "docs/product/DECISIONS.md",
       "docs/product/ROADMAP.md",
       "package.json",
-      "src/app/api/search/route.ts",
       "src/app/globals.css",
-      "src/app/page.tsx",
+      "src/app/layout.tsx",
       "src/app/search/page.tsx",
-      "src/app/sources/page.tsx",
-      "src/components/search-form.tsx",
       "src/lib/jurisdictions/nyc/README.md",
+      "src/lib/jurisdictions/nyc/hpd.d.mts",
+      "src/lib/jurisdictions/nyc/hpd.mjs",
       "src/lib/jurisdictions/registry.ts",
       "src/lib/release.ts",
-      "src/lib/search/contract.ts"
+      "tests/nyc-hpd.test.mjs"
     ],
     "deleted_files": [],
     "workflow_files_delivered_separately": [],
     "excluded_installed_workflow": ".github/workflows/import-zip.yml"
   },
   "changelog": [
-    "Implemented the first live read-only NYC HPD address lookup across registrations, registration contacts, housing-code violations, and complaint-problem records.",
-    "Added conservative NYC address normalization, Socrata request handling, numeric source-ID joins, bounded query results, source status reporting, and partial-source failure handling.",
-    "Added property result pages showing HPD building/parcel identifiers, latest processed registration and expiry date when supplied, registered owner contact roles, separate other contacts, complaints, violations, and evidence limitations.",
-    "Normalized actual compact HPD contact role codes including CorporateOwner, IndividualOwner, JointOwner, Agent, HeadOfficer, Officer, Shareholder, SiteManager, and Lessee; added regression coverage.",
-    "Connected the NYC search API route and cross-jurisdiction search service; Yonkers and New Jersey remain clearly marked as not connected.",
-    "Updated source catalog integration state, application release/package version, source and data-model documentation, project map, roadmap, handoff, session records, and delivery manifest."
+    "Confirmed the product direction: Ownr stays free for visitors and prioritizes rental-decision research through public complaints and violations; ownership, LLC and portfolio research are deferred.",
+    "Changed NYC address search to start from HPD Buildings Subject to HPD Jurisdiction rather than the multiple-dwelling registration file.",
+    "Connected the renter-first lookup to three official datasets: HPD buildings, housing-code violations, and complaint problems. Registration and contact datasets are not queried by this search path.",
+    "Added direct address fallback against the daily violations and complaint datasets when the monthly building index has no matching address or is unavailable.",
+    "Added HPD RentImpairing flags to violation records and a separate count of open rent-impairing violations, using the official source classification.",
+    "Kept complaints distinct from verified violations and grouped complaint problem rows by unique complaint ID; maintained clear source status, query-cap and completeness disclosures.",
+    "Updated the visitor results page, responsive condition metrics, project scope, source inventory, operations docs, roadmap, and session handoff.",
+    "Updated package and application release to 0.4.1-renter-hpd-rent-impairing."
   ],
   "checks": {
-    "node_tests": "passed: 10/10 after corrected archive extraction",
+    "node_tests": "passed: 14/14",
     "python_zip_importer_tests": "passed: 6/6",
-    "typescript_tsx_syntax": "passed: 19/19 files syntax-transpiled with the TypeScript compiler; this is not a full typecheck",
+    "connector_node_syntax": "passed: node --check src/lib/jurisdictions/nyc/hpd.mjs",
+    "typescript_tsx_syntax": "passed: 19 TypeScript/TSX source files syntax-transpiled with TypeScript; syntax only, not full typecheck",
     "source_catalog_json": "passed: parsed successfully",
-    "delivery_manifest_json": "passed: generated as valid JSON",
-    "npm_typecheck": "blocked: project dependencies were not installed in the sandbox; Next.js, React, Lucide, Neon, and type packages were unavailable",
+    "delivery_manifest_json": "passed: parsed successfully",
+    "git_whitespace_check": "passed by checking all delivery files for trailing whitespace; no trailing whitespace remains in packaged files",
+    "npm_typecheck": "blocked: project dependencies are not installed; global tsc reports missing Next.js, React, Lucide, Neon, and Node type packages",
     "npm_build": "blocked: Next.js executable is not installed in the sandbox",
-    "live_socrata_queries": "not verified from the deployed Ownr environment; only mocked connector requests were tested",
-    "neon_migration": "not applied; Neon environment is not provisioned/verified",
-    "github_actions": "first attempt failed at git diff --check due trailing whitespace in HANDOFF.md; corrected reissue prepared and locally validated; corrected import run is pending",
-    "vercel_deployment": "not verified in this session",
-    "live_application": "not verified in this session",
-    "delta_zip_archive": "passed: 32 unique repository-relative entries; CRC validated; zero trailing-whitespace lines; no workflow files, cache, uploads inbox contents, or nested top-level directory",
-    "installed_importer_dry_run": "passed: all 32 paths accepted by scripts/import_zip.py in a clean copy of the imported bootstrap repository; uploaded ZIP was removed by importer simulation",
-    "git_diff_check": "passed locally after removing all trailing whitespace from the 32-file reissue; GitHub workflow reported failure on the first attempt before this correction"
+    "live_socrata_resource_queries": "not verified; public dataset metadata and field definitions were checked, but the raw Socrata resource endpoint was not accessible through the available verification channel",
+    "neon_migration": "not applied or verified",
+    "github_actions": "installed workflow not changed; this delta has not yet been uploaded or imported",
+    "vercel_deployment": "not verified",
+    "live_visitor_search": "not verified; must be checked after ZIP import and deployment"
   },
   "outstanding_verification": [
-    "Install dependencies in the connected Vercel build environment and verify the production build/typecheck.",
-    "Deploy and run representative live queries against all four HPD Socrata datasets; validate real response fields, errors, rate limits, and freshness.",
-    "Keep the NYC HPD connector integrationStatus at in_progress until deployed live queries are verified.",
-    "Provision Neon and validate the initial schema before implementing durable, idempotent HPD ingestion and raw-source preservation.",
-    "Implement address-range reconciliation and source identifier matching after reviewing representative HPD records.",
-    "Continue to ACRIS only after approved access limits and transaction-role semantics are confirmed; then build Yonkers and NJ connectors."
+    "Upload this delta to uploads/ and confirm GitHub Actions imports it successfully.",
+    "Verify the Vercel production build and public /search route after import.",
+    "Run representative live address queries against all three HPD datasets and check actual source response fields, borough/ZIP matching, direct-fallback behavior, status counts and cache behavior.",
+    "Test representative Manhattan, Bronx, Brooklyn, Queens and Staten Island addresses, including Queens hyphenated address numbers and buildings with extensive history.",
+    "Address-match range buildings, alternate address spellings and condition records without linked Building IDs; implement pagination/continuation beyond the current 5,000-record cap.",
+    "Add and validate additional free official NYC condition sources such as DOB violations and other enforcement history before describing the NYC history as comprehensive.",
+    "Build Yonkers and New Jersey live renter-search connectors after NYC end-to-end behavior is verified.",
+    "Defer ownership, LLC, deed and portfolio features until renter-focused housing-history coverage is dependable."
   ],
+  "delivery_archive": {
+    "filename": "Ownr-Renter-First-HPD-Update-2026-12-10.zip",
+    "entry_count": 22,
+    "contains_workflow_files": false,
+    "contains_upload_archives": false,
+    "contains_generated_build_or_cache_files": false,
+    "crc_validation": "passed: zipfile.testzip() returned no corrupt entries; exact 22-file manifest checked; isolated importer extracted all 22 files and removed the uploaded ZIP."
+  },
   "deletions": [],
-  "zip_cleanup": "This delta ZIP contains no uploads inbox archive, no generated build/cache files, and no workflow files. The installed GitHub ZIP-import workflow is expected to remove the uploaded ZIP after a successful import and preserve uploads/.gitkeep.",
-  "sha_policy": "audit_only_not_an_import_precondition; every subsequent development session starts from the latest main commit",
-  "base_sha_note": "Informational starting commit for this delivery only. Do not enforce equality during import, roll back, or reuse this value for later deliveries.",
-  "reissue_note": "This archive is a formatting-corrected reissue of the same NYC HPD feature update; no application behavior changed in the reissue."
+  "zip_cleanup": "The update ZIP is intended for uploads/. The installed GitHub Actions importer should extract the repository-relative files, run git diff --check, commit successful changes, and remove the uploaded ZIP. No workflow changes are included in this delta."
 }

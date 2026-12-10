@@ -15,7 +15,7 @@ export const jurisdictions: Jurisdiction[] = [
     shortName: "NYC",
     region: "Bronx · Brooklyn · Manhattan · Queens · Staten Island",
     coverageNote:
-      "Live on-demand address lookup is implemented for HPD registrations, registration contacts, complaints, and violations. Bulk ingestion, owner/LLC search, ACRIS, and persistent portfolios are not yet active.",
+      "Live on-demand renter search begins with HPD’s Buildings Subject to HPD Jurisdiction index, then retrieves complaints and violations. If the monthly building index misses an address, it searches the two daily condition datasets directly. This is not every NYC building. Bulk ingestion, DOB condition records, owner/LLC search, ACRIS, and persistent portfolios are deferred.",
   },
   {
     id: "yonkers",

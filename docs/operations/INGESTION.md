@@ -4,7 +4,7 @@ The NYC HPD address connector is implemented as a live read-only query. It is no
 
 ## Current NYC HPD read-only lookup
 
-The search page currently queries the NYC Open Data Socrata resources documented in `src/lib/jurisdictions/nyc/README.md`. It joins registration records to contacts by `registrationid`, and to violations/complaint problems by `buildingid`. Query failure is reported as unavailable, and skipped child lookups are reported as not queried; neither is rendered as zero records. Displayed condition counts are limited to returned rows under connector caps. No database writes occur during public search.
+The search page currently queries three NYC Open Data Socrata resources documented in `src/lib/jurisdictions/nyc/README.md`: Buildings Subject to HPD Jurisdiction, Housing Maintenance Code Violations, and Housing Maintenance Code Complaints and Problems. It joins condition records to HPD buildings using `buildingid` / `building_id`. If the monthly building index has no address match or is unavailable, the connector tries direct address queries against the two daily condition datasets. Registration and contact datasets are catalogued for later ownership work but are not queried in the renter-first search. Query failure is reported as unavailable; it is never rendered as zero records. Displayed condition counts are limited to returned rows under connector caps. The violation `rentimpairing` field is surfaced as published by HPD and counted separately for open records. No database writes occur during public search.
 
 Do not mark the HPD source `connected` until the live Vercel deployment has successfully executed representative queries for each dataset and source freshness/response status has been verified.
 

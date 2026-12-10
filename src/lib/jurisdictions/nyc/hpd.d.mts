@@ -1,14 +1,5 @@
 import type { ParsedNycAddress } from "./address-normalize.mjs";
 
-export type NycHpdContact = {
-  id: string | null;
-  registrationId: string | null;
-  role: string;
-  name: string;
-  contactDescription: string | null;
-  isOrganization: boolean;
-};
-
 export type NycHpdViolation = {
   id: string | null;
   classCode: string | null;
@@ -19,6 +10,7 @@ export type NycHpdViolation = {
   inspectionDate: string | null;
   approvedDate: string | null;
   statusDate: string | null;
+  rentImpairing: boolean | null;
   apartment: string | null;
   sourceUrl: string;
 };
@@ -46,16 +38,14 @@ export type NycHpdProperty = {
   lot: string | null;
   bin: string | null;
   communityBoard: string | null;
-  registration: { registrationId: string | null; lastProcessedDate: string | null; expirationDate: string | null; sourceUrl: string; totalRecordsForBuilding: number };
-  registeredOwnerContacts: NycHpdContact[];
-  otherRegistrationContacts: NycHpdContact[];
+  buildingProfile: { sourceUrl: string; managementProgram: string | null; dobBuildingClass: string | null; legalClassAUnits: string | null; legalClassBUnits: string | null; legalStories: string | null; lifecycle: string | null; recordStatus: string | null };
   violations: NycHpdViolation[];
   complaints: NycHpdComplaintProblem[];
-  counts: { ownerContacts: number; otherContacts: number; openViolations: number; closedViolations: number; complaintProblems: number };
+  counts: { openViolations: number; closedViolations: number; openClassBViolations: number; openClassCViolations: number; openRentImpairingViolations: number; informationOrders: number; complaints: number; complaintProblems: number };
   sourceLinks: Record<string, string>;
 };
 
-export type NycHpdSourceStatus = { id: string; title: string; status: string; recordCount: number; error: string | null };
+export type NycHpdSourceStatus = { id: string; title: string; status: string; recordCount: number; truncated?: boolean; error: string | null };
 
 export type NycHpdSearchResult = {
   status: "success" | "invalid_query";

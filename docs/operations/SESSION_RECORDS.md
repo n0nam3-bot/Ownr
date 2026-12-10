@@ -18,12 +18,19 @@
 - Node tests: 10/10 passed, including compact HPD contact-role fixtures. Python ZIP importer tests: 6/6 passed. TypeScript/TSX syntax transpilation: 19/19 files passed.
 - `npm run typecheck` could not complete because dependencies are not installed in the sandbox. `npm run build` could not run because `next` is not installed. These are not passing checks.
 - No production Socrata query was verified from Vercel; no Neon migration, Vercel deployment, or production health check was run. The HPD source remains `in_progress`.
-- Starting commit recorded for this delivery (traceability only): `9a6a855e6246234f5ebca450f6734ce1563d0b50`. This value is not an import precondition or a restriction on later work. Once this update is imported, the next development session starts fresh from the latest `main` commit. The delta has not yet been pushed; no delivery commit SHA exists.
+- Delta package base SHA: `9a6a855e6246234f5ebca450f6734ce1563d0b50`. The delta has not been pushed; no commit SHA exists yet.
 
-## 2026-12-10 — NYC HPD delivery validation correction
 
-- The first NYC HPD delta import attempt failed at the repository workflow's `git diff --check` step because `HANDOFF.md` contained trailing spaces on Markdown hard-break lines. The error was formatting-only; the importer did not commit the application update.
-- A full package scan found one additional trailing-space line in `README.md`; trailing whitespace was removed from both files.
-- Clarified that the recorded starting commit SHA is audit metadata only. It is not an import gate, rollback requirement, or restriction on subsequent work. Each new development session starts from the latest `main` commit.
-- Reissued the same 32-file functional delta with corrected whitespace and updated delivery documentation. The repository ZIP importer accepted all 32 paths in a clean-copy dry-run; Node tests passed 10/10; ZIP CRC validation passed; no trailing whitespace or workflow files remain in the archive.
-- This reissue has not yet been uploaded. GitHub Actions must be checked after the corrected ZIP is uploaded.
+## 2026-12-10 — Renter-first scope and HPD condition-history improvement
+
+- Owner clarified that Ownr must remain free for visitors and that the main use case is deciding whether a rental building is worth considering based on housing complaints and violations. Ownership, LLC/entity research, and related-property tools are deferred.
+- Owner confirmed the failed original delta ZIP was deleted and only corrected `r1` was imported. No attempt is needed to restore or replay the failed ZIP.
+- Confirmed that the prior delivery's SHA is not a gate. Each new update starts from the latest available `main`; SHA is historical metadata only. The exact current commit SHA could not be resolved in this sandbox session, so the current delivery records it as unavailable rather than reusing an older base value.
+- Changed the renter search to use only three active HPD datasets: Buildings Subject to HPD Jurisdiction (`kj4p-ruqc`), violations (`wvxf-dwi5`), and complaints/problems (`ygpa-z7cr`). Registration and contact datasets are not queried in this path.
+- Added direct daily condition-dataset address fallback if the monthly building index returns no match, so the monthly index lag does not immediately yield a false no-record result.
+- Added HPD `rentimpairing` data to the source query, violation records, open-violation count, and profile display. Confirmed the source field from the official Socrata metadata.
+- Updated source inventory, connector documentation, project bible, roadmap, and renter-focused decision record.
+- Verification for this delivery is recorded in `docs/operations/LAST_DELIVERY.json`.
+- Renter-first verification: Node tests 14/14 passed; Python ZIP importer tests 6/6 passed; 19 TypeScript/TSX files passed syntax transpilation.
+- Full `npm run typecheck` was blocked by absent project dependencies (Next.js, React, Lucide, Neon, and Node types); `npm run build` was blocked because the Next.js CLI is not installed.
+- Official HPD metadata confirmed that the building index is broader than the registration file, the violation source publishes Class A/B/C/I and open/closed status, and `rentimpairing` is a source-defined field. Raw Socrata resource responses and Vercel production behavior were not verified in this session.

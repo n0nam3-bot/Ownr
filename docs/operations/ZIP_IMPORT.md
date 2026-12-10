@@ -8,9 +8,7 @@ The initial workflow is installed at `.github/workflows/import-zip.yml`. It was 
 2. Upload the ZIP under `uploads/` through GitHub's web interface.
 3. Confirm the `Import Ownr ZIP uploads` GitHub Actions run completes successfully.
 4. Verify the importer removed the uploaded ZIP, preserved `uploads/.gitkeep`, committed the extracted files, and did not change protected workflow paths.
-5. Compare the new commit's changed-file manifest against `docs/operations/LAST_DELIVERY.json` as an audit check.
-
-A delivery's recorded starting commit SHA is informational only. It is not an import precondition, does not need to match the branch after development has started, and must never trigger a rollback or block an otherwise valid ZIP. For every new development session, inspect the latest `main` and prepare a fresh update from that current state.
+5. Compare the new commit's changed-file manifest against `docs/operations/LAST_DELIVERY.json` before proceeding.
 
 Do not upload the whole repository, a previous delivery ZIP, or any `.github/workflows/` files in an ordinary update ZIP. Workflow changes must be installed separately.
 
@@ -27,3 +25,10 @@ Do not upload the whole repository, a previous delivery ZIP, or any `.github/wor
 - `.github/workflows/import-zip.yml` was committed separately before the bootstrap.
 - The first push-triggered ZIP import succeeded and created the initial Ownr project tree.
 - A later manual workflow dispatch ran with no ZIP queued and failed with the workflow's expected "No ZIP files found" guard. This was not a failure of the successful bootstrap extraction.
+
+
+## Fresh-update and SHA policy
+
+Every ordinary update is a new delta based on the latest available `main` source. A base/source commit SHA is recorded when available for traceability only. A SHA mismatch or unavailable SHA must never block import, require rollback, or cause an older ZIP to be reused. If the exact SHA cannot be resolved, record that limitation in `docs/operations/LAST_DELIVERY.json` and proceed from the best verifiable latest-main files.
+
+The owner confirmed that the corrected bootstrap `r1` archive was the only successful bootstrap extraction; the previously failed archive had been deleted before import.

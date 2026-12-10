@@ -4,12 +4,12 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Ownr — Know who owns the property",
   description:
-    "Evidence-led property ownership and building research across New York City, Yonkers, and New Jersey.",
+    "Free housing complaints and building violations lookup for renters in NYC, with Yonkers and New Jersey planned.",
   applicationName: "Ownr",
   openGraph: {
     title: "Ownr — Know who owns the property",
     description:
-      "Explore public property records, ownership connections, and building histories across the New York region.",
+      "Check public housing complaints and violations before you rent. Free NYC building history search, with Yonkers and New Jersey planned.",
     type: "website",
   },
 };

@@ -6,14 +6,16 @@
     "category": "housing_records",
     "officialUrl": "https://www.nyc.gov/site/hpd/about/open-data.page",
     "access": "socrata_public_api",
-    "refreshCadence": "HPD Multiple Dwelling Registrations and Registration Contacts: monthly; Housing Maintenance Code Violations and Complaints/Problems: daily as published by HPD.",
-    "coverage": "Live on-demand address lookup is implemented against Multiple Dwelling Registrations, Registration Contacts, Housing Maintenance Code Violations, and Housing Maintenance Code Complaints and Problems. Results are joined by HPD registration and building identifiers; no bulk ingestion or persistent portfolio index is implemented yet.",
+    "refreshCadence": "Buildings Subject to HPD Jurisdiction: monthly; Housing Maintenance Code Violations and Complaints/Problems: daily as published by HPD.",
+    "coverage": "Free live read-only renter search. Address matching starts with HPD Buildings Subject to HPD Jurisdiction (kj4p-ruqc); if the monthly building index has no match or is unavailable, Ownr also searches the daily violations and complaints datasets directly by address. Complaints are grouped by distinct complaint ID and separated from individual problem rows. HPD rent-impairing flags are shown for violations when supplied by the source. Registration-contact and ownership research are deferred. No visitor login, subscription, paid report, or paywall is required.",
     "limitations": [
-      "The address lookup begins with the Multiple Dwelling Registrations dataset; a missing match does not prove a property is absent from other NYC records.",
-      "Registration contacts are shown using their HPD-listed role and are not independent proof of current deed ownership or beneficial ownership.",
-      "Complaints/Problems are reported conditions and are not verified violations; HPD violations are displayed separately.",
-      "This connector performs live read-only queries; it does not yet persist raw records into Neon or create cross-property ownership portfolios.",
-      "Public Socrata requests may be rate-limited; configure the optional server-side NYC_OPEN_DATA_APP_TOKEN in Vercel when available."
+      "The Buildings Subject to HPD Jurisdiction dataset covers buildings HPD has required to register, litigated, received complaints about, initiated emergency work for, or added to AEP; it is not a directory of every NYC building.",
+      "The building index updates monthly while HPD complaints/problems and violations update daily. Direct address fallback can find some newer condition records when the monthly building index has not caught up.",
+      "Complaints/Problems are public reports, not verified violations. The dataset has one row per reported problem and a single complaint may contain multiple problems.",
+      "Condition queries are capped at 5,000 rows per dataset/address search. When the cap is reached, additional history may exist; check the linked official source.",
+      "The connector is read-only and does not yet persist records into Neon. Address ranges, missing building IDs, and non-HPD records may not be matched.",
+      "Public Socrata requests may be rate-limited. NYC_OPEN_DATA_APP_TOKEN is optional and is not required for basic lookup.",
+      "The HPD RentImpairing field is shown as published. It describes HPD's source classification for a potentially serious condition and is not a live assessment of the building's present physical condition."
     ],
     "integrationStatus": "in_progress"
   },

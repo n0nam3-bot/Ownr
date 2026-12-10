@@ -1,57 +1,52 @@
 # Ownr Product Roadmap
 
+## Product rule: free renter-first search
+Core property searches and public-record results remain free to visitors. No login, subscription, paid report, or paywall. Prioritize a useful building history for renters: complaints, violations, inspections, enforcement status, dates, and source links. Do not create a safety score or tell users a building is definitively safe/unsafe.
+
 ## Phase 0 — Bootstrap and repository foundation
-- [x] Confirm the Ownr repository and establish the initial project instructions, application shell, source catalog, schema, tests, and handoff records.
-- [x] Install the ZIP import workflow separately.
-- [x] Import the bootstrap ZIP and verify the successful GitHub Actions commit and ZIP cleanup.
-- [ ] Connect Vercel and provision Neon; verify the deployment, health endpoint, and database connection.
+- [x] Establish the Ownr repository, project rules, application shell, source catalog, schema, tests, handoff documents, and ZIP import workflow.
+- [x] Import bootstrap through GitHub Actions.
+- [ ] Confirm Vercel deployment and production health endpoint.
 
-## Phase 1 — NYC HPD address-search preview
-- [x] Review the published HPD Multiple Dwelling Registrations and Registration Contacts schemas and identifiers.
-- [x] Review the published HPD Housing Maintenance Code Violations and Complaints/Problems datasets, keys, and update cadence.
-- [x] Implement address parsing, borough/ZIP filters, and exact house-number/street-name matching.
-- [x] Implement read-only Socrata lookups and identifier joins through `registrationid` and `buildingid`.
-- [x] Display latest processed registration, expiry date, HPD contact roles, violations, complaint problems, source links, and retrieval status.
-- [x] Keep complaints separate from violations and prevent unavailable/not-queried sources from being displayed as zero records.
-- [x] Add mocked connector tests for joins, registration selection, no-match behavior, and partial-source failure.
-- [ ] Deploy and verify live requests against all four HPD datasets; record response freshness and production results before marking the source connected.
-- [ ] Implement repeatable bulk ingestion with raw-source preservation, hashes, idempotency, and import-run telemetry.
-- [ ] Persist HPD building, registration, contact, violation, and complaint records into the canonical schema.
-- [ ] Add address normalization/reconciliation for range addresses and authoritative parcel identifiers.
+## Phase 1 — NYC renter-focused housing history
+- [x] Implement NYC HPD address normalization and live read-only lookup beginning with Buildings Subject to HPD Jurisdiction.
+- [x] Join HPD violations and complaint problems using HPD Building IDs.
+- [x] Add direct address fallback against daily complaints and violations when the monthly building index misses an address.
+- [x] Keep registrations, owner contacts, and ownership-related fields out of the renter-search path until a later phase.
+- [x] Count distinct complaint IDs separately from complaint problem rows.
+- [x] Show HPD Class A/B/C/I labels, open/closed status, dates, source links, and conservative interpretation notes.
+- [x] Surface HPD's `RentImpairing` flag and count open rent-impairing violations separately.
+- [x] Increase condition-record retrieval to 5,000 rows per dataset query and flag when the cap is reached.
+- [x] Cache repeated NYC Open Data requests for ten minutes to reduce API traffic.
+- [ ] Verify live deployed queries and real field values against the three active HPD datasets (building index, violations, complaints), including the `rentimpairing` field.
+- [ ] Add additional NYC building-condition sources where structured public access and field semantics can be verified (DOB safety/civil violations, ECB summonses, DOB complaints and permits).
+- [ ] Add address matching/reconciliation for range buildings, alternate address spellings, and complaint/violation records without linked Building IDs.
+- [x] Let visitors expand beyond the first ten violation and complaint records up to the current source response cap.
+- [ ] Build a complete, readable history timeline with source-backed pagination/continuation for buildings with extensive records.
+- [ ] Verify mobile accessibility, error states, no-result handling, response caching, source freshness, and rate-limit behavior.
 
-## Phase 2 — NYC ownership and transaction records
-- [ ] Review ACRIS API/data access terms and rate restrictions; obtain approved bulk access if required.
-- [ ] Build a documented deed/mortgage transaction-party timeline without claiming a deed party is always current owner.
-- [ ] Link NYC Department of State business-entity records where legally and technically supported.
-- [ ] Implement explainable entity/portfolio matching with human review for ambiguous links.
-- [ ] Enable owner/LLC search across ingested HPD registrations and source-backed linked properties.
+## Phase 2 — Expand regional housing-history coverage
+- [ ] Build Yonkers building violations and assessment lookups, preserving the city's data-delay disclosures.
+- [ ] Build New Jersey housing/building enforcement integrations by municipality and county where sources permit.
+- [ ] Add a regional coverage matrix so visitors can see which datasets are available for each address.
+- [ ] Add source update dates, ingestion health, and history completeness indicators for every jurisdiction.
 
-## Phase 3 — Yonkers
-- [ ] Validate Yonkers parcel/property viewer access and reusable data methods.
-- [ ] Ingest assessment roll/property inventory where permitted.
-- [ ] Integrate Building Violations Registry, preserve its update/delay disclosures.
-- [ ] Review Westchester Records Online access, registration, image fees, and permissible automation.
+## Phase 3 — Broader building details
+- [ ] Add NYC Department of Finance building/parcel/assessment facts and explain tax-year context.
+- [ ] Add permits, inspections, and other building information after source audit.
+- [ ] Add reliable geocoding and property maps using public/free sources.
 
-## Phase 4 — New Jersey
-- [ ] Build parcel geometry/MOD-IV import from NJGIN using lawful data fields.
-- [ ] Respect Daniel's Law owner-name redactions; never reconstruct protected fields from redacted downloads.
-- [ ] Add county/municipal assessor pathways and coverage indicators.
-- [ ] Integrate NJ entity records with relationship semantics and filing dates.
-- [ ] Add selected DCA/municipal building records after source audit.
+## Phase 4 — Ownership and entity research
+- [ ] Review ACRIS access limits and transaction-party semantics.
+- [ ] Add deed/mortgage timeline and transaction roles without overstating current ownership.
+- [ ] Integrate NY/NJ corporate entity records where lawfully and technically supported.
+- [ ] Add evidence-backed LLC/owner connections and related-property research.
+- [ ] Respect Daniel's Law and all privacy redactions.
 
-## Phase 5 — Research tools
-- [ ] Property and entity relationship graph.
-- [ ] Portfolio map and jurisdiction/municipality filters.
-- [ ] Property history and condition timeline.
-- [ ] Entity aliases and corporate filing history.
-- [ ] Source freshness/quality indicators and shareable source-backed research pages.
-
-## Phase 6 — User features and production hardening
-- [ ] Optional accounts and saved portfolios.
-- [ ] Change alerts after refresh reliability is demonstrated.
-- [ ] Access controls, rate limiting, audit logs, privacy review, and abuse prevention.
-- [ ] Accessibility, performance, mobile QA, backups, monitoring, and disaster recovery.
+## Phase 5 — Optional user tools
+- [ ] Saved buildings and private research lists, while keeping public search free.
+- [ ] Change alerts only after ingestion reliability and source refresh schedules are demonstrated.
+- [ ] Shareable property research pages with source citations and clear limitations.
 
 ## Release policy
-
-Do not mark a phase complete based on UI alone. Each data feature requires source access verification, integration tests, quality checks, freshness telemetry, and clear public limitations.
+Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.
