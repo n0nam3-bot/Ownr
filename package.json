@@ -1,6 +1,6 @@
 {
   "name": "ownr",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "Free renter-focused HPD and DOB complaints and enforcement history for NYC, with Yonkers and New Jersey planned.",
   "scripts": {

@@ -18,7 +18,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
-import { runPropertySearch, getSearchErrorMessage } from "@/lib/search/service";
+import { runPropertySearch, getSearchErrorMessage, type SearchRegion } from "@/lib/search/service";
 
 export const dynamic = "force-dynamic";
 
@@ -451,7 +451,7 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
   );
 }
 
-const regionLabels: Record<string, string> = {
+const regionLabels: Record<SearchRegion, string> = {
   all: "All areas",
   nyc: "New York City",
   yonkers: "Yonkers",
@@ -465,7 +465,9 @@ export default async function SearchPage({
 }) {
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 220) : "";
-  const region = params.region && Object.hasOwn(regionLabels, params.region) ? params.region as keyof typeof regionLabels : "all";
+  const region: SearchRegion = params.region && Object.hasOwn(regionLabels, params.region)
+    ? (params.region as SearchRegion)
+    : "all";
 
   let result: Awaited<ReturnType<typeof runPropertySearch>> | null = null;
   let searchError: string | null = null;

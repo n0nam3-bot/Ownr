@@ -47,3 +47,12 @@
 - Node tests: 20/20 passed. Python ZIP importer tests: 6/6 passed. Node syntax checks passed for all three NYC JavaScript modules. TypeScript transpile syntax validation passed for all 20 `.ts`/`.tsx` files. Source catalog and delivery manifest JSON parsing passed. Full typecheck and Next.js production build remain blocked because project dependencies are not installed in the sandbox.
 - No raw Socrata source query was verified from the deployed Vercel application. Neon persistence/migration was not applied; the current search path is read-only and does not need database persistence.
 - Delivery 0.5.0 is a fresh combined update against the latest verifiable public-main snapshot. The archive does not contain `.github/workflows/` and does not change the installed ZIP-import workflow.
+
+## 2026-12-10 — Vercel TypeScript build correction (0.5.1)
+
+- Reviewed Vercel build log for GitHub commit prefix `21558c3`. Dependency installation and Next.js compilation succeeded; the production build then failed in TypeScript checking at `src/app/search/page.tsx` with two errors.
+- Error 1: the page passed a general `string` to `runPropertySearch`, which requires `SearchRegion`. Updated the page to import the `SearchRegion` type, type `regionLabels` as `Record<SearchRegion, string>`, and type the parsed route region as `SearchRegion`.
+- Error 2: a conditional Yonkers/New Jersey `sourceLinks` object was inferred as a union with optional undefined keys and could not satisfy `Record<string, string>`. Added an explicitly typed `sourceLinks: Record<string, string>` local before returning it.
+- Updated `package.json` and `src/lib/release.ts` to `0.5.1-typescript-search-fix`; updated the handoff, project bible, session record and last-delivery manifest. No workflow changes and no compiler suppression.
+- The errors are directly addressed in source, but full `npm run typecheck` and `npm run build` must be verified by the next Vercel build. Sandbox network restrictions prevented cloning GitHub and project dependencies are not installed locally; only static source review, tests, syntax and archive checks are claimed here.
+- Packaging reissue r1: removed an extra blank line at EOF that caused GitHub Actions `git diff --check` to reject the initial archive; application source is unchanged from 0.5.1.

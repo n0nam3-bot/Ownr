@@ -27,6 +27,19 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
   }
 
   const regionName = region === "yonkers" ? "Yonkers" : "New Jersey";
+  // Keep this as a string map: the conditional object literal otherwise infers
+  // optional keys with `undefined`, which is not assignable to Record<string, string>.
+  const sourceLinks: Record<string, string> = region === "yonkers"
+    ? {
+        assessment: "https://www.yonkersny.gov/204/Assessment-Rolls-Information-Online-Prop",
+        violations: "https://www.yonkersny.gov/225/Building-Violations-Registry",
+        countyRecords: "https://wro.westchesterclerk.com/Login/Login.aspx",
+      }
+    : {
+        parcels: "https://www.nj.gov/njgin/edata/parcels/",
+        businessRecords: "https://www.njportal.com/DOR/businessrecords/Default.aspx",
+      };
+
   return {
     status: "not_connected" as const,
     region,
@@ -34,16 +47,7 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
     results: [],
     observedAt: new Date().toISOString(),
     coverage: { searched: [], notConnected: [region] },
-    sourceLinks: region === "yonkers"
-      ? {
-          assessment: "https://www.yonkersny.gov/204/Assessment-Rolls-Information-Online-Prop",
-          violations: "https://www.yonkersny.gov/225/Building-Violations-Registry",
-          countyRecords: "https://wro.westchesterclerk.com/Login/Login.aspx",
-        }
-      : {
-          parcels: "https://www.nj.gov/njgin/edata/parcels/",
-          businessRecords: "https://www.njportal.com/DOR/businessrecords/Default.aspx",
-        },
+    sourceLinks,
   };
 }
 

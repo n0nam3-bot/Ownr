@@ -4,7 +4,7 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Current release:** `0.5.0-nyc-dob-renter-history`
+**Current release:** `0.5.1-typescript-search-fix`
 **Product rule:** Free, public renter research. Complaints and violations are the primary feature; ownership research follows later.
 
 ## Current product state
@@ -59,7 +59,14 @@ The current source code implements read-only NYC HPD and supplemental Department
 
 Host the full-stack Next.js application on **Vercel**, not GitHub Pages. GitHub Actions `import-zip.yml` only validates, extracts, and commits uploaded source files to `main`; it does not host or deploy Ownr. After the owner connects `n0nam3-bot/Ownr` to a Vercel project and selects `main` as the production branch, Vercel Git integration should deploy each successful import commit. The project connection and production deployment have not yet been verified. No `pages.yml` is required.
 
-## Verification for release 0.5.0
+## Latest Vercel build failure and correction (0.5.1)
+
+- Vercel's production build for commit prefix `21558c3` compiled the Next.js bundle successfully, then failed during TypeScript checking. It reported two strict typing errors in `src/app/search/page.tsx`: the selected region was inferred as `string` rather than `SearchRegion`, and the Yonkers/New Jersey `sourceLinks` conditional inferred optional `undefined` keys instead of `Record<string, string>`.
+- Corrected the search page by importing `SearchRegion`, typing `regionLabels` as `Record<SearchRegion, string>`, and declaring the parsed route region as `SearchRegion`. Corrected the search service by explicitly typing the selected jurisdiction's source-link map as `Record<string, string>` before returning it. No type suppression or compiler relaxation was added.
+- Incremented the application/package release to `0.5.1-typescript-search-fix`. The Vercel log proves commit `21558c3` was the build input; the full base SHA was not resolved in this sandbox and is not an update gate.
+- The exact code fix is expected to remove the two reported compiler errors. A full `npm run typecheck` and `npm run build` still must pass in Vercel after this ZIP is imported; those results are not claimed in advance.
+
+## Verification baseline for release 0.5.0
 
 See `docs/operations/LAST_DELIVERY.json` for the exact archive manifest and checks. This code snapshot has passing Node connector/source tests and ZIP-importer tests, plus TypeScript/TSX syntax validation. Full TypeScript typecheck and Next.js production build are not verified because project dependencies are unavailable in the sandbox. Real Socrata responses, production Vercel deployment, visitor searches, and Neon migration are not verified.
 

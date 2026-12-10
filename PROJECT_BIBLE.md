@@ -40,6 +40,12 @@
 
 The current code provides live, read-only NYC HPD and supplemental DOB renter searches. Address matching starts with Buildings Subject to HPD Jurisdiction (`kj4p-ruqc`) and retrieves housing-code violations (`wvxf-dwi5`) plus complaint problems (`ygpa-z7cr`) by HPD Building ID. If the monthly building index misses the address or is unavailable, Ownr also searches the two daily condition datasets directly by street address. The result leads with open violations, Class B/C hazard counts, open HPD Rent-Impairing flags, distinct complaint IDs, individual problem rows, dates, source links, source status, and query-cap notices. The renter-search path intentionally does not query registration contacts or owner data; ownership and portfolio research are deferred. DOB complaint reports, BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses are shown as distinct agency records, with their own status meanings and possible dataset overlap. DOB complaints, older violations, and safety violations use subject-building addresses where published; ECB summonses are matched only through an HPD-linked BIN because respondent addresses identify cited parties, not necessarily the property. HPD's building index is broader than multiple-dwelling registrations but is not a directory of every NYC building. Yonkers and New Jersey live connectors are not active. No fabricated property results are allowed.
 
+## TypeScript build correction — 0.5.1
+
+- Keep strict TypeScript enabled. `SearchRegion` is the canonical union used by the search service and page; UI region labels and the parsed query parameter must use that union rather than broad `string` types.
+- Jurisdiction-specific external source links must be declared as `Record<string, string>` before returning conditional Yonkers/New Jersey objects, preventing inferred union members with optional `undefined` values from leaking into the API result.
+- The 0.5.1 fix addresses Vercel's reported compile-success/typecheck-failure errors for build commit `21558c3`; production verification remains pending the next Vercel deployment.
+
 ## Decisions
 
 - Keep core search and results free and usable without an account.
