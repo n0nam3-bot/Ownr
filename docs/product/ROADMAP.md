@@ -25,6 +25,9 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Add address matching/reconciliation for range buildings, alternate address spellings, and complaint/violation records without linked Building IDs.
 - [x] Let visitors expand beyond the first ten violation and complaint records up to the current source response cap.
 - [ ] Build a complete, readable history timeline with source-backed pagination/continuation for buildings with extensive records.
+- [x] Standardize all public-record dates to MM/DD/YYYY and use the same parser for newest-first sorting.
+- [x] Group all DOB complaints in one card and all DOB penalties, safety violations, and OATH/ECB summonses in one separate enforcement card; show all returned record details inline.
+- [x] Collapse long methodology text separately from record content and remove repeated per-record DOB boilerplate.
 - [ ] Verify mobile accessibility, error states, no-result handling, response caching, source freshness, and rate-limit behavior.
 
 ## Phase 1.5 — Visitor experience and address discovery
@@ -32,9 +35,9 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Add debounced Photon/OpenStreetMap building-address suggestions for NYC, Yonkers, and New Jersey.
 - [x] Add manual-entry fallback, keyboard selection, cancellable requests, source attribution, cached responses, and filtering by the selected jurisdiction.
 - [x] Display Bronx as Bronx, NY using HPD numeric borough IDs, explicit borough/county/district fields, and validated ZIP fallbacks; generic postal locality does not override source borough IDs.
-- [x] Translate all visible and expanded HPD/DOB record rows into clear everyday language while retaining the original source wording.
+- [x] Translate HPD/DOB rows into clear everyday language while keeping available original agency descriptions and relevant fields visible inline.
 - [x] Explain complaint versus violation, mixed complaint outcomes, HPD class levels and condition-specific correction timing, common current-status codes, rent-impairing flags, and known DOB record types without inventing unknown code meanings.
-- [x] Move technical dataset IDs and raw retrieval errors behind a collapsed source-details section.
+- [x] Move technical dataset IDs, raw retrieval errors, and long methodology notes behind collapsed source-details sections.
 - [x] Add visible loading immediately during the debounce and fetch, plus submit loading and duplicate-submit protection.
 - [x] Remove repeated free/account claims, unnecessary instructions, and non-task homepage sections.
 - [x] Show the distinction between address suggestions and live building-condition record coverage.

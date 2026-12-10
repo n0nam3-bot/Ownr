@@ -78,13 +78,14 @@ test("record search remains honest about coverage and presents every HPD row in 
   assert.match(search, /const sourceNames: Record<string, string>/);
   assert.match(search, /Class A residential units/);
   assert.match(search, /A complaint is something a person reported/);
-  assert.match(search, /See original agency record/);
+  assert.doesNotMatch(search, /See original agency record/);
+  assert.match(search, /condition-row-source-details/);
   assert.match(search, /Housing-code violations/);
   assert.match(search, /Housing complaints/);
-  assert.match(search, /DOB violations and summonses/);
+  assert.match(search, /DOB violations, penalties & summonses/);
   assert.match(search, /A complaint is something a person reported/);
   assert.match(search, /“Open” or “closed” describes the agency’s record/);
-  assert.match(search, /This is a Department of Buildings safety record, not an HPD housing-code violation/);
+  assert.match(search, /DOB NOW safety violation/);
   assert.match(search, /not connected yet/);
   assert.doesNotMatch(search, /Registered owner contacts|Owner portfolio/);
 });
@@ -108,7 +109,8 @@ test("record rows keep plain-language summaries uncluttered and hide technical I
   const { readFile } = await import("node:fs/promises");
   const page = await readFile(new URL("../src/app/search/page.tsx", import.meta.url), "utf8");
   assert.match(page, /condition-row-summary/);
-  assert.match(page, /See original agency record/);
+  assert.doesNotMatch(page, /See original agency record/);
+  assert.match(page, /condition-row-source-details/);
   assert.doesNotMatch(page, /<strong>In plain language<\/strong>/);
   assert.doesNotMatch(page, /<strong>Record details<\/strong>/);
   assert.doesNotMatch(page, /HPD record #\{property\.buildingId\}/);

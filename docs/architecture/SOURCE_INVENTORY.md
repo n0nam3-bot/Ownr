@@ -66,8 +66,8 @@ Do not change a source to `connected` merely because a link opens or a one-time 
 - The live read-only connector queries four official datasets: DOB Complaints Received (`eabe-havv`), DOB Violations (`3h2n-5cm9`), DOB Safety Violations (`855j-jady`), and DOB ECB Violations (`6bgk-3dad`).
 - When an HPD building result includes a BIN, the same query also searches by BIN. If no BIN is available, the connector can match the normalized house number and street name; ZIP is added where the source provides a ZIP field.
 - DOB complaints remain separately labeled as complaints received by DOB. Their presence does not mean DOB substantiated the report.
-- Legacy civil penalties, DOB NOW safety violations, and OATH/ECB summonses are displayed as separate record families. Preserve source status and disposition fields; do not infer a single open/closed state from an absent disposition date.
-- NYC Open Data notes possible overlap between older DOB Violations and DOB Safety Violations. The UI keeps those rows separate and does not add their counts as unique violations.
+- Legacy civil penalties, DOB NOW safety violations, and OATH/ECB summonses are grouped together in one enforcement card but retain their distinct record-type labels and source status/disposition fields. Do not infer a single open/closed state from an absent disposition date.
+- NYC Open Data notes possible overlap between older DOB Violations and DOB Safety Violations. The UI shows returned records in one newest-first enforcement list, retains each source type, and discloses possible overlap rather than claiming that the displayed row count is a unique-violation total.
 - Each dataset request is capped at 750 rows, cached for ten minutes, and uses the optional server-only `NYC_OPEN_DATA_APP_TOKEN`.
 - DOB connector remains `in_progress` until live Vercel queries, returned values, source freshness, and representative address matches are verified.
 
@@ -84,8 +84,9 @@ Do not change a source to `connected` merely because a link opens or a one-time 
 
 ## Visitor-facing record explanations and borough labels
 
-- `src/lib/jurisdictions/nyc/plain-language.mjs` translates common HPD violation descriptions, complaint categories/outcomes, HPD class/status values (including known `currentstatus` values), rent-impairing flags, and known DOB record types into short plain-English explanations. Unknown values are humanized but are not assigned invented meanings. Each row starts with one concise visitor explanation; raw record IDs and original agency wording remain behind an optional disclosure.
-- `src/app/search/page.tsx` uses the same row components for initial and expanded records. Each record retains its source wording in a collapsed disclosure.
+- `src/lib/jurisdictions/nyc/plain-language.mjs` translates common HPD violation descriptions, complaint categories/outcomes, HPD class/status values (including known `currentstatus` values), rent-impairing flags, and known DOB record types into short plain-English explanations. Unknown values are humanized but are not assigned invented meanings. Each row starts with one concise visitor explanation and shows available source descriptions and record details inline.
+- `src/lib/date-format.mjs` normalizes compact `YYYYMMDD`, ISO, US numeric, and month-name dates to `MM/DD/YYYY`; the same parser supplies chronological sorting.
+- `src/app/search/page.tsx` displays DOB complaints in one card and all DOB enforcement types in a second card. Both lists show all returned details inline and sort newest first; long methodology/caveats are collapsed separately.
 - Complaints are grouped by complaint ID while preserving distinct problem counts. If a grouped complaint has mixed open/closed problem statuses, the visitor sees that mixed outcome instead of one misleading status.
 - `src/lib/geocoding/photon.mjs` prefers specific borough/district/county data over generic `New York` locality, then applies validated NYC ZIP fallback. Queens ZIPs `11004`/`11005` are explicit exceptions; other `110xx` ZIPs are not assumed to be Queens. HPD building results prefer the documented numeric `boroid`; numeric Boro codes in `boro` are also normalized. A generic HPD text value `NEW YORK` is not treated as a borough; use the numeric `boroid`, an explicit county/borough, or a validated ZIP. If none is available, display “Borough not confirmed.”
 - `src/lib/jurisdictions/nyc/address-normalize.mjs` keeps the raw borough alias used by HPD records separate from parsing the generic postal city.

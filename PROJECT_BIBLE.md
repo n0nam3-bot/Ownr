@@ -76,22 +76,31 @@ Read `DESIGN.md` before changing any visitor-facing interface. Ownr uses a compa
 
 ## Plain-language trust contract
 
-Ownr serves renters, not code-enforcement professionals. Present the practical meaning of a record first, then allow visitors to expand the original agency wording. Keep complaints separate from violations, distinguish each agency's record type, explain class/status terms, and never infer repair, current condition, or safety from an agency status alone. Unknown agency codes remain explicitly unknown.
+Ownr serves renters, not code-enforcement professionals. Present the practical meaning of a record first and show its available original agency description and relevant fields inline. Keep complaints separate from violations, distinguish each agency's record type, explain class/status terms, and never infer repair, current condition, or safety from an agency status alone. Unknown agency codes remain explicitly unknown.
 
 ## NYC address labels
 
 Display NYC borough names as Bronx, Brooklyn, Manhattan, Queens, and Staten Island. Do not repeat a generic “New York, NY” postal locality as the city for a Bronx address. Use HPD numeric `boroid` first (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island), then specific district/borough/county values; use ZIP inference only as a fallback and exclude out-of-city ZIP ranges.
 
 
-## Current release — 0.7.4
+## Current release — 0.8.0
 
 - Corrected HPD building and violation search to filter and display by its documented numeric borough ID: 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island. If the source only supplies generic `NEW YORK` text, use a validated ZIP or leave the borough unconfirmed rather than guess Manhattan. Photon still uses explicit district/county before generic postal city and ZIP fallback.
-- Present HPD and DOB records in plain language first, original agency wording in a collapsed disclosure second. Apply the same treatment to all expanded results.
-- Explain complaint vs violation, HPD current status codes, condition-specific Class C correction timing, Class I repair/vacate orders, rent-impairing flags, and known DOB record types. Mixed complaint states must stay mixed. Unknown codes are not guessed. Start with one concise plain-English explanation without repeated row headings; preserve raw IDs and agency wording in optional disclosures.
+- Present HPD and DOB records in plain language, with the available original agency descriptions and relevant record details visible inline. Do not hide a description behind a disclosure.
+- Explain complaint vs violation, HPD current status codes, condition-specific Class C correction timing, Class I repair/vacate orders, rent-impairing flags, and known DOB record types. Mixed complaint states must stay mixed. Unknown codes are not guessed. Start with one concise plain-English explanation without repeated boilerplate; preserve the source description, status, dates, and relevant details in the visible record row.
 - Keep technical dataset IDs and raw retrieval errors out of the default visitor view.
 
 
-### 0.7.4 record readability and borough safety
+### 0.7.4 record readability and borough safety (historical baseline)
 - Generic “New York” locality is ambiguous and must never become Manhattan without an explicit county/borough or validated ZIP.
 - Prefer HPD numeric borough ID (`boroid`) and display “Borough not confirmed” when source evidence is insufficient.
 - Visitor-facing record rows use one plain-English summary without repeated technical headings. Keep source IDs and original agency language optional.
+
+
+### 0.8.0 DOB record ledger and date normalization
+
+- Normalize public-record dates from month-name, compact `YYYYMMDD`, ISO, slash, and hyphen formats to `MM/DD/YYYY`. Sorting uses the same parsed calendar date.
+- Display DOB complaints in one full-width card and DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses in a second full-width card. Both lists are newest first.
+- Show all available source descriptions, status fields, and relevant dates directly in each record. Do not require a click to reveal the original agency description.
+- Condense repeated agency boilerplate into the card-level note. Keep each distinct source event and its actual description.
+- Collapse long methodology and source caveats under `About these records and sources`, not the actual records.

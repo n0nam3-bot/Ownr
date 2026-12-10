@@ -1,6 +1,6 @@
 {
   "name": "ownr",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "private": true,
   "description": "Find building addresses across NYC, Yonkers, and New Jersey; read NYC HPD and DOB public records in plain language.",
   "scripts": {

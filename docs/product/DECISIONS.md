@@ -51,7 +51,7 @@
 
 **Decision:** Ownr presents a short, plain-English interpretation of each complaint or violation first, while retaining the exact agency wording in an optional disclosure. The same rendering applies to expanded/older rows. Unknown codes are never given guessed meanings. Complaint, violation, summons, penalty, and safety record types remain separate.
 
-**Reason:** The primary audience is renters, not inspectors or code-enforcement staff. Visitors need to understand what was reported, what the agency formally recorded, the status of the source record, and when it was recorded.
+**Reason:** The primary audience is renters, not inspectors or code-enforcement staff. Visitors need to understand what was reported, what the agency formally recorded, the status of the source record, and when it was recorded. This historical disclosure pattern was superseded in 0.8.0: agency descriptions and useful source fields are now visible inline.
 
 **Address rule:** Specific district/county/borough values take priority over generic “New York” postal localities. ZIP inference is a fallback and must not classify every 110xx ZIP as Queens because those ZIPs also include Nassau County.
 
@@ -61,7 +61,7 @@
 
 **Decision:** Use HPD's numeric `boroid` as the primary borough identifier; generic `NEW YORK` locality is ambiguous and must never identify Manhattan by itself. Present each record with one concise plain-English explanation; keep IDs and exact agency wording in an optional disclosure.
 
-**Reason:** HPD Open Data defines numeric borough codes (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island). Some datasets expose the code in a text field. Plain-language descriptions must preserve source status and legal meaning without turning an open/closed flag into a claim about current physical conditions. HPD Class C correction timing varies by condition; Class I is an order/information notice, not a standard A/B/C hazard category.
+**Reason:** HPD Open Data defines numeric borough codes (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island). Some datasets expose the code in a text field. Plain-language descriptions must preserve source status and legal meaning without turning an open/closed flag into a claim about current physical conditions. HPD Class C correction timing varies by condition; Class I is an order/information notice, not a standard A/B/C hazard category. The optional-disclosure presentation in this historical decision was superseded by 0.8.0.
 
 
 ## 2026-12-10 — Remove generic New York borough inference and simplify record rows
@@ -69,3 +69,12 @@
 **Decision:** Treat generic `New York`/`New York City` locality values as ambiguous, never as Manhattan. Prefer HPD's numeric `boroid`, explicit borough/county, and validated ZIP evidence. If no source supports a borough label, display “Borough not confirmed.” Public record rows use one direct plain-English explanation; technical record identifiers and raw agency fields remain in an optional original-record disclosure.
 
 **Reason:** Postal locality is not the same thing as borough. The default view should be understandable to renters and should not expose technical IDs as if they were meaningful property facts.
+
+
+## 2026-12-10 — Uniform public-record dates and DOB record ledgers (0.8.0)
+
+**Decision:** Display all public-record dates as `MM/DD/YYYY`, regardless of source formatting. Parse month-name dates, compact `YYYYMMDD`, ISO timestamps, and US numeric dates with one shared utility; use the same parsed calendar date for newest-first sorting.
+
+Display DOB complaints in one dedicated card. Display BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses in one enforcement card. Both cards show every returned record newest first. All available record descriptions, dates, statuses, and relevant source fields are visible inline; visitors are not required to click to reveal the agency description. Long methodology and source caveats stay collapsed separately.
+
+**Reason:** The previous result view used inconsistent date formats and repeated generic explanatory text on individual records. Renters need a chronological, scannable record history with the actual agency description visible without extra interaction. Grouping is a presentation decision only; distinct source record types and potential dataset overlap remain explicit.

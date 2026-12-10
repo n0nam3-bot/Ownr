@@ -66,10 +66,12 @@ test("explains mixed complaint outcomes without implying the whole report is res
 });
 
 test("summarizes common DOB record types without inventing a violation meaning", () => {
-  assert.match(summarizeDobRecord("FIRE ESCAPE OBSTRUCTION"), /concerns fire safety/i);
-  assert.match(summarizeDobRecord("ELEVATOR"), /concerns an elevator/i);
-  assert.match(summarizeDobRecord("UNFAMILIAR RECORD CODE 73"), /Unfamiliar record code 73/i);
-  assert.match(summarizeDobRecord(null), /did not include a description/i);
+  assert.equal(summarizeDobRecord("FIRE ESCAPE OBSTRUCTION"), "Fire safety");
+  assert.equal(summarizeDobRecord("ELEVATOR"), "Elevator");
+  assert.equal(summarizeDobRecord("BOILER"), "Boiler or heating equipment");
+  assert.equal(summarizeDobRecord("UNFAMILIAR RECORD CODE 73"), "Unfamiliar record code 73");
+  assert.doesNotMatch(summarizeDobRecord("BOILER"), /This DOB record concerns/);
+  assert.equal(summarizeDobRecord(null), "Description not provided by DOB.");
 });
 
 

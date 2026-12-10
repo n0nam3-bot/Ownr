@@ -1,5 +1,5 @@
 ---
-version: 1.2
+version: 1.3
 name: Ownr
 product: renter-focused public building-record lookup
 visual_direction: Direct public-record search
@@ -40,7 +40,7 @@ The primary task is address search. The primary result content is building compl
 - A complaint is a report, not proof of a violation.
 - An open agency status does not prove that a physical condition remains today.
 - Never turn missing, capped, stale, or unavailable records into zero or a “safe” result.
-- Keep agency, dates, source status, update limits, and original source links close to the records.
+- Keep agency, standardized dates, source status, update limits, and original source links close to the records. Put long methodology and source caveats in a collapsed `About these records and sources` section.
 - Do not generate a property pass/fail grade or an opaque safety score.
 
 ## Content restraint
@@ -60,7 +60,7 @@ Test the homepage, area selector, address typeahead, loading/duplicate-submit be
 - Write for a renter who has never read a city violation record. Use everyday words, short sentences, and explain what a status actually says.
 - Every HPD violation, including rows hidden under “view more”, must use the same plain-language summary and class explanation. Never revert expanded rows to raw all-caps agency text.
 - Every complaint must be labeled as a report. Never imply that a complaint proves a violation or that a closed record proves a repair. Explain mixed statuses without flattening them into one status.
-- Keep the source's official wording available in a collapsed disclosure on each record. Plain-language explanations must not replace or alter the agency record.
+- Show the useful source description and all available record fields directly in the result row. Do not make visitors expand a disclosure to understand what the agency record says. Plain-language explanations must not replace or alter the source wording.
 - Explain HPD Class A/B/C/I and open/closed terms in a small glossary. Do not invent a fixed Class C correction deadline; it depends on the condition.
 - Translate common DOB record types where the meaning is known. For unknown codes, say the code is agency-specific and expose the original value rather than guessing.
 - Keep technical dataset IDs, raw API errors, and developer terminology out of the main results view. Put diagnostics behind a collapsed technical-details disclosure.
@@ -70,7 +70,7 @@ Test the homepage, area selector, address typeahead, loading/duplicate-submit be
 
 ## Plain-language record hierarchy
 
-- Each record starts with one short, readable explanation. Avoid repeated subheadings inside every row. Technical identifiers and exact agency wording stay in an optional disclosure and are never replaced.
+- Each record starts with one short, readable explanation. Show the available agency description, status, record date, and relevant dates/details inline. Avoid repeating generic agency boilerplate on every row.
 - Use documented HPD class deadlines and current-status definitions only. Class C timing depends on the condition; Class I is an order/information notice, not a normal hazard level.
 - Never explain `RentImpairing` as proof of a live condition or permission to withhold rent.
 
@@ -78,6 +78,9 @@ Test the homepage, area selector, address typeahead, loading/duplicate-submit be
 ## Record readability
 
 - Each complaint or violation row starts with one direct plain-English explanation, without repeated subheadings.
-- Keep status and date visible; keep raw IDs, source codes, and original wording inside an optional disclosure.
+- Display every visitor-facing date as `MM/DD/YYYY`, regardless of whether the source provides `MMM D, YYYY`, `YYYYMMDD`, ISO, or hyphenated/slashed values. Use the same parsed date for display and newest-first ordering.
+- Group all DOB complaints in one card. Group BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses in a second card. Sort each card newest to oldest.
+- Show source descriptions and returned record details inline; do not hide original agency descriptions behind a `See original agency record` control.
+- Condense repeated explanatory boilerplate at the card level. Keep each distinct record, identifier, agency status, and actual source description; do not collapse separate source events into one record.
 - Do not show technical HPD building IDs in the property headline; place them only in secondary building details.
 - Never infer Manhattan from generic `New York` locality text. Use HPD `boroid`, explicit borough/county, or validated ZIP evidence. Otherwise show “Borough not confirmed.”

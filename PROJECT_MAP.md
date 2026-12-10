@@ -37,6 +37,8 @@
 │       ├── jurisdictions/             # Region registry and jurisdiction policies
 │       │   └── nyc/                   # HPD/DOB adapters, address normalization, and plain-language record explanations
 │       ├── search/                    # Cross-jurisdiction server search service/contract
+│       ├── date-format.mjs             # Shared public-record date parsing/formatting/sorting
+│       ├── date-format.d.mts           # Date utility TypeScript declarations
 │       ├── release.ts                 # Application release marker
 │       └── entity-resolution/         # Explainable relationship matching (planned)
 └── uploads/                           # ZIP-import inbox (not included as source data)
@@ -54,3 +56,8 @@ The GitHub import workflow is installed at `.github/workflows/import-zip.yml`; o
 - `src/lib/jurisdictions/nyc/plain-language.mjs` — documented translations for HPD classes, complaints, status descriptions, rent-impairing flags, and common DOB record types.
 - `src/app/search/page.tsx` — shared record-row components apply these translations to visible and expanded records; original agency wording is preserved in details.
 - `tests/plain-language.test.mjs` — language and non-overclaiming regression tests.
+
+### Public record dates and DOB history
+- `src/lib/date-format.mjs` normalizes agency date formats to `MM/DD/YYYY` and provides the same parsed date for newest-first sorting.
+- `src/app/search/page.tsx` renders DOB complaints in one full-width card and all DOB enforcement records in a second full-width card; source descriptions and record details remain visible inline.
+- `tests/date-format.test.mjs`, `tests/nyc-dob.test.mjs`, and `tests/dob-presentation.test.mjs` cover format variants, ordering, card grouping, and inline source information.

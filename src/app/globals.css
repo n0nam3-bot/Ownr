@@ -489,3 +489,46 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 /* One readable explanation per row; original agency detail stays optional. */
 .condition-row-explanation { margin-top: 0.35rem; }
 .condition-row-explanation .condition-row-summary { margin: 5px 0 4px; color: var(--ink); font-size: 13px; line-height: 1.55; }
+
+/* DOB history: two clear records cards, with every returned field visible */
+.dob-record-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin-top: 16px; }
+.dob-record-card { min-width: 0; border: 1px solid var(--rule-strong); background: var(--paper); }
+.dob-record-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 16px 17px 13px; border-bottom: 1px solid var(--rule); background: var(--paper-muted); }
+.dob-record-card-header h4 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 750; line-height: 1.35; }
+.dob-record-card-header p { max-width: 58ch; margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.dob-record-count { flex: 0 0 auto; min-width: 30px; padding: 2px 7px; border: 1px solid var(--rule-strong); color: var(--ink); font-size: 12px; font-weight: 750; text-align: center; font-variant-numeric: tabular-nums; }
+.dob-record-list { padding: 0 16px; }
+.dob-record-row { min-width: 0; padding: 13px 0 14px; border-bottom: 1px solid var(--rule); }
+.dob-record-row:last-child { border-bottom: 0; }
+.dob-record-row-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 9px; }
+.dob-record-row-header strong { color: var(--ink); font-size: 13px; font-weight: 750; }
+.dob-record-kind { color: var(--blue); font-size: 11px; font-weight: 750; }
+.dob-record-status { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 650; }
+.dob-record-summary { margin: 6px 0 0; color: var(--ink); font-size: 13px; line-height: 1.5; }
+.dob-record-date { margin: 5px 0 0; color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; }
+.dob-record-description { margin: 7px 0 0; padding: 8px 9px; background: var(--paper-muted); color: var(--ink); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.dob-record-description strong { font-weight: 700; }
+.dob-record-details { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 7px 0 0; }
+.dob-record-details > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; min-width: 0; max-width: 100%; }
+.dob-record-details dt { color: var(--quiet); font-size: 11px; }
+.dob-record-details dd { margin: 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.dob-record-card-footer { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 10px 16px; border-top: 1px solid var(--rule); background: var(--paper-muted); }
+.dob-record-card-footer a { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-size: 11px; font-weight: 700; }
+.dob-card-empty { margin: 0; padding: 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.dob-card-incomplete, .dob-results-limit-note { margin: 0; padding: 9px 16px; color: var(--caution); background: var(--caution-wash); font-size: 12px; line-height: 1.5; }
+.dob-results-limit-note { margin-top: 10px; padding-inline: 0; background: transparent; }
+.condition-row-source-details { margin: 6px 0 2px; padding: 6px 8px; border-left: 2px solid var(--rule-strong); background: var(--paper-muted); color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .dob-record-card-grid { grid-template-columns: 1fr; }
+  .dob-record-card-header { padding-inline: 12px; }
+  .dob-record-list { padding-inline: 12px; }
+  .dob-record-card-footer { padding-inline: 12px; }
+  .dob-record-status { margin-left: 0; }
+}
+
+/* DOB record cards are full-width ledgers so descriptions and dates remain readable. */
+.dob-record-card-grid { grid-template-columns: 1fr; gap: 14px; }
+.search-disclosures { display: block; }
+.search-disclosures > summary { color: var(--blue); cursor: pointer; font-size: 12px; font-weight: 700; list-style-position: inside; }
+.search-disclosures-content { padding-top: 12px; }
+.dob-record-date { font-variant-numeric: tabular-nums; }

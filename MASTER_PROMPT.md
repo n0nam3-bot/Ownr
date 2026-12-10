@@ -175,7 +175,7 @@ The owner works through GitHub's mobile/web interface.
 ## 12. Plain-language interpretation and address accuracy
 
 - Write all visitor-facing record summaries for a general renter with no knowledge of government terminology.
-- Use a clear explanation first and keep original agency wording available in a collapsed detail. Never delete, alter, or replace the original source wording.
+- Use a clear explanation first, but show the original agency description and all returned source fields directly in the record row. Never require visitors to click a disclosure to learn what the source record says; never alter the source wording.
 - Apply the same explanations to the first records and every expanded/older record.
 - A complaint is a report; it is not proof that an agency confirmed a violation. Open/closed status describes the source record and does not prove the current physical condition.
 - Explain HPD Class A/B/C/I and any rent-impairing flag accurately. Class I includes order/information notices and can include repair or repair/vacate orders. Class C correction deadlines vary by condition (some 21 days, self-closing doors 14 days, heat/hot water immediately, most other Class C issues 24 hours); if the description is missing, do not invent a specific deadline.
@@ -185,7 +185,16 @@ The owner works through GitHub's mobile/web interface.
 - Never produce a safety rating, guarantee, or pass/fail verdict. Explain records as historical evidence and advise visitors to inspect the original source and ask about unresolved conditions.
 
 
-## 0.7.4 Address labeling and renter-readable public records
+## 0.7.4 Address labeling and renter-readable public records (historical baseline)
 - Never normalize generic locality `New York` or `New York City` as Manhattan. Prefer HPD numeric `boroid`, explicit borough/county, then validated ZIP. Do not guess; display “Borough not confirmed” when the source is ambiguous.
 - Use plain-English explanations as the primary row content for HPD and DOB records. Preserve agency meaning and distinguish reports from confirmed violations.
-- Keep technical record IDs, internal codes, and raw source wording in optional disclosures or secondary details rather than the main result view.
+- Keep essential record details visible inline. Technical diagnostics and long methodology caveats may be collapsed, but original agency descriptions, record dates, statuses, and relevant dates must remain visible.
+
+
+## 13. Date and DOB record presentation
+
+- Format every visible public-record date as `MM/DD/YYYY`. Support source strings in month-name format (`Mar 3, 2018`), compact `YYYYMMDD`, ISO, and US numeric formats. Use the same parser for display and chronological sorting.
+- Sort complaint and enforcement records newest first. Dates that are missing or invalid appear after valid dates and are labeled as unavailable; never guess a date.
+- Render DOB complaints in one dedicated card. Render BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses in one separate enforcement card.
+- Show all returned descriptions and relevant record fields inline. Remove repeated explanatory boilerplate from individual records and explain common source context once at the card level. Do not merge separate source events to reduce repetition.
+- Keep long source-methodology/caveat text collapsed separately from the records.

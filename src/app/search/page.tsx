@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NycHpdProperty } from "@/lib/jurisdictions/nyc/hpd.mjs";
-import { explainHpdComplaintStatus, explainHpdCurrentStatus, explainHpdRentImpairing, explainHpdViolationClass, humanizeAgencyText, simplifyDobRecordStatus, summarizeDobRecord, summarizeHpdComplaintCategory, summarizeHpdViolation } from "@/lib/jurisdictions/nyc/plain-language.mjs";
+import { explainHpdComplaintStatus, explainHpdCurrentStatus, explainHpdRentImpairing, explainHpdViolationClass, humanizeAgencyText, simplifyDobRecordStatus, summarizeHpdComplaintCategory, summarizeHpdViolation } from "@/lib/jurisdictions/nyc/plain-language.mjs";
 import type { NycDobSearchResult } from "@/lib/jurisdictions/nyc/dob.mjs";
 import {
   AlertTriangle,
@@ -18,6 +18,7 @@ import {
 import { SiteHeader } from "@/components/site-header";
 import { SearchForm } from "@/components/search-form";
 import { runPropertySearch, getSearchErrorMessage, type SearchRegion } from "@/lib/search/service";
+import { formatPublicDate, formatPublicDateTime, publicDateTimestamp } from "@/lib/date-format.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -31,18 +32,11 @@ type SourceStatus = {
 };
 
 function displayDate(value: string | null | undefined) {
-  if (!value) return "Date not provided";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date);
+  return formatPublicDate(value, value ? "Date unavailable" : "Date not provided");
 }
 
 function displayDateTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return formatPublicDateTime(value, "Date unavailable");
 }
 
 function displayStreetAddress(value: string | null | undefined) {
@@ -129,7 +123,7 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
       groups.set(key, group);
     }
     group.problemCount += 1;
-    if (problem.receivedDate && (!group.receivedDate || Date.parse(problem.receivedDate) > Date.parse(group.receivedDate))) {
+    if (problem.receivedDate && (!group.receivedDate || publicDateTimestamp(problem.receivedDate) > publicDateTimestamp(group.receivedDate))) {
       group.receivedDate = problem.receivedDate;
     }
     const category = [problem.majorCategory, problem.minorCategory].filter(Boolean).join(" / ");
@@ -140,7 +134,7 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
   }
 
   return [...groups.values()].sort((left, right) =>
-    (Date.parse(right.receivedDate ?? "") || 0) - (Date.parse(left.receivedDate ?? "") || 0),
+    publicDateTimestamp(right.receivedDate) - publicDateTimestamp(left.receivedDate),
   );
 }
 
@@ -180,10 +174,7 @@ function ConditionRow({
         </div>
       )}
       {showOfficialText && (
-        <details className="official-record-wording">
-          <summary>See original agency record</summary>
-          <p>{officialText}</p>
-        </details>
+        <p className="condition-row-source-details">Agency record: {officialText}</p>
       )}
       <span className="condition-date">{dateLabel}{apartment ? ` · Apartment ${apartment}` : ""}</span>
     </div>
@@ -235,11 +226,9 @@ function PropertyResult({
   observedAt: string;
   sourceStatuses: Record<string, SourceStatus>;
 }) {
-  const violations = [...property.violations].sort((left, right) => {
-    const openOrder = Number(right.status === "Open") - Number(left.status === "Open");
-    if (openOrder) return openOrder;
-    return (Date.parse(right.inspectionDate ?? "") || 0) - (Date.parse(left.inspectionDate ?? "") || 0);
-  });
+  const violations = [...property.violations].sort((left, right) =>
+    publicDateTimestamp(right.inspectionDate) - publicDateTimestamp(left.inspectionDate),
+  );
   const complaintGroups = groupComplaintProblems(property.complaints);
   const counts = property.counts;
   const violationSource = sourceStatuses.violations;
@@ -401,96 +390,246 @@ function PropertyResult({
   );
 }
 
+type DobDetail = { label: string; value: string };
+type DobDisplayRecord = {
+  key: string;
+  kind: string;
+  title: string;
+  status?: string;
+  date: string | null;
+  dateLabel: string;
+  summary?: string;
+  description?: string;
+  details: DobDetail[];
+};
+
+function DobRecordCard({
+  title,
+  count,
+  countKnown = true,
+  note,
+  records,
+  emptyMessage,
+  unavailableMessage,
+  sourceLinks,
+  incomplete,
+}: {
+  title: string;
+  count: number;
+  countKnown?: boolean;
+  note: string;
+  records: DobDisplayRecord[];
+  emptyMessage: string;
+  unavailableMessage?: string;
+  sourceLinks: { label: string; href: string }[];
+  incomplete?: boolean;
+}) {
+  return (
+    <section className="dob-record-card" aria-label={title}>
+      <header className="dob-record-card-header">
+        <div>
+          <h4>{title}</h4>
+          <p>{note}</p>
+        </div>
+        <span className="dob-record-count" aria-label={countKnown ? `${count} records returned` : "Record count unavailable"}>{countKnown ? count.toLocaleString() : "—"}</span>
+      </header>
+      {unavailableMessage ? (
+        <p className="dob-card-empty">{unavailableMessage}</p>
+      ) : records.length ? (
+        <>
+          {incomplete && <p className="dob-card-incomplete">Some DOB sources could not be reached. The records shown here are partial.</p>}
+          <div className="dob-record-list">
+            {records.map((record) => (
+              <article className="dob-record-row" key={record.key}>
+                <div className="dob-record-row-header">
+                  <span className="dob-record-kind">{record.kind}</span>
+                  <strong>{record.title}</strong>
+                  {record.status && <span className="dob-record-status">{record.status}</span>}
+                </div>
+                {record.summary && <p className="dob-record-summary">{record.summary}</p>}
+                <p className="dob-record-date">{record.dateLabel}: {displayDate(record.date)}</p>
+                {record.description && <p className="dob-record-description">{record.description}</p>}
+                {record.details.length > 0 && (
+                  <dl className="dob-record-details">
+                    {record.details.map((detail) => (
+                      <div key={`${record.key}-${detail.label}`}>
+                        <dt>{detail.label}</dt>
+                        <dd>{detail.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="dob-card-empty">{emptyMessage}</p>
+      )}
+      <footer className="dob-record-card-footer">
+        {sourceLinks.map((source) => <SourceLink href={source.href} key={source.href}>{source.label}</SourceLink>)}
+      </footer>
+    </section>
+  );
+}
+
+function compactDetail(label: string, value: string | null | undefined): DobDetail | null {
+  return value ? { label, value } : null;
+}
+
 function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | undefined }) {
   if (!records || records.status !== "success") return null;
-  const complaintRows = records.complaints.slice(0, 10);
-  const violationRows = [
+
+  const complaintRows: DobDisplayRecord[] = records.complaints.map((row) => {
+    const categoryLabels: Record<string, string> = {
+      "01": "Construction or plumbing accident reported",
+      "03": "Nearby building protection issue reported",
+      "04": "After-hours work reported",
+      "05": "Work without a permit reported",
+      "1V": "Electrical enforcement work order",
+      "1W": "Plumbing enforcement work order",
+      "1X": "Construction enforcement work order",
+      "1Z": "DOB enforcement work order",
+    };
+    const dispositionLabels: Record<string, string> = {
+      I1: "DOB marked the complaint as unsubstantiated based on department records.",
+      I2: "No violation was warranted at the time of inspection.",
+      I3: "A compliance inspection was performed.",
+      A1: "Building violations were served.",
+      A2: "A criminal court summons was served.",
+      A3: "A full stop-work order was served.",
+      A8: "An OATH violation was served.",
+      A9: "OATH and DOB violations were served.",
+      L1: "A partial stop-work order was issued.",
+      L2: "The stop-work order was fully lifted.",
+      L3: "The stop-work order was partly lifted.",
+      J2: "The complaint was resolved through a periodic inspection.",
+      C1: "The inspector could not get access on the first attempt.",
+      C2: "The inspector could not get access on the second attempt.",
+    };
+    const category = row.category?.trim().toUpperCase() ?? "";
+    const disposition = row.dispositionCode?.trim().toUpperCase() ?? "";
+    const categoryText = categoryLabels[category] ?? (category ? `DOB complaint category ${category}` : "Complaint category not provided");
+    const dispositionText = dispositionLabels[disposition]
+      ?? (disposition ? `DOB response code ${disposition}; meaning not confirmed` : null);
+
+    return {
+      key: `dob-complaint-${row.id ?? `${row.dateEntered}-${row.category}`}`,
+      kind: "Complaint",
+      title: row.id ? `Complaint #${row.id}` : "Complaint record",
+      status: simplifyDobRecordStatus(row.status),
+      date: row.dateEntered,
+      dateLabel: "Reported",
+      summary: categoryText,
+      details: [
+        compactDetail("Inspection date", row.inspectionDate ? displayDate(row.inspectionDate) : null),
+        compactDetail("DOB response date", row.dispositionDate ? displayDate(row.dispositionDate) : null),
+        compactDetail("DOB response", dispositionText),
+        compactDetail("Assigned unit", row.unit),
+        compactDetail("Agency category code", category || null),
+      ].filter((item): item is DobDetail => Boolean(item)),
+    };
+  }).sort((left, right) => publicDateTimestamp(right.date) - publicDateTimestamp(left.date));
+
+  const violationRows: DobDisplayRecord[] = [
     ...records.legacyViolations.map((row) => ({
       key: `legacy-${row.id ?? row.violationNumber ?? row.issueDate}`,
-      title: "DOB civil penalty",
-      status: row.dispositionDate ? "A later agency action is listed" : "No later action date is shown",
-      description: summarizeDobRecord([row.violationType, row.description, row.dispositionComments].filter(Boolean).join(" · ")),
-      context: "This is a Department of Buildings enforcement record. It is separate from an HPD housing-code violation.",
-      officialText: [row.violationNumber ? `DOB violation number: ${row.violationNumber}` : null, row.violationType, row.description, row.dispositionComments].filter(Boolean).join(" · "),
+      kind: "Civil penalty",
+      title: row.violationNumber ? `Violation #${row.violationNumber}` : "Civil penalty record",
       date: row.issueDate,
-      source: "DOB BIS civil penalty",
+      dateLabel: "Issued",
+      summary: row.description ? undefined : "DOB did not publish a description for this record.",
+      description: row.description ?? undefined,
+      details: [
+        compactDetail("Violation type code", row.violationType),
+        compactDetail("ECB number", row.ecbNumber),
+        compactDetail("Disposition date", row.dispositionDate ? displayDate(row.dispositionDate) : null),
+        compactDetail("Disposition notes", row.dispositionComments),
+      ].filter((item): item is DobDetail => Boolean(item)),
     })),
     ...records.safetyViolations.map((row) => ({
       key: `safety-${row.id ?? row.issueDate}`,
-      title: "DOB safety violation",
+      kind: "Safety violation",
+      title: row.violationNumber ? `Violation #${row.violationNumber}` : "Safety violation record",
       status: simplifyDobRecordStatus(row.status),
-      description: summarizeDobRecord([row.violationType, row.remarks, row.deviceType ? `Device: ${row.deviceType}` : null].filter(Boolean).join(" · ")),
-      context: "This is a Department of Buildings safety record, not an HPD housing-code violation.",
-      officialText: [row.violationNumber ? `DOB violation number: ${row.violationNumber}` : null, row.violationType, row.remarks, row.deviceType ? `Device: ${row.deviceType}` : null].filter(Boolean).join(" · "),
       date: row.issueDate,
-      source: "DOB NOW",
+      dateLabel: "Issued",
+      summary: row.remarks ? undefined : row.violationType ? `Violation type: ${humanizeAgencyText(row.violationType)}` : "DOB did not publish a description for this record.",
+      description: row.remarks ?? undefined,
+      details: [
+        compactDetail("Violation type", row.remarks ? row.violationType : null),
+        compactDetail("Device type", row.deviceType),
+        compactDetail("Compliance cycle ends", row.cycleEndDate ? displayDate(row.cycleEndDate) : null),
+      ].filter((item): item is DobDetail => Boolean(item)),
     })),
     ...records.ecbViolations.map((row) => ({
       key: `ecb-${row.id ?? row.issueDate}`,
-      title: "City building-code summons",
+      kind: "OATH/ECB summons",
+      title: row.violationNumber ? `Summons #${row.violationNumber}` : "Summons record",
       status: simplifyDobRecordStatus(row.status),
-      description: summarizeDobRecord([row.severity ? `Severity: ${row.severity}` : null, row.violationType, row.dobViolationNumber ? `DOB violation #${row.dobViolationNumber}` : null].filter(Boolean).join(" · ")),
-      context: "A summons is an enforcement notice. It is separate from an HPD housing-code violation.",
-      officialText: [row.violationNumber ? `Summons number: ${row.violationNumber}` : null, row.severity ? `Severity: ${row.severity}` : null, row.violationType, row.dobViolationNumber ? `DOB violation number: ${row.dobViolationNumber}` : null].filter(Boolean).join(" · "),
       date: row.issueDate,
-      source: "OATH/ECB",
+      dateLabel: "Issued",
+      summary: [
+        row.violationType ? humanizeAgencyText(row.violationType) : null,
+        row.severity ? `Severity: ${humanizeAgencyText(row.severity)}` : null,
+      ].filter(Boolean).join(" · ") || undefined,
+      details: [
+        compactDetail("Related DOB violation number", row.dobViolationNumber),
+        compactDetail("Served date", row.servedDate ? displayDate(row.servedDate) : null),
+        compactDetail("Hearing date", row.hearingDate ? displayDate(row.hearingDate) : null),
+      ].filter((item): item is DobDetail => Boolean(item)),
     })),
-  ].sort((left, right) => (Date.parse(right.date ?? "") || 0) - (Date.parse(left.date ?? "") || 0));
-  const complaintLinks = records.sourceLinks.complaints;
-  const hasAnyRows = complaintRows.length > 0 || violationRows.length > 0;
+  ].sort((left, right) => publicDateTimestamp(right.date) - publicDateTimestamp(left.date));
+
   const sourceStatuses = Object.values(records.sources);
-  const allUnavailable = sourceStatuses.length > 0 && sourceStatuses.every((source) => source.status === "unavailable");
-  const hasUnavailableSource = sourceStatuses.some((source) => source.status === "unavailable");
+  const complaintsSource = records.sources.dobComplaints;
+  const complaintUnavailable = complaintsSource?.status === "unavailable";
+  const enforcementSources = [records.sources.dobLegacyViolations, records.sources.dobSafetyViolations, records.sources.dobEcbViolations]
+    .filter((source) => source !== undefined);
+  const enforcementUnavailable = enforcementSources.length > 0 && enforcementSources.every((source) => source.status === "unavailable" || source.status === "not_searched");
+  const complaintIncomplete = complaintUnavailable;
+  const enforcementIncomplete = enforcementSources.some((source) => source.status === "unavailable" || source.status === "not_searched");
+  const complaintCountKnown = complaintsSource?.status === "retrieved";
+  const enforcementCountKnown = enforcementSources.some((source) => source.status === "retrieved");
+  const complaintSources = [{ label: "DOB complaints dataset", href: records.sourceLinks.complaints }];
+  const enforcementLinks = [
+    { label: "Older DOB penalties", href: records.sourceLinks.legacyViolations },
+    { label: "DOB NOW safety violations", href: records.sourceLinks.safetyViolations },
+    { label: "OATH/ECB summonses", href: records.sourceLinks.ecbViolations },
+  ];
 
   return (
     <section className="result-subsection dob-history-section">
       <div className="result-subsection-heading">
-        <h3>City building department records (DOB)</h3>
+        <h3>Department of Buildings records</h3>
+        <span>Newest first · all dates MM/DD/YYYY</span>
       </div>
-      <p className="evidence-caveat">These records come from NYC’s Department of Buildings (DOB). A complaint is a report. A fine, safety violation, or summons is an enforcement action. These are separate from housing-code records.</p>
-      {allUnavailable ? (
-        <p className="empty-subsection">NYC DOB sources could not be retrieved for this search. This is unknown, not zero. Review HPD records above and retry later.</p>
-      ) : !hasAnyRows && hasUnavailableSource ? (
-        <p className="empty-subsection">Some DOB sources could not be retrieved, and the sources that responded returned no matching rows. This is an incomplete search, not a finding that the building has no DOB history. Review each source status below and retry later.</p>
-      ) : !hasAnyRows ? (
-        <p className="empty-subsection">No matching rows were returned from the DOB datasets that were queried. This does not establish that no other building or agency records exist.</p>
-      ) : (
-        <div className="condition-columns">
-          <div className="condition-list complaint-list">
-            <h4><CircleAlert size={15} /> Reports to the building department</h4>
-            {records.complaints.length ? (
-              <>
-                {complaintRows.map((row) => (
-                  <ConditionRow
-                    key={row.id ?? `${row.dateEntered}-${row.category}`}
-                    title="DOB complaint received"
-                    status={simplifyDobRecordStatus(row.status)}
-                    description={[row.inspectionDate ? `The building department inspected the property on ${displayDate(row.inspectionDate)}.` : null, row.dispositionDate ? `The department recorded a later decision on ${displayDate(row.dispositionDate)}.` : null].filter(Boolean).join(" ") || "Someone reported a possible building problem. A complaint is a report, not proof that the department confirmed a violation."}
-                    context="DOB complaints are separate from HPD housing complaints."
-                    officialText={[row.id ? `DOB complaint ID: ${row.id}` : null, row.category ? `Category code: ${row.category}` : null, row.status ? `Status: ${row.status}` : null, row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null].filter(Boolean).join(" · ")}
-                    dateLabel={`Report received ${displayDate(row.dateEntered)}${row.unit ? ` · Unit ${row.unit}` : ""}`}
-                  />
-                ))}
-                {records.complaints.length > complaintRows.length && <details className="remaining-records"><summary>View {(records.complaints.length - complaintRows.length).toLocaleString()} more DOB complaint records</summary>{records.complaints.slice(complaintRows.length).map((row) => <ConditionRow key={row.id ?? `${row.dateEntered}-${row.category}`} title="DOB complaint received" status={simplifyDobRecordStatus(row.status)} description={[row.inspectionDate ? `The building department inspected the property on ${displayDate(row.inspectionDate)}.` : null, row.dispositionDate ? `The department recorded a later decision on ${displayDate(row.dispositionDate)}.` : null].filter(Boolean).join(" ") || "Someone reported a possible building problem. A complaint is a report, not proof that the department confirmed a violation."} context="DOB complaints are separate from HPD housing complaints." officialText={[row.id ? `DOB complaint ID: ${row.id}` : null, row.category ? `Category code: ${row.category}` : null, row.status ? `Status: ${row.status}` : null, row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null].filter(Boolean).join(" · ")} dateLabel={`Reported ${displayDate(row.dateEntered)}${row.unit ? ` · Unit ${row.unit}` : ""}`} />)}</details>}
-              </>
-            ) : <p className="empty-subsection">No DOB complaint rows were returned.</p>}
-            <SourceLink href={complaintLinks}>Open DOB complaints dataset</SourceLink>
-          </div>
-          <div className="condition-list">
-            <h4><FileWarning size={15} /> DOB violations and summonses</h4>
-            {violationRows.length ? (
-              <>
-                {violationRows.slice(0, 10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || "The agency recorded an enforcement item for this building."} context={row.context} officialText={row.officialText} dateLabel={`${row.source}; date issued ${displayDate(row.date)}`} />)}
-                {violationRows.length > 10 && <details className="remaining-records"><summary>View {(violationRows.length - 10).toLocaleString()} more DOB enforcement records</summary>{violationRows.slice(10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || "The agency recorded an enforcement item for this building."} context={row.context} officialText={row.officialText} dateLabel={`${row.source}; date issued ${displayDate(row.date)}`} />)}</details>}
-              </>
-            ) : <p className="empty-subsection">No DOB violation or summons rows were returned.</p>}
-            <div className="search-source-links">
-              <SourceLink href={records.sourceLinks.legacyViolations}>Older DOB violations</SourceLink>
-              <SourceLink href={records.sourceLinks.safetyViolations}>DOB NOW safety violations</SourceLink>
-              <SourceLink href={records.sourceLinks.ecbViolations}>OATH/ECB summonses</SourceLink>
-            </div>
-          </div>
-        </div>
+      <div className="dob-record-card-grid">
+        <DobRecordCard
+          title="DOB complaints"
+          count={complaintRows.length}
+          note="Reports sent to DOB. A report does not mean the department found a violation."
+          countKnown={complaintCountKnown}
+          records={complaintRows}
+          emptyMessage="No matching DOB complaint reports were returned for this address."
+          unavailableMessage={complaintUnavailable && complaintRows.length === 0 ? "DOB complaint records could not be retrieved. This is unknown, not zero." : undefined}
+          sourceLinks={complaintSources}
+          incomplete={complaintIncomplete}
+        />
+        <DobRecordCard
+          title="DOB violations, penalties & summonses"
+          count={violationRows.length}
+          note="Includes civil penalties, safety violations and OATH/ECB summonses. Similar records can appear in more than one DOB system."
+          countKnown={enforcementCountKnown}
+          records={violationRows}
+          emptyMessage="No matching DOB enforcement records were returned from the sources that responded."
+          unavailableMessage={enforcementUnavailable && violationRows.length === 0 ? "DOB enforcement sources could not be retrieved or were not searchable for this address. This is unknown, not zero." : undefined}
+          sourceLinks={enforcementLinks}
+          incomplete={enforcementIncomplete}
+        />
+      </div>
+      {sourceStatuses.some((source) => source.truncated) && (
+        <p className="dob-results-limit-note">At least one DOB source reached its 750-record search limit. Additional records may exist.</p>
       )}
     </section>
   );
@@ -619,7 +758,7 @@ export default async function SearchPage({
             <>
               <section className="live-search-status">
                 <div><CheckCircle2 size={17} /> NYC public building-condition records checked</div>
-                <p>Ownr checks HPD housing-maintenance records and supplemental Department of Buildings complaints, civil penalties, safety violations, and OATH/ECB summonses. Each agency record type is kept separate because its definitions and status meanings differ. ECB summonses are matched only by the searched building's HPD-linked BIN; respondent addresses are never treated as the building address. These are live public-source lookups, not a complete building inspection or a guarantee of current conditions.</p>
+                <p>Live lookups of NYC HPD and DOB records. Reports and enforcement actions are shown separately. Records may be incomplete and do not replace a current building inspection.</p>
               </section>
 
               {result.message && (
@@ -654,8 +793,8 @@ export default async function SearchPage({
                     </>
                   ) : (
                     <>
-                      <h2>No matching HPD building record was returned.</h2>
-                      <p>This does not establish that the property does not exist or has no housing history. DOB records, when returned below, are shown separately and are not a substitute for an HPD building match. The HPD Buildings Subject to HPD Jurisdiction index is not a directory of every NYC building and is updated monthly.</p>
+                      <h2>No HPD building record was matched to this address.</h2>
+                      <p>This does not mean the property has no history. DOB records below are searched separately and may still contain reports or enforcement actions for this building. HPD’s building index does not include every NYC building.</p>
                     </>
                   )}
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>
@@ -667,19 +806,21 @@ export default async function SearchPage({
               <SourceStatusPanel sources={sources} />
 
               {limitations.length > 0 && (
-                <section className="search-disclosures">
-                  <h3>How to interpret these records</h3>
-                  <ul>{limitations.map((item) => <li key={item}>{item}</li>)}</ul>
-                  <div className="search-source-links">
-                    <SourceLink href="https://data.cityofnewyork.us/d/kj4p-ruqc">HPD building index</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/wvxf-dwi5">HPD violations</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/ygpa-z7cr">HPD complaints</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/eabe-havv">DOB complaints</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/3h2n-5cm9">DOB violations</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/855j-jady">DOB safety violations</SourceLink>
-                    <SourceLink href="https://data.cityofnewyork.us/d/6bgk-3dad">DOB ECB violations</SourceLink>
+                <details className="search-disclosures">
+                  <summary>About these records and sources</summary>
+                  <div className="search-disclosures-content">
+                    <ul>{limitations.map((item) => <li key={item}>{item}</li>)}</ul>
+                    <div className="search-source-links">
+                      <SourceLink href="https://data.cityofnewyork.us/d/kj4p-ruqc">HPD building index</SourceLink>
+                      <SourceLink href="https://data.cityofnewyork.us/d/wvxf-dwi5">HPD violations</SourceLink>
+                      <SourceLink href="https://data.cityofnewyork.us/d/ygpa-z7cr">HPD complaints</SourceLink>
+                      <SourceLink href="https://data.cityofnewyork.us/d/eabe-havv">DOB complaints</SourceLink>
+                      <SourceLink href="https://data.cityofnewyork.us/d/3h2n-5cm9">DOB violations</SourceLink>
+                      <SourceLink href="https://data.cityofnewyork.us/d/855j-jady">DOB safety violations</SourceLink>
+                      <SourceLink href="https://data.cityofnewyork.us/d/6bgk-3dad">DOB ECB violations</SourceLink>
+                    </div>
                   </div>
-                </section>
+                </details>
               )}
             </>
           )}

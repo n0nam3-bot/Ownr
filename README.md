@@ -12,9 +12,9 @@ Ownr is a building-record lookup for renters considering a property in New York 
 - Manual address entry remains available if address suggestions are unavailable.
 - Live read-only NYC HPD housing complaints and violations.
 - Supplemental live read-only NYC DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
-- Results explain complaints, violations, severity classes, agency statuses, and common DOB record types in plain language. The original agency wording remains available in each record's disclosure.
+- Results explain complaints, violations, severity classes, and agency statuses in plain language. DOB complaints appear in one card; civil penalties, safety violations, and OATH/ECB summonses appear in a second card. Available source descriptions and record details are visible inline, without an extra click.
 - Bronx addresses are labeled by borough rather than the generic postal city “New York”; HPD numeric borough IDs and explicit borough data take priority, with valid NYC ZIP codes as a fallback.
-- Technical source IDs and retrieval errors are kept out of the main results view and available under a collapsed source-details section.
+- Dates use one `MM/DD/YYYY` format across HPD and DOB, and both DOB cards are sorted newest first. Technical source IDs, retrieval errors, and longer methodology notes are kept in collapsed source-details sections.
 - Yonkers and New Jersey address matching is available, but building-condition record connectors are not yet connected.
 
 Address suggestions are best-effort geocoding, not verification that a building or a housing-condition record exists. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic production service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.

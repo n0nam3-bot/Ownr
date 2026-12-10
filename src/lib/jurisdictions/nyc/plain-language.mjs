@@ -190,23 +190,22 @@ export function explainHpdComplaintStatus(statuses = [], descriptions = []) {
 
 export function summarizeDobRecord(value) {
   const raw = typeof value === "string" ? value.trim() : "";
-  if (!raw) return "The city did not include a description for this record.";
+  if (!raw) return "Description not provided by DOB.";
   const text = raw.toUpperCase();
   const rules = [
-    [/\bFIRE\b|\bFIRE SAFETY\b/, "This DOB record concerns fire safety."],
-    [/\bELEVATOR\b/, "This DOB record concerns an elevator."],
-    [/\bBOILER\b|\bHEATING EQUIPMENT\b/, "This DOB record concerns a boiler or heating equipment."],
-    [/\bELECTRIC|\bWIRING|\bELECTRICAL/, "This DOB record concerns electrical work or equipment."],
-    [/\bPLUMBING|\bDRAIN|\bSEWER/, "This DOB record concerns plumbing or drainage."],
-    [/\bGAS\b|\bGAS LINE\b/, "This DOB record concerns gas equipment or piping."],
-    [/\bFACADE\b|\bEXTERIOR WALL\b/, "This DOB record concerns the building's outside wall or facade."],
-    [/\bSTRUCTURAL\b|\bFOUNDATION\b|\bLOAD[- ]BEARING/, "This DOB record concerns the building's structure."],
-    [/\bCONSTRUCTION\b|\bWORK WITHOUT A PERMIT\b|\bPERMIT\b/, "This DOB record concerns construction work or a building permit."],
-    [/\bOCCUPANCY\b|\bILLEGAL USE\b/, "This DOB record concerns how the building or space is being used."],
-    [/\bSIDEWALK SHED\b|\bSCAFFOLD/, "This DOB record concerns a sidewalk shed or scaffold."],
+    [/\bFIRE\b|\bFIRE SAFETY\b/, "Fire safety"],
+    [/\bELEVATOR\b/, "Elevator"],
+    [/\bBOILER\b|\bHEATING EQUIPMENT\b/, "Boiler or heating equipment"],
+    [/\bELECTRIC|\bWIRING|\bELECTRICAL/, "Electrical work or equipment"],
+    [/\bPLUMBING|\bDRAIN|\bSEWER/, "Plumbing or drainage"],
+    [/\bGAS\b|\bGAS LINE\b/, "Gas equipment or piping"],
+    [/\bFACADE\b|\bEXTERIOR WALL\b/, "Building exterior or facade"],
+    [/\bSTRUCTURAL\b|\bFOUNDATION\b|\bLOAD[- ]BEARING/, "Building structure"],
+    [/\bCONSTRUCTION\b|\bWORK WITHOUT A PERMIT\b|\bPERMIT\b/, "Construction work or building permit"],
+    [/\bOCCUPANCY\b|\bILLEGAL USE\b/, "Building or space use"],
+    [/\bSIDEWALK SHED\b|\bSCAFFOLD/, "Sidewalk shed or scaffold"],
   ];
-  return rules.find(([pattern]) => hasAny(text, pattern))?.[1]
-    ?? `The city record describes: ${humanizeAgencyText(raw)}`;
+  return rules.find(([pattern]) => hasAny(text, pattern))?.[1] ?? humanizeAgencyText(raw);
 }
 
 export function simplifyDobRecordStatus(value) {

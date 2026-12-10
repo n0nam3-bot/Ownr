@@ -1,4 +1,5 @@
 import { parseNycAddress } from "./address-normalize.mjs";
+import { publicDateTimestamp } from "../../date-format.mjs";
 
 export const DOB_DATASETS = {
   complaints: { id: "eabe-havv", title: "DOB Complaints Received", source: "complaints" },
@@ -75,9 +76,7 @@ async function fetchRows(datasetId, params, fetchImpl = fetch) {
 }
 
 function parseDate(value) {
-  if (!value) return 0;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? 0 : parsed;
+  return publicDateTimestamp(value);
 }
 
 function orderRecent(rows, field) {
@@ -260,7 +259,6 @@ export async function searchNycDobAddress(query, options = {}) {
     ecbViolations: orderRecent(ecb.rows, "issue_date").map(mapEcbViolation),
     sources,
     truncated: Object.values(sources).some((item) => item.truncated),
-    sourceLinks: DOB_SOURCE_LINKS,
     limitations: [
       "DOB complaints include reports received by the Department of Buildings, including reports originating from 311 or entered by DOB staff. A complaint is not proof that a violation was found or that a condition exists today.",
       "DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses are separate record types with different statuses and procedures. Their source status is preserved rather than translated into a single building condition score.",

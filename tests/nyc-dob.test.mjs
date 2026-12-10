@@ -99,3 +99,20 @@ test("ECB summonses are matched only by the subject building BIN, never a respon
   assert.match(result.sources.dobEcbViolations.error, /BIN/i);
   assert.ok(result.limitations.some((item) => /respondent addresses are not treated/i.test(item)));
 });
+
+test("DOB complaint and enforcement results sort compact and ISO dates newest first", async () => {
+  const { fetchImpl } = mockFetch({
+    "eabe-havv": [
+      { complaint_number: "old", date_entered: "1994-06-09", bin: "1000001" },
+      { complaint_number: "middle", date_entered: "2018-02-25T00:00:00.000", bin: "1000001" },
+      { complaint_number: "new", date_entered: "Mar 3, 2018", bin: "1000001" },
+    ],
+    "3h2n-5cm9": [
+      { violation_number: "old-penalty", issue_date: "19940609", bin: "1000001" },
+      { violation_number: "new-penalty", issue_date: "20090101", bin: "1000001" },
+    ],
+  });
+  const result = await searchNycDobAddress(address, { fetchImpl, buildingBins: ["1000001"] });
+  assert.deepEqual(result.complaints.map((row) => row.id), ["new", "middle", "old"]);
+  assert.deepEqual(result.legacyViolations.map((row) => row.violationNumber), ["new-penalty", "old-penalty"]);
+});

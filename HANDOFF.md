@@ -4,19 +4,19 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Current release:** `0.7.4-borough-id-and-plain-language-reader`
+**Current release:** `0.8.0-dob-date-normalization-and-record-cards`
 **Product rule:** Public renter research, without account or paywall. Complaints and violations are the primary feature; ownership research follows later.
 
 
-## Current implemented work — 0.7.4
+## Current implemented work — 0.8.0
 
 - Corrected borough filtering and display to use HPD's documented numeric `boroid` (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island). The HPD text borough code is also normalized when it contains `1`–`5`; generic `NEW YORK` no longer becomes Manhattan unless a validated Manhattan ZIP or borough ID supports that label. Direct complaint/violation fallback follows the same rules.
 - Photon address suggestions continue to prioritize explicit borough/district/county before generic postal city and validated NYC ZIP fallback. Nassau County 110xx ZIPs are not treated wholesale as Queens.
 - Added plain-language explanations for HPD violation wording, Class A/B/C/I, condition-specific Class C deadlines, complaint categories and outcomes, mixed complaint states, rent-impairing flags, and common DOB record types. Class I is described as an HPD order/information notice, including repair or repair/vacate orders.
 - Added plain-language descriptions for known HPD current status codes, including failed reinspection, false certification, owner correction certification, no-access attempts, reopened/closed records, and deadline postponement. Unknown codes remain clearly identified as agency wording rather than assigned guessed meanings.
-- Every condition row starts with one concise plain-English explanation; repeated subheadings were removed. Raw record IDs and original agency wording stay available in a collapsed disclosure. The same component is used for first-page and expanded/older records.
+- Every condition row starts with one concise plain-English explanation. Available source descriptions, dates, statuses, and returned details are visible inline; visitors do not need to expand a disclosure to understand what the agency record says.
 - Generic “New York” postal locality is no longer normalized to Manhattan; if `boroid`, explicit borough/county, and validated ZIP do not identify a borough, Ownr displays “Borough not confirmed.”
-- Raw HPD building/violation IDs are hidden from the primary view and placed in secondary building details or the optional original-record disclosure.
+- Raw HPD building/violation IDs remain in secondary building details; visible descriptions, dates, statuses, and useful source fields stay in the main record rows.
 - A serious safety/rent-impairing flag is explained as an HPD source designation, not proof of the present physical condition or standalone permission to withhold rent.
 - Complaints remain separate from formal violations; open/closed states refer to agency records, not a fresh inspection today. Missing descriptions do not receive invented Class C deadlines.
 - Added regression coverage for HPD numeric borough IDs, Bronx ZIP fallback, ambiguous `NEW YORK` labels, direct complaint/violation matching, Class I and Class C explanations, known status codes, and plain-language record rendering.
@@ -27,7 +27,7 @@
 
 Ownr is a free renter-focused public building-record lookup. Visitors need no account and do not pay for searches or reports. The main job is to help a renter understand a building's complaints and violations before deciding whether to move in; ownership, LLC/entity networks, deeds, portfolio maps, and monitoring remain deferred.
 
-The owner reports that Ownr is live at https://own-r.vercel.app. The code has address suggestions across NYC, Yonkers, and New Jersey. Live condition records are NYC HPD and DOB only; Yonkers and NJ condition connectors are not yet connected. The current visitor search has Bronx-aware address labels, plain-language summaries, original source wording disclosures, and reduced technical clutter. This session did not independently verify a production browser search, live Photon response, or current deployment commit.
+The owner reports that Ownr is live at https://own-r.vercel.app. The code has address suggestions across NYC, Yonkers, and New Jersey. Live condition records are NYC HPD and DOB only; Yonkers and NJ condition connectors are not yet connected. The current visitor search has Bronx-aware address labels, plain-language records, consistent MM/DD/YYYY dates, and two full-width DOB record cards. DOB complaints are separate from the combined civil-penalty/safety-violation/OATH-ECB enforcement list; both are newest first, with source descriptions and details visible inline. Long methodology notes remain collapsed. This session did not independently verify a production browser search, live Photon response, or current deployment commit.
 
 ## Repository continuity and base
 
@@ -116,3 +116,12 @@ See `docs/operations/LAST_DELIVERY.json` for the exact archive manifest and chec
 - Update `src/lib/release.ts` whenever application behavior changes.
 - Preserve `uploads/.gitkeep` and the installed import workflow. Never include `.github/workflows/` in an ordinary update ZIP.
 - Owner works through GitHub's phone/web interface. Provide concise steps only when the owner needs to act.
+
+
+## DOB record cards and date normalization — 0.8.0
+
+- Added `src/lib/date-format.mjs` and declarations. It parses month-name dates such as `Mar 3, 2018`, compact DOB dates such as `19940609`, ISO dates/timestamps, and US slash/hyphen dates, then displays all dates as `MM/DD/YYYY`. The same parser is used for sorting.
+- The DOB Complaints card contains every returned DOB complaint, ordered newest first. The Enforcement card combines BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses, ordered newest first while retaining each source type.
+- All available descriptions, dates, statuses, and relevant response/hearing/disposition details are visible inline. Generic repeated DOB boilerplate was removed from per-record rows; card-level notes explain the record family once.
+- Source methodology and query-limit caveats are kept under a collapsed `About these records and sources` section; record descriptions themselves are not hidden.
+- When a source is unavailable and no records are returned, its card displays an unknown count rather than misleading visitors with zero. Partial counts are accompanied by an incomplete-source notice.
