@@ -23,6 +23,13 @@ Secondary work, after the renter-focused experience is reliable, may include:
 
 ## 2. Launch jurisdictions
 
+### Address discovery (all three target areas)
+- Provide search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using Photon/OpenStreetMap or a verified replacement.
+- Debounce requests, abort stale requests, cache where supported, limit result counts, and attribute OpenStreetMap. Show loading during debounce and fetch so a no-match message is not shown before the query has run.
+- The area selector must filter suggestions to NYC, Yonkers, or New Jersey. Automatic mode should infer the jurisdiction from a complete address when possible.
+- Keep manual entry available if autocomplete is unavailable. Do not imply that geocoding confirms building existence or condition history.
+- The public Photon demo server is best-effort, intended for occasional use, and has no availability guarantee. Evaluate dedicated hosting or a self-hosted Photon instance if traffic grows.
+
 ### New York City
 - All five boroughs.
 - Renter-first condition history: HPD Buildings Subject to HPD Jurisdiction, housing complaints/problems, and housing-code violations.
@@ -65,7 +72,7 @@ Secondary work, after the renter-focused experience is reliable, may include:
 ## 4. Product capabilities and priority
 
 **Build first:**
-- Free, public address search with no account required.
+- Public address search with no account required. Do not repeat access/pricing claims throughout the visitor interface.
 - Building profiles centered on housing complaints, official violations, inspections, and enforcement history. Keep HPD, DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses as distinct source families.
 - Clear distinction between complaints, individual reported problem rows, violations, closed records, open records, and unavailable sources.
 - Hazard classification and source-specific status descriptions where the agency publishes them.
@@ -144,9 +151,9 @@ The owner works through GitHub's mobile/web interface.
 
 ## 10. Design quality
 
-- `DESIGN.md` is the visual source of truth. Follow its municipal record-desk direction.
+- `DESIGN.md` is the visual source of truth. Follow its compact, utility-first public-record direction.
 - Avoid generic AI-generated SaaS tropes: decorative gradients/orbs, repeated feature cards, numbered tiles, excessive rounded panels/shadows, tiny all-caps labels, and animation that competes with records.
-- Keep the address search prominent and complaints/violations more prominent than ownership. The search form must not imply that an unconnected jurisdiction is live.
+- Keep the address search prominent and complaints/violations more prominent than ownership. Clearly distinguish address autocomplete (NYC, Yonkers, NJ) from connected condition records (NYC HPD/DOB only).
 - Preserve functionality during visual work: routes, API calls, form state, query parameters, record data, source links, accessibility labels, and error/unavailable states.
 - Validate desktop and mobile layouts, keyboard focus, reduced motion, and the full visitor search flow. Do not claim visual QA at deployed URLs unless actually performed.
 

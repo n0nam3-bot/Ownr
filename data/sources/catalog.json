@@ -7,7 +7,7 @@
     "officialUrl": "https://www.nyc.gov/site/hpd/about/open-data.page",
     "access": "socrata_public_api",
     "refreshCadence": "Buildings Subject to HPD Jurisdiction: monthly; Housing Maintenance Code Violations and Complaints/Problems: daily as published by HPD.",
-    "coverage": "Free live read-only renter search. Address matching starts with HPD Buildings Subject to HPD Jurisdiction (kj4p-ruqc); if the monthly building index has no match or is unavailable, Ownr also searches the daily violations and complaints datasets directly by address. Complaints are grouped by distinct complaint ID and separated from individual problem rows. HPD rent-impairing flags are shown for violations when supplied by the source. Registration-contact and ownership research are deferred. No visitor login, subscription, paid report, or paywall is required.",
+    "coverage": "Live read-only renter search. Address matching starts with HPD Buildings Subject to HPD Jurisdiction (kj4p-ruqc); if the monthly building index has no match or is unavailable, Ownr also searches the daily violations and complaints datasets directly by address. Complaints are grouped by distinct complaint ID and separated from individual problem rows. HPD rent-impairing flags are shown for violations when supplied by the source. Registration-contact and ownership research are deferred.",
     "limitations": [
       "The Buildings Subject to HPD Jurisdiction dataset covers buildings HPD has required to register, litigated, received complaints about, initiated emergency work for, or added to AEP; it is not a directory of every NYC building.",
       "The building index updates monthly while HPD complaints/problems and violations update daily. Direct address fallback can find some newer condition records when the monthly building index has not caught up.",
@@ -27,7 +27,7 @@
     "officialUrl": "https://www.nyc.gov/site/buildings/dob/dob-data.page",
     "access": "socrata_public_api",
     "refreshCadence": "DOB Complaints Received: daily; DOB Safety Violations: daily; older DOB Violations and DOB ECB Violations: weekdays, as published by NYC Open Data.",
-    "coverage": "Free read-only visitor lookup for DOB complaints received, older BIS civil penalties, newer DOB NOW safety violations, and OATH/ECB summonses. HPD-linked BINs are used to associate enforcement records with the searched building. DOB complaint, legacy violation, and safety violation datasets may also be queried by normalized address where their own schema provides the building address.",
+    "coverage": "Read-only visitor lookup for DOB complaints received, older BIS civil penalties, newer DOB NOW safety violations, and OATH/ECB summonses. HPD-linked BINs are used to associate enforcement records with the searched building. DOB complaint, legacy violation, and safety violation datasets may also be queried by normalized address where their own schema provides the building address.",
     "limitations": [
       "DOB complaints include reports received by DOB, including reports originating from 311 or entered by DOB staff. A complaint is not proof that a violation was found or that a condition exists today.",
       "DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses are separate record types with different procedures and status meanings. Preserve each source status rather than translating all records into a single open/closed property condition label.",
@@ -102,7 +102,7 @@
       "nyc",
       "yonkers"
     ],
-    "scopeLabel": "New York State · NYC + Yonkers"
+    "scopeLabel": "New York State \u00b7 NYC + Yonkers"
   },
   {
     "id": "njgin-parcels-modiv",
@@ -194,5 +194,27 @@
       "Document availability, fees, and search scope are controlled by the County Clerk."
     ],
     "integrationStatus": "catalogued"
+  },
+  {
+    "id": "osm-photon-address-suggestions",
+    "jurisdiction": "nyc",
+    "appliesTo": [
+      "nyc",
+      "yonkers",
+      "new_jersey"
+    ],
+    "scopeLabel": "NYC \u00b7 Yonkers \u00b7 New Jersey",
+    "name": "OpenStreetMap address data via Photon",
+    "category": "address_autocomplete",
+    "officialUrl": "https://github.com/komoot/photon",
+    "access": "public_geocoding_api",
+    "refreshCadence": "Search-as-you-type; results are geocoded from OpenStreetMap data. Ownr caches identical queries where supported.",
+    "coverage": "Address suggestions for NYC, Yonkers, and New Jersey. Suggestions identify a possible address and jurisdiction; they do not indicate that Ownr has live housing-condition records for that jurisdiction.",
+    "limitations": [
+      "The public Photon demo server is intended for occasional searches, has no availability guarantee, and may throttle or block extensive use. Ownr debounces requests, limits returned suggestions, and caches responses; a higher-volume deployment should use a dedicated geocoding service or a self-hosted Photon instance.",
+      "Address data is based on OpenStreetMap and may be incomplete, outdated, or imprecise. Visitors can still enter an address manually if suggestions are unavailable.",
+      "OpenStreetMap attribution is shown beside address suggestions."
+    ],
+    "integrationStatus": "in_progress"
   }
 ]

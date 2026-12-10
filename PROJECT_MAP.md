@@ -22,12 +22,17 @@
 │   ├── operations/                   # Ingestion, hosting, quality, session and delivery logs
 │   └── product/                      # Roadmap and decisions
 ├── scripts/import_zip.py             # ZIP path validation/extraction helper
-├── tests/                            # Source catalog, NYC HPD/DOB connectors, ZIP path and design contract tests
+├── tests/                            # Geocoder, source catalog, NYC HPD/DOB, importer and design-contract tests
 ├── src/
-│   ├── app/                          # Next.js routes, pages, API endpoints, global CSS
-│   ├── components/                   # Reusable Ownr UI components
+│   ├── app/                          # Next.js pages and API endpoints
+│   │   └── api/
+│   │       ├── address-suggestions/  # Server-side Photon address autocomplete proxy
+│   │       ├── health/               # Release and coverage status
+│   │       └── search/               # Read-only building-record search
+│   ├── components/                   # Search form, autocomplete, navigation, source UI
 │   └── lib/
 │       ├── data-sources/              # Catalog types and access
+│       ├── geocoding/                 # Photon/OpenStreetMap suggestion normalization
 │       ├── db/                        # Server-side Neon client
 │       ├── jurisdictions/             # Region registry and jurisdiction policies
 │       │   └── nyc/                   # HPD/DOB Socrata adapters, type declarations, and address normalizer
@@ -38,3 +43,9 @@
 ```
 
 The GitHub import workflow is installed at `.github/workflows/import-zip.yml`; ordinary update ZIPs must not contain workflow changes.
+
+### Address discovery
+- `src/app/api/address-suggestions/route.ts` — server-side Photon proxy, with jurisdiction filtering.
+- `src/lib/geocoding/photon.mjs` — Photon result normalization, region inference, and selected-region filtering.
+- `src/components/search-form.tsx` — debounced, keyboard-accessible typeahead and submit loading lock.
+- `tests/address-suggestions.test.mjs` — NYC/Yonkers/NJ fixture normalization and filtering.

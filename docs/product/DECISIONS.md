@@ -18,7 +18,7 @@
 - If the monthly building index misses an address, query both daily condition datasets directly by address as a fallback.
 - Do not query registration or contact data in the primary renter search; ownership research follows the housing-history phase.
 - The search is not bulk ingestion, persistent storage, a universal property register, or owner/LLC/parcel search.
-- Yonkers and New Jersey are not connected to live search yet.
+- Address suggestions cover NYC, Yonkers, and New Jersey. Live building-condition records are connected only for NYC HPD/DOB; Yonkers and NJ condition-record lookups remain pending.
 - Never use fictional sample properties in production-facing search results.
 
 ### Interpretation and evidence

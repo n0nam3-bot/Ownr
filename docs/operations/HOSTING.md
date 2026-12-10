@@ -34,3 +34,8 @@ Do not claim Ownr is live because GitHub Actions imported a ZIP. Verify separate
 - No server secrets appear in client bundles or browser-visible responses.
 
 No `pages.yml` workflow is required. Do not add a GitHub Pages export or a second deployment workflow unless the owner explicitly changes the hosting decision. The GitHub Actions ZIP importer remains a separate workflow and must not be modified in ordinary update packages.
+
+
+## Address suggestions
+
+The server-side `/api/address-suggestions` route queries the public Photon geocoder using OpenStreetMap data. Requests are debounced in the browser, stale requests are aborted, and route/fetch caching is enabled. The UI displays OpenStreetMap attribution and supports manual address entry when the provider is unavailable. Photon demo service has no availability guarantee and is intended for occasional use; review usage and consider a dedicated or self-hosted Photon deployment before high-volume traffic. Address autocomplete covers NYC, Yonkers, and New Jersey, but housing-condition data connectors remain NYC-only until separate jurisdiction integrations are verified.

@@ -22,9 +22,7 @@ export default async function SourcesPage({
         <div className="page-shell subpage-shell">
           <Link href="/" className="back-link"><ArrowLeft size={15} /> Back to Ownr</Link>
           <div className="sources-page-heading">
-            <p className="plain-label">Data and source notes</p>
-            <h1>Start with the original record.</h1>
-            <p>Ownr is built around official public records. This catalog documents the source agency, coverage, access method, update schedule, and known limitations. A source listed here is not necessarily connected to live search.</p>
+            <h1>Data sources</h1>
           </div>
           <nav className="source-filter-row" aria-label="Filter sources by region">
             <Link href="/sources" className={!selected ? "filter-chip active" : "filter-chip"}>All regions</Link>

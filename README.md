@@ -1,25 +1,29 @@
 # Ownr
 
-Ownr is a free public housing-history research tool for renters in New York City, Yonkers, and New Jersey. Its primary purpose is to show building-level housing complaints and violations before a visitor decides whether to rent.
+Ownr is a building-record lookup for renters considering a property in New York City, Yonkers, or New Jersey.
 
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
+**Production domain:** https://own-r.vercel.app
 
-## Current stage
+## Current capabilities
 
-The current code includes live, read-only NYC HPD and supplemental Department of Buildings (DOB) renter searches. The visitor interface follows the Ownr municipal record-desk design system documented in `DESIGN.md`; the homepage and search form are NYC-first, and the results page retains editable address search. HPD search begins with Buildings Subject to HPD Jurisdiction and joins housing-code violations and complaint problems by building ID. If the monthly building index misses an address or is unavailable, it also queries the daily condition datasets directly by address. DOB adds separate datasets for complaints received, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses. Address matching is used only where a dataset contains the subject building address; ECB summonses are associated with a building only through an HPD-linked BIN, never by respondent address. The visitor experience leads with open violations, Class B/C hazard counts, HPD rent-impairing flags, distinct complaint IDs, problem records, dates, source links, and explicit unavailable/cap warnings. Registration contacts, ownership, and LLC research are deferred. DOB complaint, BIS civil penalty, DOB NOW safety, and OATH/ECB records are shown as distinct source families and may overlap. Core search is free, with no visitor account, subscription, paid report, or paywall. Both agency connectors remain pending deployed verification and do not persist records into Neon. ECB summonses are matched only with an HPD-linked subject-building BIN; respondent addresses are not treated as building addresses. Yonkers and New Jersey live search remain future phases. No sample property data is shown.
+- Search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using OpenStreetMap address data through Photon. The result identifies the address area; only NYC has connected complaint/violation records at this stage.
+- Manual address entry remains available if address suggestions are unavailable.
+- Live read-only NYC HPD housing complaints and violations.
+- Supplemental live read-only NYC DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
+- Results distinguish reported complaints from agency violations and preserve source status, dates, and source links.
+- Yonkers and New Jersey address matching is available, but building-condition record connectors are not yet connected.
+
+Address suggestions are best-effort geocoding, not verification that a building or a housing-condition record exists. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic production service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
 
 ## Stack
 
-- Next.js App Router and TypeScript
-- React and Tailwind CSS
-- Neon PostgreSQL (planned for later durable ingestion; not required for current read-only search)
-- MapLibre (planned after verified geographic data is available)
-- Vercel (recommended application hosting; connect the GitHub repository for automatic `main` deployments)
-
-## Hosting
-
-Ownr is a full-stack Next.js application. Host the application on Vercel, not GitHub Pages. The installed GitHub Actions ZIP importer only validates, extracts, and commits uploaded source files; it does not publish the website. After connecting `n0nam3-bot/Ownr` to a Vercel project and selecting `main` as the production branch, each successful ZIP-import commit to `main` can trigger a Vercel production deployment automatically. See `docs/operations/HOSTING.md`.
+- Next.js App Router, TypeScript, React, and Tailwind CSS.
+- Vercel for full-stack hosting and API routes.
+- NYC Open Data Socrata APIs for current HPD/DOB read-only searches.
+- OpenStreetMap address data through Photon for address suggestions.
+- Neon is reserved for later durable storage and is not required by the current read-only search flow.
 
 ## Local development
 
@@ -41,30 +45,18 @@ npm run typecheck
 npm run build
 ```
 
-## Database
+## Access and data integrity
 
-Review and apply `database/migrations/0001_initial_schema.sql`, then run `database/seeds/001_source_catalog.sql` to populate the documented source register. Set `DATABASE_URL` as a server-only environment variable. Never expose it through a `NEXT_PUBLIC_` variable.
+Core visitor searches and public-record results remain free, with no account requirement, subscription, paid report, or paywall. Do not repeat pricing/access claims in the user interface.
 
-## Source catalog
+- A complaint is a report, not a verified violation.
+- An open violation status does not prove the condition remains today.
+- Missing or unavailable records are not evidence of zero history or a safe building.
+- Keep agency names, record dates, status, source links, query caps, and coverage limitations visible.
+- Ownership, LLC, deed, and portfolio features are deferred.
 
-`data/sources/catalog.json` identifies official sources, integration progress, and limitations. A live read-only lookup can be available while bulk ingestion and persistence remain incomplete. Read `docs/architecture/SOURCE_INVENTORY.md` and the applicable jurisdiction README before changing a connector.
+## Hosting and ZIP updates
 
-## Free-access policy
+Host Ownr on Vercel, not GitHub Pages. GitHub Actions `import-zip.yml` only validates, extracts, and commits source ZIPs to `main`; Vercel Git integration deploys successful `main` commits. Upload ordinary delta ZIPs to `uploads/`. Do not include workflow files in ordinary updates.
 
-- Core visitor searches and public-record results are free. No login, paid report, subscription, or paywall is required.
-- Phase 1 uses official public datasets; the NYC Open Data app token is optional and is not required for basic lookup.
-- Do not add paid data providers, visitor billing, or gated public results without an explicit owner decision. Hosting and source rate limits are operational constraints and must be documented honestly.
-
-## Data integrity
-
-- Keep recorded deed parties, assessed owners, HPD registration contacts, managing agents, and beneficial owners separate.
-- Never infer common ownership from a shared address, agent, or contact alone.
-- Treat a complaint as a report, not a verified violation.
-- Preserve dates, original source statuses, source URLs, and data limitations.
-- Respect Daniel's Law redactions and source-specific access restrictions.
-
-## ZIP workflow
-
-The GitHub Actions ZIP importer is installed at `.github/workflows/import-zip.yml`. The first bootstrap ZIP was successfully imported. Future update ZIPs go into `uploads/`; ordinary update ZIPs must be delta-only and must not include workflow files.
-
-See `HANDOFF.md` for the verified project state and next development priority. Read `DESIGN.md` before making visual changes.
+Read `HANDOFF.md`, `DESIGN.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DELIVERY.json` before continuing development.

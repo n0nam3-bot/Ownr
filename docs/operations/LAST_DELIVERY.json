@@ -1,102 +1,127 @@
 {
   "product": "Ownr",
-  "delivery_type": "fresh_delta_visual_redesign_and_search_ux",
+  "delivery_type": "fresh_delta_cross_region_address_autocomplete_loading_and_interface_cleanup",
   "created_on": "2026-12-10",
-  "release": "0.6.0-municipal-record-desk",
+  "release": "0.7.2-cross-region-typeahead-polish",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_version": "0.5.1",
+  "base_version": "0.6.0-r1",
   "base_sha": null,
-  "base_source": "Latest publicly retrievable main package manifest reports 0.5.1. Git clone/full SHA resolution was unavailable in this sandbox; work used the complete local renter-first HPD/DOB 0.5.1 source snapshot. SHA is informational only and never gates an update.",
-  "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP.",
+  "base_source": "Owner confirmed the Ownr Design Redesign 0.6.0-r1 archive was the successful import. This delivery is based on the complete local source snapshot corresponding to that successful import. The latest full main SHA could not be independently retrieved in this sandbox. The SHA is informational only and is never an import gate.",
+  "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP. Always continue from the latest available owner-confirmed source state.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
     "owner_reported_live": true,
-    "production_smoke_test_this_delivery": "not independently verified"
+    "deployment_this_delivery": "awaiting upload to GitHub and Vercel automatic production deployment"
+  },
+  "coverage": {
+    "address_autocomplete": [
+      "nyc",
+      "yonkers",
+      "new_jersey"
+    ],
+    "live_building_condition_records": [
+      "nyc"
+    ],
+    "condition_records_pending": [
+      "yonkers",
+      "new_jersey"
+    ],
+    "geocoder": "Photon / OpenStreetMap; best-effort public demo service; manual entry fallback retained",
+    "region_filtering": "Selected area filters suggestions to that jurisdiction; automatic mode infers region from a complete typed address where possible"
   },
   "visitor_access": {
     "core_search": "free",
     "account_required": false,
     "subscription_required": false,
     "paid_report": false,
-    "paywall": false
+    "paywall": false,
+    "user_interface_access_claims": "Repeated pricing/access statements removed from visitor UI; policy retained in internal documentation only"
   },
   "changelog": [
-    "Replaced the green/lime theme, decorative hero effects, feature-card grids, numbered steps, repeated rounded panels, and decorative icon badges with a restrained municipal public-record desk visual system using archival blue, neutral surfaces, editorial headings, and record ledgers.",
-    "Added root DESIGN.md as the reusable visual quality contract and tests/design-contract.test.mjs to guard the design direction and renter-search functionality.",
-    "Simplified wordmark and navigation, refreshed homepage, about page, source catalog presentation, metadata, and responsive layout.",
-    "Made NYC the only visible active search region. Yonkers and New Jersey are described as future coverage and are not presented as working search options.",
-    "Added editable address search at the top of the results page, uses the searched address in the page heading, removes duplicate query-summary text, and improves no-query guidance.",
-    "Preserved HPD/DOB data retrieval, record presentation, source links, per-source statuses, record semantics, caps, and complaint/violation disclaimers. No backend data connector or ownership feature was added.",
-    "Prioritized active NYC HPD/DOB sources on the homepage and updated release marker/package version to 0.6.0."
+    "Added a server-side Photon/OpenStreetMap address-suggestion endpoint for building addresses in NYC, Yonkers, and New Jersey.",
+    "The area selector now filters suggestions to the selected jurisdiction; automatic mode infers NYC, Yonkers, or New Jersey from a complete typed address where possible.",
+    "The autocomplete spinner begins immediately during the debounce delay and remains visible until the provider request finishes, preventing a premature no-match message.",
+    "Retained 420 ms debounce, AbortController cancellation, keyboard selection, eight-result cap, OpenStreetMap attribution, provider-unavailable notice, and manual-entry fallback.",
+    "Search submission shows a spinner, disables the button while pending, and uses a synchronous lock to prevent duplicate requests.",
+    "Removed repeated Free/no-account copy and irrelevant marketing/help sections; the homepage focuses on a single building-address search and the sources page is a concise source catalog.",
+    "Updated the design contract, health response, geocoding source catalog, SQL source seed, handoff, project bible, master prompt, README, roadmap, architecture, and hosting documentation.",
+    "Added address-normalization, region filtering, region inference, loading-state, and design/coverage regression tests. No new condition-record integrations for Yonkers or New Jersey were added."
   ],
   "files": {
-    "file_count": 24,
+    "file_count": 33,
     "updated": [
-      "AGENTS.md",
+      ".gitignore",
+      "DESIGN.md",
       "HANDOFF.md",
       "MASTER_PROMPT.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
       "README.md",
+      "data/sources/catalog.json",
+      "database/seeds/001_source_catalog.sql",
+      "docs/README.md",
+      "docs/architecture/SOURCE_INVENTORY.md",
       "docs/operations/HOSTING.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/operations/SESSION_RECORDS.md",
+      "docs/product/DECISIONS.md",
       "docs/product/ROADMAP.md",
       "package.json",
       "src/app/about/page.tsx",
+      "src/app/api/health/route.ts",
       "src/app/globals.css",
       "src/app/layout.tsx",
       "src/app/page.tsx",
       "src/app/search/page.tsx",
       "src/app/sources/page.tsx",
-      "src/components/brand-mark.tsx",
       "src/components/search-form.tsx",
       "src/components/site-header.tsx",
-      "src/components/source-list.tsx",
-      "src/lib/release.ts"
+      "src/lib/jurisdictions/registry.ts",
+      "src/lib/release.ts",
+      "tests/design-contract.test.mjs"
     ],
     "new": [
-      "DESIGN.md",
-      "tests/design-contract.test.mjs"
+      "src/app/api/address-suggestions/route.ts",
+      "src/lib/geocoding/photon.d.mts",
+      "src/lib/geocoding/photon.mjs",
+      "tests/address-suggestions.test.mjs"
     ],
     "deleted": []
   },
   "checks": {
-    "node_tests": "passed: 24/24",
-    "python_zip_importer_tests": "passed: 6/6",
-    "typescript_tsx_syntax_transpilation": "passed: 19 files; syntax only, not semantic type checking",
-    "css_parser": "passed: tinycss2 parsed all top-level CSS rules without parse errors",
-    "design_contract": "passed: 4 additional UI/product guardrail tests",
-    "wcag_palette_review": "passed: sampled primary, muted, quiet, action, status, and footer text/background pairs all exceeded 4.5:1 contrast",
-    "git_diff_check": "passed: fresh Git baseline simulation; git diff --check returned no whitespace errors",
-    "archive_integrity": "passed: exact 24 manifest paths, CRC checked, no workflow/upload/cache files included",
-    "full_project_typecheck": "not verified: project dependencies and Next.js/React type packages unavailable in sandbox",
-    "nextjs_production_build": "not run locally: dependencies unavailable; Vercel must verify after import",
-    "hallmark_external_browser_linter": "not run in sandbox",
-    "avoid_ai_design_external_scanner": "not run in sandbox; project-specific audit encoded in DESIGN.md and design-contract tests",
-    "production_browser_visual_qa": "not verified: Chromium headless did not finish in sandbox",
-    "live_hpd_dob_api": "not re-tested; no backend connector changes in this delivery",
-    "workflow_changes": "none; installed .github/workflows/import-zip.yml excluded",
-    "vercel_deployment": "pending import/deployment; owner previously reported production at https://own-r.vercel.app",
-    "import_simulation": "passed: extracted all 24 files into a clean baseline using the repository ZIP importer; upload archive removed"
+    "node_tests": "31/31 passed",
+    "python_zip_importer_tests": "6/6 passed",
+    "typescript_tsx_syntax": "20 files transpiled; zero syntax diagnostics",
+    "css_parser": "275 top-level rules parsed; zero parser errors",
+    "json_validation": "package.json, source catalog, and delivery manifest parsed successfully",
+    "git_diff_check": "passed clean-baseline import simulation",
+    "archive_integrity": "valid ZIP CRC; exact 33-file manifest match",
+    "import_simulation": "scripts/import_zip.py extracted 33/33 files, removed uploaded archive, and passed git diff --cached --check",
+    "nextjs_typecheck_and_build": "not verified; Next.js/React project dependencies are unavailable in the sandbox",
+    "live_photon_queries": "not verified; public Photon endpoint could not be independently queried from this sandbox",
+    "production_visual_qa": "not verified; no deployed browser session available",
+    "vercel_deployment": "pending GitHub import and Vercel deployment",
+    "workflow_changes": "none; installed GitHub Actions workflow excluded"
   },
   "outstanding_verification": [
-    "Upload ZIP to uploads/ and confirm GitHub Actions import commits the changes to main.",
-    "Verify Vercel automatically deploys the new main commit to https://own-r.vercel.app and the production build succeeds.",
-    "Review homepage, search results, source catalog, and mobile layout in a real browser after deployment.",
-    "Run representative live HPD/DOB searches and verify actual search matching, source response states, and result presentation."
+    "Upload the delta ZIP to uploads/ and confirm GitHub Actions imports it into main.",
+    "Confirm Vercel builds and deploys the imported commit to https://own-r.vercel.app.",
+    "Test autocomplete with representative addresses in all five NYC boroughs, Yonkers, and multiple New Jersey municipalities.",
+    "Verify Photon responses and selected-region filtering in a production browser; the public Photon demo is best-effort and has no availability guarantee.",
+    "Confirm existing NYC HPD/DOB queries still return source-specific records after deployment.",
+    "Implement and independently verify Yonkers and New Jersey building-condition record connectors; address autocomplete does not mean condition-history coverage."
   ],
   "delivery_archive": {
-    "filename": "Ownr-Design-Redesign-0.6.0-2026-12-10.zip",
-    "entry_count": 24,
+    "filename": "Ownr-Cross-Region-Search-UX-0.7.2-2026-12-10.zip",
+    "entry_count": 33,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
     "paths": "repository-relative; no wrapping folder",
-    "crc_validation": "passed: final archive contains exactly 24 repository-relative files and zipfile.testzip() returns no errors"
+    "crc_validation": "valid ZIP CRC; clean-baseline importer simulation passed"
   }
 }

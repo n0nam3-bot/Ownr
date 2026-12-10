@@ -25,4 +25,4 @@
 - `operations/LAST_DELIVERY.json` — latest delivery manifest and verification evidence.
 
 
-Product priority: free renter-focused housing history. Build complaints, violations, inspections, dates and source provenance before ownership networks. Core visitor searches/results must not be paywalled or require an account. See `docs/product/ROADMAP.md`.
+Product priority: focused building-address lookup and renter housing history. Address suggestions cover NYC, Yonkers, and New Jersey; live condition-record connectors currently cover NYC HPD/DOB only. Keep complaints, violations, dates and source provenance ahead of ownership networks. See `DESIGN.md` and `docs/product/ROADMAP.md`.

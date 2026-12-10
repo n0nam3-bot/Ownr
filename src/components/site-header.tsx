@@ -10,21 +10,12 @@ export function SiteHeader() {
           <BrandMark />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/#records">What you can check</Link>
           <Link href="/sources">Data sources</Link>
-          <Link href="/about">About</Link>
         </nav>
-        <div className="header-actions">
-          <span className="account-note">Free public-record search</span>
-          <Link className="header-cta" href="/#search">Search a building</Link>
-        </div>
         <details className="mobile-nav">
           <summary aria-label="Open navigation"><Menu size={21} /></summary>
           <div className="mobile-nav-panel">
-            <Link href="/#records">What you can check</Link>
             <Link href="/sources">Data sources</Link>
-            <Link href="/about">About</Link>
-            <Link href="/#search">Search a building</Link>
           </div>
         </details>
       </div>

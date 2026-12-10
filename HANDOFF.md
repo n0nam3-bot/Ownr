@@ -4,14 +4,25 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Current release:** `0.6.0-municipal-record-desk`
-**Product rule:** Free, public renter research. Complaints and violations are the primary feature; ownership research follows later.
+**Current release:** `0.7.2-cross-region-typeahead-polish`
+**Product rule:** Public renter research, without account or paywall. Complaints and violations are the primary feature; ownership research follows later.
+
+
+## Current implemented work — 0.7.2
+
+- The owner confirmed the 0.6.0 redesign `r1` archive imported. This development update is a fresh delta from the complete local 0.6.0-r1 snapshot; the base SHA could not be independently resolved and is informational only.
+- Added address autocomplete for NYC, Yonkers, and New Jersey using Photon/OpenStreetMap through `GET /api/address-suggestions`. Browser typeahead is debounced (420 ms), stale requests are aborted, the result list supports keyboard navigation, and manual address entry remains available. The route filters results to the target geography, requests building/house results, caches repeat queries, limits to eight suggestions, and reports provider errors without blocking manual entry.
+- Added visible autocomplete loading feedback immediately during the debounce delay and during requests, submit spinner, disabled submit control, and a synchronous duplicate-submit lock. The area selector filters suggestions to the selected jurisdiction; automatic mode infers NYC, Yonkers, or New Jersey from a complete typed address where possible.
+- Simplified the homepage and search form: one address-search task, compact sans-serif typography, one coverage distinction, no repeated free/account messaging, no redundant field instructions, and no unrelated marketing sections. The Data Sources page keeps only its title and source catalog.
+- Address suggestions now cover NYC, Yonkers, and New Jersey. **Live building-condition records remain NYC HPD/DOB only.** Yonkers and New Jersey searches resolve/identify the address but return a clear not-connected state for condition history.
+- Public Photon demo service is best-effort, intended for occasional queries and has no availability guarantee. Keep manual entry available and consider a dedicated/self-hosted service if traffic grows. OpenStreetMap attribution is shown by the search field.
+- New test coverage: geocoder normalization, NYC/Yonkers/NJ region filtering, typed-address inference, loading/debounce, design, and coverage-contract checks. The external Hallmark browser linter, Avoid AI Design scanner, and production browser tests were not run in this sandbox.
 
 ## Current product state
 
 Ownr is being built to help renters review a building's public housing-condition history before deciding whether to move in. Basic visitor searches and public-record results must remain free, with no visitor account, subscription, paid report, or paywall. Do not introduce paid data providers or visitor billing without explicit approval.
 
-The owner reports that Ownr is live at https://own-r.vercel.app. The current code implements read-only NYC HPD and supplemental Department of Buildings (DOB) address lookups. This session did not independently verify a production browser search or current deployment commit. Yonkers and New Jersey live search are not implemented. Ownership, registration contacts, LLC/entity networks, ACRIS/deed research, portfolio maps, and monitoring are deferred.
+The owner reports that Ownr is live at https://own-r.vercel.app. The current code implements address autocomplete across NYC, Yonkers, and New Jersey, plus read-only NYC HPD and supplemental Department of Buildings (DOB) condition-record lookups. Yonkers and NJ condition records are not connected yet. This session did not independently verify a production browser search, live Photon response, or current deployment commit. Ownership, registration contacts, LLC/entity networks, ACRIS/deed research, portfolio maps, and monitoring are deferred.
 
 ## Repository continuity and base
 
@@ -66,12 +77,12 @@ Host the full-stack Next.js application on **Vercel**, not GitHub Pages. GitHub 
 - Incremented the application/package release to `0.5.1-typescript-search-fix`. The Vercel log proves commit `21558c3` was the build input; the full base SHA was not resolved in this sandbox and is not an update gate.
 - The exact code fix is expected to remove the two reported compiler errors. A full `npm run typecheck` and `npm run build` still must pass in Vercel after this ZIP is imported; those results are not claimed in advance.
 
-## Visual redesign and search UX — 0.6.0
+## Historical visual redesign and search UX — 0.6.0 (superseded by 0.7.0)
 
 - Applied a Hallmark-inspired redesign direction: a restrained municipal public-record desk using editorial display typography, archival blue, neutral surfaces, fine rules, and data-led layouts. A companion anti-slop audit was translated into a project-specific `DESIGN.md` contract and UI regression tests; the external Avoid AI Design scanner and Hallmark browser linter were not run in this sandbox.
 - Replaced the forest/lime palette, decorative grid/orbs, oversized split hero treatment, repeated rounded panels, and numbered feature tiles. The new homepage makes address search the primary action and presents active public-record types in a plain ledger.
 - Simplified the wordmark and navigation; removed decorative icon treatment; updated page metadata, source directory presentation, about page, and responsive layout.
-- Search form now presents only New York City as an active search jurisdiction. Yonkers and New Jersey remain visible as future coverage in explanatory copy, not selectable live search regions.
+- This prior 0.6.0 state was superseded by release 0.7.0: address suggestions now support NYC, Yonkers, and New Jersey, while live building-condition records remain NYC-only.
 - Search results now provide an editable address field at the top, use the searched address in the page heading, remove the duplicate address summary, and retain the existing HPD/DOB connectors, records, source links, status reporting, query-cap disclosures, and complaint/violation caveats.
 - Homepage source links now prioritize active NYC HPD/DOB source groups rather than future parcel/ownership datasets. Ownership, LLC, and portfolio research remain deferred.
 - Updated `package.json` and `src/lib/release.ts` to `0.6.0-municipal-record-desk`. Added `DESIGN.md` and `tests/design-contract.test.mjs` to protect visual principles and renter-search functionality.

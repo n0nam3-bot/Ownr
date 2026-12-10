@@ -11,7 +11,9 @@ export async function GET() {
     databaseConfigured: Boolean(process.env.DATABASE_URL),
     propertySearch: { status: "configured_unverified", mode: "read_only", sources: ["NYC HPD", "NYC DOB"] },
     supportedJurisdictions: ["nyc"],
-    plannedJurisdictions: ["yonkers", "new_jersey"],
+    addressAutocompleteJurisdictions: ["nyc", "yonkers", "new_jersey"],
+    plannedConditionRecordJurisdictions: ["yonkers", "new_jersey"],
+    addressSuggestions: { provider: "Photon / OpenStreetMap", status: "best_effort" },
     freePublicSearch: true,
     timestamp: new Date().toISOString(),
   });

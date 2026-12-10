@@ -9,14 +9,9 @@ export default function AboutPage() {
       <main className="subpage-main">
         <div className="page-shell subpage-shell about-shell">
           <Link href="/" className="back-link"><ArrowLeft size={15} /> Back to Ownr</Link>
-          <p className="plain-label">About the project</p>
-          <h1>Public records for a more informed move.</h1>
-          <p>Ownr is an independent, free public-record research tool being developed for renters across New York City, Yonkers, and New Jersey. Its first priority is making building-level housing complaints and violations easier to find before someone commits to a rental.</p>
-          <section className="about-principle">
-            <h2>Free public access</h2>
-            <p>Core building searches are intended to remain free for visitors, with no account requirement, paid report, subscription, or paywall. Ownr uses public government records and links visitors back to the source agency.</p>
-          </section>
-          <p className="subpage-disclaimer">A complaint is a report, not proof that a condition exists. An open violation is active in the agency's records, but does not confirm whether the physical condition has since been corrected. Ownr does not grade a building or replace an in-person inspection, official record review, or legal advice.</p>
+          <h1>About Ownr</h1>
+          <p>Ownr helps renters review public building-condition records before choosing a home. Address suggestions cover New York City, Yonkers, and New Jersey. Live HPD and Department of Buildings condition searches currently cover New York City; the other jurisdictions will be enabled when their records can be matched reliably.</p>
+          <p className="subpage-disclaimer">A complaint is a report, not proof of a violation. An open agency status does not confirm the condition remains today. Always review the original agency record.</p>
         </div>
       </main>
     </>

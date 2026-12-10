@@ -426,7 +426,7 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
 
   return (
     <section className="source-status-panel" aria-label="Public data source status">
-      <div className="source-status-heading"><Database size={15} /> Source retrieval status <span>Live lookup; no visitor account required</span></div>
+      <div className="source-status-heading"><Database size={15} /> Source retrieval status</div>
       <div className="source-status-grid">
         {entries.map(([key, source]) => {
           const isOk = source.status === "retrieved";
@@ -454,7 +454,7 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
 }
 
 const regionLabels: Record<SearchRegion, string> = {
-  all: "NYC public records",
+  all: "Automatic area detection",
   nyc: "New York City",
   yonkers: "Yonkers",
   new_jersey: "New Jersey",
@@ -496,14 +496,18 @@ export default async function SearchPage({
           </div>
           <div className="search-page-heading">
             <div className="search-page-heading-copy">
-              <p className="plain-label">New York City public records</p>
+              <p className="plain-label">{regionLabels[region]}</p>
               <h1>{query ? `Records for ${query}` : "Search a building"}</h1>
-              <p>Search an NYC address to review housing complaints, code violations, and related Department of Buildings history.</p>
+              <p>{region === "nyc" || region === "all"
+                ? "Review NYC housing complaints, code violations, and Department of Buildings records."
+                : `The address is in ${regionLabels[region]}. Ownr address matching is available, but building-condition records for this area are not connected yet.`}</p>
             </div>
-            <span className="coverage-stamp">NYC live search</span>
+            <span className={`coverage-stamp${region === "nyc" || region === "all" ? " is-live" : " is-pending"}`}>
+              {region === "nyc" || region === "all" ? "NYC records connected" : "Address located · records pending"}
+            </span>
           </div>
           <div className="search-again-panel">
-            <SearchForm initialQuery={query} compact />
+            <SearchForm initialQuery={query} initialRegion={region} compact />
           </div>
 
           {searchError && <UnavailableMessage message={searchError} sourceLinks={{ "NYC HPD Online": "https://hpdonline.nyc.gov/hpdonline/", "NYC Open Data": "https://data.cityofnewyork.us/" }} />}

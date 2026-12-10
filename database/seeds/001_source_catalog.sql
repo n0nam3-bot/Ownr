@@ -2,6 +2,7 @@
 INSERT INTO data_sources
   (id, jurisdiction_code, name, category, official_url, access_method, refresh_cadence, limitations, integration_status)
 VALUES
+  ('osm-photon-address-suggestions', 'nyc', 'OpenStreetMap address data via Photon', 'address_autocomplete', 'https://github.com/komoot/photon', 'public_geocoding_api', 'Search-as-you-type; cached where supported.', '["Address suggestions only; this is not a building-condition source.", "Public Photon demo server is intended for occasional use and has no availability guarantee.", "OpenStreetMap attribution is required."]'::jsonb, 'in_progress'),
   ('nyc-hpd-open-data', 'nyc', 'NYC HPD Open Data', 'housing_records', 'https://www.nyc.gov/site/hpd/about/open-data.page', 'socrata_read_only_address_search', 'Buildings Subject to HPD Jurisdiction monthly; housing complaints and violations daily.', '["A complaint is a reported condition and is not proof that a violation was confirmed.", "An open violation does not prove that the condition remains today.", "Read-only search; live deployment verification remains outstanding."]'::jsonb, 'in_progress'),
   ('nyc-dob-open-data', 'nyc', 'NYC Department of Buildings Open Data', 'building_complaints_and_enforcement', 'https://www.nyc.gov/site/buildings/dob/dob-data.page', 'socrata_read_only_address_search', 'DOB Complaints and Safety Violations daily; older DOB Violations and ECB summonses weekdays.', '["DOB complaints are reports, not proof of a substantiated condition.", "Civil penalties, safety violations, and OATH/ECB summonses have distinct status meanings.", "ECB summonses are matched only by a verified subject-building BIN; respondent addresses are not property addresses.", "Older and newer civil-penalty datasets may overlap.", "Read-only search; live deployment verification remains outstanding."]'::jsonb, 'in_progress'),
   ('nyc-hpd-online', 'nyc', 'NYC HPD Online', 'building_profile', 'https://www.nyc.gov/site/hpd/about/hpd-online.page', 'official_lookup', 'Live public lookup; underlying record timing varies.', '["Use as a source link until an approved structured integration is established.", "Coverage is limited to records maintained by HPD."]'::jsonb, 'catalogued'),
@@ -31,5 +32,7 @@ SELECT id, jurisdiction_code, true FROM data_sources
 ON CONFLICT (source_id, jurisdiction_code) DO UPDATE SET is_primary = EXCLUDED.is_primary;
 
 INSERT INTO data_source_jurisdictions (source_id, jurisdiction_code, is_primary)
-VALUES ('ny-dos-entity-search', 'yonkers', false)
+VALUES ('ny-dos-entity-search', 'yonkers', false),
+       ('osm-photon-address-suggestions', 'yonkers', false),
+       ('osm-photon-address-suggestions', 'new_jersey', false)
 ON CONFLICT (source_id, jurisdiction_code) DO UPDATE SET is_primary = EXCLUDED.is_primary;

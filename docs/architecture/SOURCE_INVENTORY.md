@@ -1,9 +1,10 @@
 # Source Inventory
 
-The machine-readable inventory lives in `data/sources/catalog.json`. Some sources apply to more than one jurisdiction (for example, NY Department of State entity records apply to both NYC and Yonkers). The NYC HPD Open Data source has an on-demand, renter-first address connector implemented and remains `in_progress` pending live Vercel verification. No source has been marked `connected`; bulk ingestion and persistent snapshots are not active.
+The machine-readable inventory lives in `data/sources/catalog.json`. Address autocomplete code is implemented through Photon/OpenStreetMap for NYC, Yonkers, and New Jersey and remains `in_progress` until live Vercel requests are verified; this is geocoding only, not a housing-condition connector. NYC HPD and DOB have on-demand renter-first lookup code and remain `in_progress` pending live Vercel verification. Bulk ingestion and persistent snapshots are not active.
 
 | Jurisdiction | Source | Data families | Material limitation |
 |---|---|---|---|
+| NYC · Yonkers · NJ | OpenStreetMap via Photon | Address autocomplete | Best-effort building-address suggestions across the three target areas. Suggestions do not establish that condition records exist. Public Photon demo service is intended for occasional use, may throttle, and has no availability guarantee; use a dedicated or self-hosted service for higher volume. Responses are debounced, cancellable, cached, limited to eight results, filterable by selected jurisdiction, and attributed to OpenStreetMap. Loading appears during debounce and fetch; manual entry remains available when suggestions fail. |
 | NYC | HPD Open Data | Live renter search through HPD building index, housing-code violations, and complaint problems | Buildings Subject to HPD Jurisdiction `kj4p-ruqc` (monthly), violations `wvxf-dwi5` (daily), complaints/problems `ygpa-z7cr` (daily). If the monthly building index misses an address or is unavailable, Ownr searches both condition datasets directly by address. Registration/contact datasets are deferred from the renter path. Complaints are not verified violations. HPD's Rent-Impairing flag is surfaced as a source field when provided. Lookup is read-only and does not yet persist records. |
 | NYC | Department of Buildings Open Data | DOB complaints received, older BIS civil penalties, DOB NOW safety violations, OATH/ECB summonses | Daily / weekday sources queried live by BIN or normalized address when the source schema contains the subject building address. DOB complaints are reports; civil penalties, safety violations, and summonses have distinct semantics. Older and newer civil-penalty datasets may overlap. ECB summonses are matched only by an HPD-linked BIN; respondent addresses are not treated as building addresses. Read-only and capped at 750 rows per dataset/query. |
 | NYC | HPD Online | Individual building profile | Official lookup; connector/API method still needs validation. |
@@ -69,3 +70,13 @@ Do not change a source to `connected` merely because a link opens or a one-time 
 - NYC Open Data notes possible overlap between older DOB Violations and DOB Safety Violations. The UI keeps those rows separate and does not add their counts as unique violations.
 - Each dataset request is capped at 750 rows, cached for ten minutes, and uses the optional server-only `NYC_OPEN_DATA_APP_TOKEN`.
 - DOB connector remains `in_progress` until live Vercel queries, returned values, source freshness, and representative address matches are verified.
+
+
+## Address autocomplete implementation
+
+- API route: `src/app/api/address-suggestions/route.ts` (server-side proxy; provider URL is not exposed as a client integration).
+- Normalizer: `src/lib/geocoding/photon.mjs`; type declarations: `photon.d.mts`.
+- Provider: Photon public geocoding API using OpenStreetMap data. Region bounding box covers NYC, Yonkers, and New Jersey; query uses the `house` layer, US country filter, location bias, and an eight-suggestion output cap.
+- Client: `src/components/search-form.tsx`; debounce, abort prior request during edits, keyboard navigation, selected-area filtering and inference, loading state during debounce/fetch, manual-entry fallback, and OpenStreetMap attribution.
+- This adapter resolves address candidates only. It does not add building-condition records for Yonkers or NJ.
+- Provider limitation: public Photon demo service is best-effort, intended for occasional requests and has no availability guarantee. Evaluate dedicated or self-hosted Photon if usage grows.

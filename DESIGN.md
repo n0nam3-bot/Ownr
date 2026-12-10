@@ -1,64 +1,55 @@
 ---
-version: 1.0
+version: 1.2
 name: Ownr
-product: Free renter-focused public building-record research
-visual_direction: Municipal record desk
+product: renter-focused public building-record lookup
+visual_direction: Direct public-record search
 ---
 
-# Ownr design system
+# Ownr design rules
 
-## Product character
+## Product intent
 
-Ownr should feel like a dependable public-record research service: calm, precise, editorial, civic, and transparent. It is a research tool for people deciding whether to rent a building, not a lead-generation page or a general SaaS dashboard.
+Ownr is a practical building-record lookup for renters. The interface should feel like a focused public-service tool, not a SaaS landing page, marketing site, or generic AI dashboard.
 
-The interface prioritizes the address, the public record, agency provenance, dates, status, and limitations. Complaints and violations are the main event. Ownership networks and portfolios remain out of the primary visitor journey until a later product phase.
+The primary task is address search. The primary result content is building complaints and violations, including dates, source status, agency and links. Ownership research remains outside the primary visitor flow.
 
-## Visual language
+## Visual rules
 
-- **Primary background:** soft neutral grey-green `#f3f5f4`.
-- **Primary surface:** white `#ffffff`.
-- **Primary ink:** blue-black `#182b33`.
-- **Muted ink:** `#52646b`.
-- **Primary accent:** archival blue `#19586b` with deep blue `#123f50` for primary actions.
-- **Status colors:** restrained red for hazardous/open warnings, ochre for caution, and muted green for successful retrieval only.
-- **Typography:** editorial Georgia for large display headings; system sans-serif for navigation, forms, records, metadata, and body copy.
-- **Geometry:** mostly square edges and simple rules. Controls may use a 3px corner. Avoid pill-shaped cards and overly rounded panels.
-- **Spacing:** consistent 4/8px rhythm; generous section spacing; dense data rows remain readable and scannable.
-- **Icons:** use only where they add meaning, such as external links or an agency marker. Do not decorate every heading or card.
+- Use a white or very light neutral canvas, dark readable text, restrained archival blue, and muted status colors.
+- Use one sans-serif system stack throughout. Avoid oversized serif display typography and exaggerated letter spacing.
+- Keep headings compact and functional. No split headlines, decorative eyebrow copy, slogans, or large marketing hero treatment.
+- Use plain form controls, thin separators, and simple record rows. Avoid nested cards, pill cards, decorative grids, glows, gradients, and shadows on every surface.
+- Icons are only for functional meaning: search, location, external source, warning, or loading.
+- Do not animate decorative content. A small loading spinner is functional and must respect reduced-motion preferences.
+- Use consistent spacing and at least 44px touch targets on mobile.
 
-## Layout principles
+## Homepage and search
 
-1. Put address search at the top of the visitor journey.
-2. State the currently connected jurisdiction truthfully. NYC is the active live search; Yonkers and New Jersey must not appear as working search options until connectors are implemented and verified.
-3. Present violations, complaints, and agency enforcement as distinct record types.
-4. Lead results with building identity and relevant housing-condition counts, followed by date-ordered records and source-status detail.
-5. Keep source links adjacent to the records they support.
-6. Make the search field easy to find and edit from the results page.
-7. Use plain ledgers, dividers, and editorial hierarchy instead of repeated feature-card grids.
-8. Keep mobile controls at least 44px high and preserve visible focus states.
+1. The homepage has one task: search a building address. Do not add promotional sections, feature grids, testimonials, repeated pricing/access claims, or unrelated explanatory copy.
+2. Address suggestions cover New York City, Yonkers, and New Jersey. Address matching is not the same as housing-condition record coverage.
+3. The area selector filters suggestions to the selected jurisdiction. Automatic mode infers the area from a complete address where possible.
+4. NYC HPD and DOB are the only connected live building-condition sources. Yonkers and New Jersey address suggestions may resolve a location, but their condition records must be clearly marked as not connected until verified integrations exist.
+5. Debounce address suggestions, cancel stale requests, support keyboard selection, show loading state immediately during debounce and fetch, and preserve manual address entry when geocoding is unavailable.
+6. Prevent duplicate search submission with a synchronous submission lock, disabled submit button, and visible loading indicator.
+7. Keep the user-entered address editable on the results page.
+8. Do not repeat instructions already clear from the input placeholder. Show help only when it changes the user's next action.
 
-## Content and trust rules
+## Results and source trust
 
-- A complaint is a report, not proof that a condition exists.
-- An open violation is active in the agency's records; it does not prove the physical condition remains today.
-- Never turn missing or unavailable records into zero or a “safe” result.
-- Do not create a property pass/fail grade or an opaque safety score.
-- Do not invent data, coverage, testimonials, metrics, or government endorsements.
-- Explain update schedules, query caps, missing identifiers, unavailable sources, and agency-specific status meanings.
-- Keep core searching free. Do not add an account wall or paid report path.
+- Keep complaints, violations, civil penalties, safety violations, and summonses as distinct record types.
+- A complaint is a report, not proof of a violation.
+- An open agency status does not prove that a physical condition remains today.
+- Never turn missing, capped, stale, or unavailable records into zero or a “safe” result.
+- Keep agency, dates, source status, update limits, and original source links close to the records.
+- Do not generate a property pass/fail grade or an opaque safety score.
 
-## Do not reintroduce
+## Content restraint
 
-- Forest-green and acid-lime product themes.
-- Purple/blue gradients, glowing orbs, decorative grids, or glassmorphism.
-- Numbered 01/02/03 feature cards or repeated 3/4-column feature tiles.
-- Rounded cards nested inside other rounded cards.
-- A shadow on every panel.
-- Tiny all-caps eyebrow labels or tracking-heavy metadata.
-- Decorative icon badges on every section.
-- Scroll hijacking, autoplay animation, WebGL, or motion that competes with research.
-- Fake “live” status for a source that is only catalogued or planned.
+- Do not repeat that Ownr is free across the interface. Do not add account, subscription, or paid-report marketing copy.
+- Remove sections that do not help a visitor find an address, interpret records, or inspect a source.
+- Never invent coverage, testimonials, metrics, source freshness, or government endorsement.
+- Do not describe address autocomplete as live building-condition coverage.
 
 ## Quality gate
 
-For any material UI update, review the home page, search form, results view, sources page, and mobile layouts. Preserve every route, data call, query parameter, record field, source link, filter, and interactive control unless its behavior is intentionally changed and documented. Check keyboard focus, labels, error state, loading/unavailable state, narrow-screen wrapping, and reduced-motion behavior. Do not call a visual redesign complete until the deployed page has been checked at desktop and mobile widths.
+Test the homepage, area selector, address typeahead, loading/duplicate-submit behavior, manual-entry fallback, results page, source links, no-result and unavailable states, and narrow mobile layouts. Verify keyboard navigation, focus visibility, accessible labels, `aria` state, and reduced motion. Do not claim deployed visual QA unless the deployed page was inspected at desktop and mobile widths.

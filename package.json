@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.6.0",
+  "version": "0.7.2",
   "private": true,
-  "description": "Free renter-focused HPD and DOB complaints and enforcement history for NYC, with Yonkers and New Jersey planned.",
+  "description": "Search building addresses across NYC, Yonkers, and New Jersey. NYC HPD and DOB complaint and violation records are currently connected.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

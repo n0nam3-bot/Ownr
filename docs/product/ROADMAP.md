@@ -27,11 +27,17 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Build a complete, readable history timeline with source-backed pagination/continuation for buildings with extensive records.
 - [ ] Verify mobile accessibility, error states, no-result handling, response caching, source freshness, and rate-limit behavior.
 
-## Phase 1.5 — Visitor experience and quality
-- [x] Replace generic AI-style landing page and feature tiles with the municipal record-desk design system.
-- [x] Keep address search prominent, expose only NYC as a live search jurisdiction, and add editable search to the results page.
-- [x] Add design-contract regression tests and document the visual system.
-- [ ] Verify the redesign on the production domain at desktop/mobile widths and test end-to-end live searches.
+## Phase 1.5 — Visitor experience and address discovery
+- [x] Replace generic marketing/dashboard patterns with a compact, utility-first public-record search interface.
+- [x] Add debounced Photon/OpenStreetMap building-address suggestions for NYC, Yonkers, and New Jersey.
+- [x] Add manual-entry fallback, keyboard selection, cancellable requests, source attribution, cached responses, and filtering by the selected jurisdiction.
+- [x] Add visible loading immediately during the debounce and fetch, plus submit loading and duplicate-submit protection.
+- [x] Remove repeated free/account claims, unnecessary instructions, and non-task homepage sections.
+- [x] Show the distinction between address suggestions and live building-condition record coverage.
+- [x] Add geocoder, design-contract, and cross-jurisdiction inference tests.
+- [ ] Verify Photon autocomplete with live Vercel requests and representative NYC/Yonkers/NJ addresses.
+- [ ] Verify the interface at production desktop/mobile widths and test the entire visitor journey.
+- [ ] Evaluate a dedicated or self-hosted Photon service before sustained/high-volume use; public demo service has no availability guarantee.
 
 ## Phase 2 — Expand regional housing-history coverage
 - [ ] Build Yonkers building violations and assessment lookups, preserving the city's data-delay disclosures.
