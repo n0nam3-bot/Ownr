@@ -1,0 +1,136 @@
+name: Import Ownr ZIP uploads
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "*.zip"
+      - "uploads/*.zip"
+      - "uploads/**/*.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ownr-zip-import-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Safely extract uploaded ZIPs
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import shutil
+          import stat
+          import zipfile
+
+          root = Path.cwd().resolve()
+          uploads = root / "uploads"
+          archives = sorted(root.glob("*.zip")) + (sorted(uploads.glob("*.zip")) if uploads.exists() else [])
+          if not archives:
+              raise SystemExit("No ZIP files found in the repository root or uploads/.")
+
+          blocked_parts = {".git", "node_modules", ".next"}
+          blocked_prefixes = {".github/workflows"}
+          delete_manifest = root / "OWNR_DELETE.txt"
+          extracted = []
+          total_bytes = 0
+          max_entries = 5000
+          max_uncompressed = 250 * 1024 * 1024
+
+          for archive in archives:
+              print(f"Validating {archive.relative_to(root)}")
+              with zipfile.ZipFile(archive) as bundle:
+                  members = bundle.infolist()
+                  if len(members) > max_entries:
+                      raise SystemExit(f"Archive has too many entries: {archive.name}")
+                  for member in members:
+                      raw_name = member.filename
+                      path = PurePosixPath(raw_name)
+                      if path.is_absolute() or ".." in path.parts or not path.parts:
+                          raise SystemExit(f"Unsafe archive path: {raw_name}")
+                      if any(part in blocked_parts for part in path.parts):
+                          print(f"Skipping protected path: {raw_name}")
+                          continue
+                      if path.parts[0] == "uploads" and path.as_posix() != "uploads/.gitkeep":
+                          print(f"Skipping upload inbox content: {raw_name}")
+                          continue
+                      if any(str(path) == prefix or str(path).startswith(prefix + "/") for prefix in blocked_prefixes):
+                          print(f"Skipping workflow path (workflow changes are installed separately): {raw_name}")
+                          continue
+                      if raw_name.startswith("__MACOSX/") or raw_name.endswith(".DS_Store") or member.is_dir():
+                          continue
+                      mode = (member.external_attr >> 16) & 0o170000
+                      if mode == stat.S_IFLNK:
+                          raise SystemExit(f"Symlinks are not permitted: {raw_name}")
+                      total_bytes += member.file_size
+                      if total_bytes > max_uncompressed:
+                          raise SystemExit("ZIP batch exceeds 250 MB uncompressed limit.")
+                      target = (root / Path(*path.parts)).resolve()
+                      if root not in target.parents:
+                          raise SystemExit(f"Archive path escapes repository: {raw_name}")
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with bundle.open(member) as source, target.open("wb") as destination:
+                          shutil.copyfileobj(source, destination)
+                      extracted.append(path.as_posix())
+              archive.unlink()
+
+          # Apply approved deletions only after every archive has passed extraction.
+          if delete_manifest.exists():
+              for raw in delete_manifest.read_text(encoding="utf-8").splitlines():
+                  entry = raw.strip()
+                  if not entry or entry.startswith("#"):
+                      continue
+                  path = PurePosixPath(entry)
+                  if path.is_absolute() or ".." in path.parts or not path.parts:
+                      raise SystemExit(f"Unsafe deletion path: {entry}")
+                  if any(part in blocked_parts for part in path.parts):
+                      raise SystemExit(f"Protected deletion path: {entry}")
+                  if path.parts[0] == ".github":
+                      raise SystemExit(f"GitHub configuration is protected from deletion: {entry}")
+                  if path.parts[0] == "uploads":
+                      raise SystemExit(f"Upload inbox paths cannot be deleted through the manifest: {entry}")
+                  if any(str(path) == prefix or str(path).startswith(prefix + "/") for prefix in blocked_prefixes):
+                      raise SystemExit(f"Workflow deletion is not allowed: {entry}")
+                  target = (root / Path(*path.parts)).resolve()
+                  if root not in target.parents:
+                      raise SystemExit(f"Deletion path escapes repository: {entry}")
+                  if target.is_file() or target.is_symlink():
+                      target.unlink()
+                  elif target.is_dir():
+                      shutil.rmtree(target)
+              delete_manifest.unlink()
+
+          print(f"Imported {len(extracted)} file(s):")
+          for name in extracted:
+              print(f" - {name}")
+          PY
+
+      - name: Check extracted changes
+        run: git diff --check
+
+      - name: Commit imported files and remove ZIPs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No repository changes to commit."
+            exit 0
+          fi
+          git commit -m "Import Ownr ZIP update"
+          git push origin main
