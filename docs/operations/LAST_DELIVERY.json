@@ -1,14 +1,14 @@
 {
   "product": "Ownr",
-  "delivery_type": "fresh_delta_cross_region_address_autocomplete_loading_and_interface_cleanup",
+  "delivery_type": "fresh_delta_borough_label_correction_and_renter_plain_language_cleanup",
   "created_on": "2026-12-10",
-  "release": "0.7.2-cross-region-typeahead-polish",
+  "release": "0.7.4-borough-id-and-plain-language-reader",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_version": "0.6.0-r1",
+  "base_version": "0.7.2-cross-region-typeahead-polish",
   "base_sha": null,
-  "base_source": "Owner confirmed the Ownr Design Redesign 0.6.0-r1 archive was the successful import. This delivery is based on the complete local source snapshot corresponding to that successful import. The latest full main SHA could not be independently retrieved in this sandbox. The SHA is informational only and is never an import gate.",
+  "base_source": "The latest owner-confirmed source snapshot available in this sandbox was the successful 0.7.2 delivery. It is the local repository baseline used to reconstruct all changes since that release. A fresh clone/full main SHA could not be independently retrieved during this task. SHA is informational only and never gates a new delivery.",
   "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP. Always continue from the latest available owner-confirmed source state.",
   "pushed_to_github": false,
   "hosting": {
@@ -17,6 +17,7 @@
     "owner_reported_live": true,
     "deployment_this_delivery": "awaiting upload to GitHub and Vercel automatic production deployment"
   },
+  "product_focus": "Free, accountless renter research focused on building complaints and violations. Ownership research remains deferred.",
   "coverage": {
     "address_autocomplete": [
       "nyc",
@@ -30,98 +31,85 @@
       "yonkers",
       "new_jersey"
     ],
-    "geocoder": "Photon / OpenStreetMap; best-effort public demo service; manual entry fallback retained",
-    "region_filtering": "Selected area filters suggestions to that jurisdiction; automatic mode infers region from a complete typed address where possible"
-  },
-  "visitor_access": {
-    "core_search": "free",
-    "account_required": false,
-    "subscription_required": false,
-    "paid_report": false,
-    "paywall": false,
-    "user_interface_access_claims": "Repeated pricing/access statements removed from visitor UI; policy retained in internal documentation only"
+    "borough_resolution": "HPD numeric boroid: 1=Manhattan, 2=Bronx, 3=Brooklyn, 4=Queens, 5=Staten Island; then explicit borough/county or validated ZIP. Generic New York/New York City localities are ambiguous and never normalize directly to Manhattan. Missing evidence displays Borough not confirmed.",
+    "address_geocoder": "Photon / OpenStreetMap best-effort public demo endpoint; manual entry remains available"
   },
   "changelog": [
-    "Added a server-side Photon/OpenStreetMap address-suggestion endpoint for building addresses in NYC, Yonkers, and New Jersey.",
-    "The area selector now filters suggestions to the selected jurisdiction; automatic mode infers NYC, Yonkers, or New Jersey from a complete typed address where possible.",
-    "The autocomplete spinner begins immediately during the debounce delay and remains visible until the provider request finishes, preventing a premature no-match message.",
-    "Retained 420 ms debounce, AbortController cancellation, keyboard selection, eight-result cap, OpenStreetMap attribution, provider-unavailable notice, and manual-entry fallback.",
-    "Search submission shows a spinner, disables the button while pending, and uses a synchronous lock to prevent duplicate requests.",
-    "Removed repeated Free/no-account copy and irrelevant marketing/help sections; the homepage focuses on a single building-address search and the sources page is a concise source catalog.",
-    "Updated the design contract, health response, geocoding source catalog, SQL source seed, handoff, project bible, master prompt, README, roadmap, architecture, and hosting documentation.",
-    "Added address-normalization, region filtering, region inference, loading-state, and design/coverage regression tests. No new condition-record integrations for Yonkers or New Jersey were added."
+    "Normalized HPD borough identifiers using the official numeric boroid map and ensured generic New York/New York City locality cannot be interpreted as Manhattan by itself.",
+    "Kept explicit borough/county data ahead of generic locality and used validated ZIP inference only when the source borough ID is absent.",
+    "If a property record lacks enough evidence to identify its borough, display Borough not confirmed rather than guessing.",
+    "Kept Bronx borough resolution consistent across HPD building search, daily violation/complaint fallback, Photon address suggestions, and visitor-facing property headings.",
+    "Simplified every HPD and DOB condition row to one plain-English explanation without repeated technical subheadings.",
+    "Moved record identifiers and raw agency codes into the optional original-record disclosure or secondary building details rather than the primary visitor view.",
+    "Reworded visible labels for Class B/Class C counts, complaint problem counts, and HPD/DOB agency names in everyday language.",
+    "Preserved distinction between complaints, confirmed HPD violations, DOB complaints, penalties, safety records, and OATH/ECB summonses.",
+    "Preserved original source wording, official source links, record dates, agency status, and caveats that public records are historical rather than a current inspection.",
+    "Added regression coverage for ambiguous New York locality, numeric borough codes, readable record layout, and correctly spelled HPD certification-postponement statuses."
   ],
   "files": {
-    "file_count": 33,
+    "file_count": 26,
     "updated": [
-      ".gitignore",
       "DESIGN.md",
       "HANDOFF.md",
       "MASTER_PROMPT.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
       "README.md",
-      "data/sources/catalog.json",
-      "database/seeds/001_source_catalog.sql",
-      "docs/README.md",
+      "docs/architecture/INVARIANTS.md",
       "docs/architecture/SOURCE_INVENTORY.md",
-      "docs/operations/HOSTING.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/operations/SESSION_RECORDS.md",
       "docs/product/DECISIONS.md",
       "docs/product/ROADMAP.md",
       "package.json",
-      "src/app/about/page.tsx",
-      "src/app/api/health/route.ts",
       "src/app/globals.css",
-      "src/app/layout.tsx",
-      "src/app/page.tsx",
       "src/app/search/page.tsx",
-      "src/app/sources/page.tsx",
-      "src/components/search-form.tsx",
-      "src/components/site-header.tsx",
-      "src/lib/jurisdictions/registry.ts",
+      "src/lib/geocoding/photon.mjs",
+      "src/lib/jurisdictions/nyc/address-normalize.d.mts",
+      "src/lib/jurisdictions/nyc/address-normalize.mjs",
+      "src/lib/jurisdictions/nyc/hpd.mjs",
       "src/lib/release.ts",
-      "tests/design-contract.test.mjs"
+      "tests/address-suggestions.test.mjs",
+      "tests/design-contract.test.mjs",
+      "tests/nyc-hpd.test.mjs"
     ],
     "new": [
-      "src/app/api/address-suggestions/route.ts",
-      "src/lib/geocoding/photon.d.mts",
-      "src/lib/geocoding/photon.mjs",
-      "tests/address-suggestions.test.mjs"
+      "src/lib/jurisdictions/nyc/plain-language.d.mts",
+      "src/lib/jurisdictions/nyc/plain-language.mjs",
+      "tests/plain-language.test.mjs"
     ],
     "deleted": []
   },
   "checks": {
-    "node_tests": "31/31 passed",
+    "node_tests": "52/52 passed",
     "python_zip_importer_tests": "6/6 passed",
-    "typescript_tsx_syntax": "20 files transpiled; zero syntax diagnostics",
-    "css_parser": "275 top-level rules parsed; zero parser errors",
+    "typescript_tsx_syntax": "20 TypeScript/TSX implementation files transpiled; zero syntax diagnostics",
+    "css_parser": "PostCSS parsed 364 CSS rules with no errors",
     "json_validation": "package.json, source catalog, and delivery manifest parsed successfully",
-    "git_diff_check": "passed clean-baseline import simulation",
-    "archive_integrity": "valid ZIP CRC; exact 33-file manifest match",
-    "import_simulation": "scripts/import_zip.py extracted 33/33 files, removed uploaded archive, and passed git diff --cached --check",
-    "nextjs_typecheck_and_build": "not verified; Next.js/React project dependencies are unavailable in the sandbox",
-    "live_photon_queries": "not verified; public Photon endpoint could not be independently queried from this sandbox",
-    "production_visual_qa": "not verified; no deployed browser session available",
-    "vercel_deployment": "pending GitHub import and Vercel deployment",
+    "git_diff_check": "passed in clean repository import simulation",
+    "archive_integrity": "valid ZIP CRC; exact 26-file manifest matched; no workflow/upload/build/cache paths included",
+    "import_simulation": "scripts/import_zip.py extracted exactly 26/26 files into a clean baseline copy, removed the uploaded archive, and passed git diff --cached --check",
+    "nextjs_typecheck_and_build": "not verified; full Next.js/React dependencies were not installed in this sandbox",
+    "live_government_api_queries": "not verified in a production browser during this task",
+    "production_visual_qa": "not verified in a deployed browser during this task",
+    "vercel_deployment": "pending GitHub import and automatic Vercel deployment",
     "workflow_changes": "none; installed GitHub Actions workflow excluded"
   },
   "outstanding_verification": [
     "Upload the delta ZIP to uploads/ and confirm GitHub Actions imports it into main.",
     "Confirm Vercel builds and deploys the imported commit to https://own-r.vercel.app.",
-    "Test autocomplete with representative addresses in all five NYC boroughs, Yonkers, and multiple New Jersey municipalities.",
-    "Verify Photon responses and selected-region filtering in a production browser; the public Photon demo is best-effort and has no availability guarantee.",
-    "Confirm existing NYC HPD/DOB queries still return source-specific records after deployment.",
-    "Implement and independently verify Yonkers and New Jersey building-condition record connectors; address autocomplete does not mean condition-history coverage."
+    "Verify representative Bronx addresses display Bronx, NY in live suggestions and HPD search results.",
+    "Verify Manhattan, Brooklyn, Queens, and Staten Island labels remain correct across all HPD search paths.",
+    "Verify production HPD and DOB responses and simplified explanations against representative records.",
+    "Continue implementing Yonkers and New Jersey building-condition record connectors; address autocomplete does not mean condition-history coverage."
   ],
   "delivery_archive": {
-    "filename": "Ownr-Cross-Region-Search-UX-0.7.2-2026-12-10.zip",
-    "entry_count": 33,
+    "filename": "Ownr-Borough-Plain-Language-0.7.4-2026-12-10.zip",
+    "entry_count": 26,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
     "paths": "repository-relative; no wrapping folder",
-    "crc_validation": "valid ZIP CRC; clean-baseline importer simulation passed"
+    "crc_validation": "passed; exact 26-entry repository-relative archive; clean importer simulation passed"
   }
 }

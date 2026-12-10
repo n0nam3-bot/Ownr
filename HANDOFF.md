@@ -4,33 +4,39 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Current release:** `0.7.2-cross-region-typeahead-polish`
+**Current release:** `0.7.4-borough-id-and-plain-language-reader`
 **Product rule:** Public renter research, without account or paywall. Complaints and violations are the primary feature; ownership research follows later.
 
 
-## Current implemented work — 0.7.2
+## Current implemented work — 0.7.4
 
-- The owner confirmed the 0.6.0 redesign `r1` archive imported. This development update is a fresh delta from the complete local 0.6.0-r1 snapshot; the base SHA could not be independently resolved and is informational only.
-- Added address autocomplete for NYC, Yonkers, and New Jersey using Photon/OpenStreetMap through `GET /api/address-suggestions`. Browser typeahead is debounced (420 ms), stale requests are aborted, the result list supports keyboard navigation, and manual address entry remains available. The route filters results to the target geography, requests building/house results, caches repeat queries, limits to eight suggestions, and reports provider errors without blocking manual entry.
-- Added visible autocomplete loading feedback immediately during the debounce delay and during requests, submit spinner, disabled submit control, and a synchronous duplicate-submit lock. The area selector filters suggestions to the selected jurisdiction; automatic mode infers NYC, Yonkers, or New Jersey from a complete typed address where possible.
-- Simplified the homepage and search form: one address-search task, compact sans-serif typography, one coverage distinction, no repeated free/account messaging, no redundant field instructions, and no unrelated marketing sections. The Data Sources page keeps only its title and source catalog.
-- Address suggestions now cover NYC, Yonkers, and New Jersey. **Live building-condition records remain NYC HPD/DOB only.** Yonkers and New Jersey searches resolve/identify the address but return a clear not-connected state for condition history.
-- Public Photon demo service is best-effort, intended for occasional queries and has no availability guarantee. Keep manual entry available and consider a dedicated/self-hosted service if traffic grows. OpenStreetMap attribution is shown by the search field.
-- New test coverage: geocoder normalization, NYC/Yonkers/NJ region filtering, typed-address inference, loading/debounce, design, and coverage-contract checks. The external Hallmark browser linter, Avoid AI Design scanner, and production browser tests were not run in this sandbox.
+- Corrected borough filtering and display to use HPD's documented numeric `boroid` (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island). The HPD text borough code is also normalized when it contains `1`–`5`; generic `NEW YORK` no longer becomes Manhattan unless a validated Manhattan ZIP or borough ID supports that label. Direct complaint/violation fallback follows the same rules.
+- Photon address suggestions continue to prioritize explicit borough/district/county before generic postal city and validated NYC ZIP fallback. Nassau County 110xx ZIPs are not treated wholesale as Queens.
+- Added plain-language explanations for HPD violation wording, Class A/B/C/I, condition-specific Class C deadlines, complaint categories and outcomes, mixed complaint states, rent-impairing flags, and common DOB record types. Class I is described as an HPD order/information notice, including repair or repair/vacate orders.
+- Added plain-language descriptions for known HPD current status codes, including failed reinspection, false certification, owner correction certification, no-access attempts, reopened/closed records, and deadline postponement. Unknown codes remain clearly identified as agency wording rather than assigned guessed meanings.
+- Every condition row starts with one concise plain-English explanation; repeated subheadings were removed. Raw record IDs and original agency wording stay available in a collapsed disclosure. The same component is used for first-page and expanded/older records.
+- Generic “New York” postal locality is no longer normalized to Manhattan; if `boroid`, explicit borough/county, and validated ZIP do not identify a borough, Ownr displays “Borough not confirmed.”
+- Raw HPD building/violation IDs are hidden from the primary view and placed in secondary building details or the optional original-record disclosure.
+- A serious safety/rent-impairing flag is explained as an HPD source designation, not proof of the present physical condition or standalone permission to withhold rent.
+- Complaints remain separate from formal violations; open/closed states refer to agency records, not a fresh inspection today. Missing descriptions do not receive invented Class C deadlines.
+- Added regression coverage for HPD numeric borough IDs, Bronx ZIP fallback, ambiguous `NEW YORK` labels, direct complaint/violation matching, Class I and Class C explanations, known status codes, and plain-language record rendering.
+- Address suggestions cover NYC, Yonkers, and New Jersey. Live housing-condition records remain NYC HPD/DOB only; Yonkers and NJ condition connectors are not implemented.
+- Full Next.js typecheck/build, live public-source requests, and deployed browser verification remain pending Vercel deployment; do not claim these were verified by the sandbox.
 
 ## Current product state
 
-Ownr is being built to help renters review a building's public housing-condition history before deciding whether to move in. Basic visitor searches and public-record results must remain free, with no visitor account, subscription, paid report, or paywall. Do not introduce paid data providers or visitor billing without explicit approval.
+Ownr is a free renter-focused public building-record lookup. Visitors need no account and do not pay for searches or reports. The main job is to help a renter understand a building's complaints and violations before deciding whether to move in; ownership, LLC/entity networks, deeds, portfolio maps, and monitoring remain deferred.
 
-The owner reports that Ownr is live at https://own-r.vercel.app. The current code implements address autocomplete across NYC, Yonkers, and New Jersey, plus read-only NYC HPD and supplemental Department of Buildings (DOB) condition-record lookups. Yonkers and NJ condition records are not connected yet. This session did not independently verify a production browser search, live Photon response, or current deployment commit. Ownership, registration contacts, LLC/entity networks, ACRIS/deed research, portfolio maps, and monitoring are deferred.
+The owner reports that Ownr is live at https://own-r.vercel.app. The code has address suggestions across NYC, Yonkers, and New Jersey. Live condition records are NYC HPD and DOB only; Yonkers and NJ condition connectors are not yet connected. The current visitor search has Bronx-aware address labels, plain-language summaries, original source wording disclosures, and reduced technical clutter. This session did not independently verify a production browser search, live Photon response, or current deployment commit.
 
 ## Repository continuity and base
 
-- The owner confirmed the corrected bootstrap `r1` ZIP was the only successful bootstrap import. The original failed ZIP was deleted and was not imported.
-- The prior renter-first `0.4.1` ZIP was not visible in the publicly retrievable `main` files when this session was checked. The current public raw `main` still showed package version `0.2.0`, `propertySearch: "not_connected"`, and the older registration/owner-focused search page. To avoid depending on uncertain upload state, this delivery includes the full renter-first HPD update plus the DOB expansion as a fresh combined overlay.
-- The exact current full `main` SHA could not be independently resolved from the available GitHub view. The base SHA is therefore `null` in the delivery manifest. This is traceability only and never an update gate.
-- Work proceeded from the best verifiable repository snapshot and the owner-confirmed bootstrap state. No local Git clone or push was performed.
-- Preserve `.github/workflows/import-zip.yml`. It is installed and must not be included in ordinary update ZIPs. It validates, extracts, and commits files; it does not deploy the website.
+- The latest owner-confirmed development snapshot available in this sandbox is the `0.7.2` source state. It was reconstructed from the prior bootstrap and successful delivery archives.
+- A fresh Git clone/full `main` SHA could not be independently retrieved in this session. `base_sha` is therefore null in the delivery manifest; the SHA is informational only and never an import gate.
+- Always start future work from the newest owner-confirmed `main` state. If Git transport is unavailable, use the latest known delivery state and be explicit about that limitation; never ask the owner to upload a ZIP.
+- The owner works through GitHub's mobile/web file upload flow. Ordinary delta ZIPs go into `uploads/` and are imported by the installed `.github/workflows/import-zip.yml`.
+- Preserve `.github/workflows/import-zip.yml`. It must not be included in ordinary update ZIPs. It validates, extracts, and commits files; it does not host/deploy the website. Vercel Git integration handles production hosting.
+- Every delivery is fresh. Record the exact starting commit when available, but do not reject an update because a SHA is missing or differs; do not roll back or reuse old ZIPs merely to satisfy a stale SHA.
 
 ## Active NYC renter-search sources
 

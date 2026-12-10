@@ -1,3 +1,5 @@
+import { boroughFromZip } from "../jurisdictions/nyc/address-normalize.mjs";
+
 const boroughs = [
   { match: ["bronx", "bronx county"], label: "Bronx" },
   { match: ["kings", "kings county", "brooklyn"], label: "Brooklyn" },
@@ -22,7 +24,8 @@ function classifyPhotonAddress(properties) {
   const city = clean(properties.city);
   const district = clean(properties.district);
   const county = clean(properties.county);
-  const localityFields = [city, district, county].map(normalize).filter(Boolean);
+  const locality = clean(properties.locality);
+  const postcode = clean(properties.postcode);
 
   if (state === "new jersey" || state === "nj") {
     return { regionId: "new_jersey", regionLabel: "New Jersey", locality: city || district || county || "New Jersey" };
@@ -30,19 +33,47 @@ function classifyPhotonAddress(properties) {
 
   if (state !== "new york" && state !== "ny") return null;
 
-  if (localityFields.some((value) => value === "yonkers")) {
+  const localityFields = [city, district, county, locality].map(normalize).filter(Boolean);
+  if (localityFields.includes("yonkers")) {
     return { regionId: "yonkers", regionLabel: "Yonkers", locality: "Yonkers" };
   }
 
+  // Borough/district data is more specific than the generic postal city.
+  // Photon can return city="New York" for every NYC borough.
+  const explicitBoroughValues = [district, locality, city].map(normalize).filter((value) => value && value !== "new york" && value !== "new york city");
   for (const borough of boroughs) {
-    if (localityFields.some((value) => borough.match.includes(value))) {
+    if (explicitBoroughValues.some((value) => borough.match.includes(value))) {
       return { regionId: "nyc", regionLabel: "New York City", locality: borough.label };
     }
   }
 
-  // Photon sometimes returns the five boroughs via district/city aliases.
+  // County is useful when it is specific (Bronx/Kings/Queens/Richmond/New York County).
+  const normalizedCounty = normalize(county);
+  if (normalizedCounty === "new york" && /county/i.test(county)) {
+    return { regionId: "nyc", regionLabel: "New York City", locality: "Manhattan" };
+  }
+  for (const borough of boroughs) {
+    if (normalizedCounty && borough.match.includes(normalizedCounty)) {
+      return { regionId: "nyc", regionLabel: "New York City", locality: borough.label };
+    }
+  }
+  if (normalizedCounty && !["new york", "bronx", "kings", "queens", "richmond"].includes(normalizedCounty)) return null;
+
+  // Postal ZIPs disambiguate a generic "New York, NY" result, including Bronx ZIPs.
+  const postalBorough = boroughFromZip(postcode);
+  if (postalBorough) {
+    const labels = {
+      MANHATTAN: "Manhattan",
+      BRONX: "Bronx",
+      BROOKLYN: "Brooklyn",
+      QUEENS: "Queens",
+      "STATEN ISLAND": "Staten Island",
+    };
+    return { regionId: "nyc", regionLabel: "New York City", locality: labels[postalBorough] };
+  }
+
   if (localityFields.some((value) => value === "new york" || value === "new york city")) {
-    return { regionId: "nyc", regionLabel: "New York City", locality: "New York" };
+    return { regionId: "nyc", regionLabel: "New York City", locality: "New York City" };
   }
 
   return null;

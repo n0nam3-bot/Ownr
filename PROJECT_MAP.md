@@ -32,10 +32,10 @@
 │   ├── components/                   # Search form, autocomplete, navigation, source UI
 │   └── lib/
 │       ├── data-sources/              # Catalog types and access
-│       ├── geocoding/                 # Photon/OpenStreetMap suggestion normalization
+│       ├── geocoding/                 # Photon/OpenStreetMap suggestion normalization and borough labeling
 │       ├── db/                        # Server-side Neon client
 │       ├── jurisdictions/             # Region registry and jurisdiction policies
-│       │   └── nyc/                   # HPD/DOB Socrata adapters, type declarations, and address normalizer
+│       │   └── nyc/                   # HPD/DOB adapters, address normalization, and plain-language record explanations
 │       ├── search/                    # Cross-jurisdiction server search service/contract
 │       ├── release.ts                 # Application release marker
 │       └── entity-resolution/         # Explainable relationship matching (planned)
@@ -49,3 +49,8 @@ The GitHub import workflow is installed at `.github/workflows/import-zip.yml`; o
 - `src/lib/geocoding/photon.mjs` — Photon result normalization, region inference, and selected-region filtering.
 - `src/components/search-form.tsx` — debounced, keyboard-accessible typeahead and submit loading lock.
 - `tests/address-suggestions.test.mjs` — NYC/Yonkers/NJ fixture normalization and filtering.
+
+### Plain-language records
+- `src/lib/jurisdictions/nyc/plain-language.mjs` — documented translations for HPD classes, complaints, status descriptions, rent-impairing flags, and common DOB record types.
+- `src/app/search/page.tsx` — shared record-row components apply these translations to visible and expanded records; original agency wording is preserved in details.
+- `tests/plain-language.test.mjs` — language and non-overclaiming regression tests.

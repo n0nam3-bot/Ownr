@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.7.2",
+  "version": "0.7.4",
   "private": true,
-  "description": "Search building addresses across NYC, Yonkers, and New Jersey. NYC HPD and DOB complaint and violation records are currently connected.",
+  "description": "Find building addresses across NYC, Yonkers, and New Jersey; read NYC HPD and DOB public records in plain language.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

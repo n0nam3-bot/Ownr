@@ -75,3 +75,53 @@ test("filters suggestions to the selected jurisdiction without altering automati
   assert.equal(filterAddressSuggestions(results, "new_jersey")[0].regionId, "new_jersey");
   assert.equal(filterAddressSuggestions(results, "all").length, 3);
 });
+
+test("Bronx ZIP codes override the ambiguous postal city New York", () => {
+  const bronx = normalizePhotonFeatures([
+    feature({ city: "New York", district: "", county: "", postcode: "10453", osm_id: 501 }),
+  ]);
+  assert.equal(bronx[0].locality, "Bronx");
+  assert.equal(bronx[0].label, "100 Broadway, Bronx, NY 10453");
+
+  const manhattan = normalizePhotonFeatures([
+    feature({ city: "New York", district: "", county: "", postcode: "10013", osm_id: 502 }),
+  ]);
+  assert.equal(manhattan[0].locality, "Manhattan");
+});
+
+
+test("specific Bronx district and county labels take priority over the generic New York postal city", () => {
+  const districtMatch = normalizePhotonFeatures([
+    feature({ city: "New York", district: "The Bronx", county: "Bronx County", postcode: "10453", osm_id: 503 }),
+  ]);
+  assert.equal(districtMatch[0].locality, "Bronx");
+  assert.equal(districtMatch[0].label, "100 Broadway, Bronx, NY 10453");
+
+  const countyMatch = normalizePhotonFeatures([
+    feature({ city: "New York", district: "", county: "Bronx County", postcode: "", osm_id: 504 }),
+  ]);
+  assert.equal(countyMatch[0].locality, "Bronx");
+});
+
+
+test("does not mislabel Nassau ZIP codes as Queens when the city is only the generic New York label", () => {
+  const outsideQueens = normalizePhotonFeatures([
+    feature({ city: "New York", district: "", county: "", postcode: "11001", osm_id: 505 }),
+  ]);
+  assert.equal(outsideQueens.length, 1);
+  assert.equal(outsideQueens[0].locality, "New York City");
+  assert.notEqual(outsideQueens[0].locality, "Queens");
+
+  const queens = normalizePhotonFeatures([
+    feature({ city: "New York", district: "", county: "", postcode: "11004", osm_id: 506 }),
+  ]);
+  assert.equal(queens[0].locality, "Queens");
+});
+
+
+test("uses specific borough data instead of a generic postal city even when ZIP inference is not available", () => {
+  const bronxByCounty = normalizePhotonFeatures([
+    feature({ city: "New York", district: "", county: "Bronx County", postcode: "", osm_id: 507 }),
+  ]);
+  assert.equal(bronxByCounty[0].label, "100 Broadway, Bronx, NY");
+});

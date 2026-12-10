@@ -170,3 +170,22 @@ The owner works through GitHub's mobile/web interface.
 - Run applicable tests before delivery; state clearly what could not be verified.
 
 **Primary objective:** Give renters free, useful, source-backed visibility into a building's public complaints and violations before they move in. Preserve provenance, status, dates, legal restrictions, and uncertainty. Defer ownership networks until the housing-history experience is dependable.
+
+
+## 12. Plain-language interpretation and address accuracy
+
+- Write all visitor-facing record summaries for a general renter with no knowledge of government terminology.
+- Use a clear explanation first and keep original agency wording available in a collapsed detail. Never delete, alter, or replace the original source wording.
+- Apply the same explanations to the first records and every expanded/older record.
+- A complaint is a report; it is not proof that an agency confirmed a violation. Open/closed status describes the source record and does not prove the current physical condition.
+- Explain HPD Class A/B/C/I and any rent-impairing flag accurately. Class I includes order/information notices and can include repair or repair/vacate orders. Class C correction deadlines vary by condition (some 21 days, self-closing doors 14 days, heat/hot water immediately, most other Class C issues 24 hours); if the description is missing, do not invent a specific deadline.
+- Translate DOB record types only where the field meaning is documented. Unknown codes must remain labeled as agency codes, not guessed.
+- Hide raw dataset IDs and API errors from the main visitor interface; expose technical diagnostics only in a collapsed section.
+- Resolve borough names correctly. Bronx must display as Bronx, NY, not New York, NY. Prefer HPD numeric `boroid` (1=Manhattan, 2=Bronx, 3=Brooklyn, 4=Queens, 5=Staten Island), then specific district/county/borough values to generic geocoder postal-city values. ZIP fallback must use valid NYC ranges and must not classify all 110xx ZIPs as Queens.
+- Never produce a safety rating, guarantee, or pass/fail verdict. Explain records as historical evidence and advise visitors to inspect the original source and ask about unresolved conditions.
+
+
+## 0.7.4 Address labeling and renter-readable public records
+- Never normalize generic locality `New York` or `New York City` as Manhattan. Prefer HPD numeric `boroid`, explicit borough/county, then validated ZIP. Do not guess; display “Borough not confirmed” when the source is ambiguous.
+- Use plain-English explanations as the primary row content for HPD and DOB records. Preserve agency meaning and distinguish reports from confirmed violations.
+- Keep technical record IDs, internal codes, and raw source wording in optional disclosures or secondary details rather than the main result view.

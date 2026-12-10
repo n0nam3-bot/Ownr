@@ -14,8 +14,8 @@
 - Complaints/reports and agency-issued violations must remain distinct.
 - The NYC HPD Complaints and Problems dataset contains one row per reported problem; one complaint can have multiple problem rows. Count distinct complaint IDs separately from problem rows.
 - Preserve source statuses and dates. An open violation is active in the source records; it does not prove that the physical condition remains today.
-- HPD hazard classes must be labeled accurately: Class A non-hazardous, Class B hazardous, Class C immediately hazardous. Class I records are information orders and must not be treated as a normal hazard class.
-- When supplied by HPD, show the `RentImpairing` flag as an HPD source attribute. Do not reinterpret it as a live inspection or definitive statement about the present physical condition.
+- HPD classes must retain their official meaning: Class A non-hazardous, Class B hazardous, Class C immediately hazardous, and Class I an order/information notice (including repair or repair/vacate orders). Explain Class C correction timing by condition; do not invent a universal deadline.
+- When supplied by HPD, show the `RentImpairing` flag as a serious fire/life/health/safety designation. It is not a live inspection, does not prove the condition remains today, and is not by itself permission for a tenant to stop paying rent.
 - Do not create a pass/fail, safe/unsafe, or opaque building score from incomplete public records.
 - Missing, stale, capped, redacted, or inaccessible information must be shown as such, never as zero or as evidence that a property is safe.
 - Keep the source agency and link visible for each record category.
@@ -72,3 +72,26 @@ The current code provides address autocomplete for NYC, Yonkers, and New Jersey,
 ## Visual design contract
 
 Read `DESIGN.md` before changing any visitor-facing interface. Ownr uses a compact, utility-first public-record interface: white/neutral surfaces, a restrained archival-blue accent, compact sans-serif typography, plain record rows, fine separators, and understated controls. Address search and source-backed housing-condition records take visual priority. Avoid gradients, glowing decorations, generic feature-card grids, numbered feature tiles, excessive shadows/rounding, all-caps micro-labels, and decorative animations. Preserve every route, data call, query parameter, record field, source link, and interactive control during redesigns. Address autocomplete is selectable for NYC, Yonkers, and New Jersey. Keep the distinction between address matching and condition-record coverage explicit: only NYC HPD/DOB condition records are currently connected.
+
+
+## Plain-language trust contract
+
+Ownr serves renters, not code-enforcement professionals. Present the practical meaning of a record first, then allow visitors to expand the original agency wording. Keep complaints separate from violations, distinguish each agency's record type, explain class/status terms, and never infer repair, current condition, or safety from an agency status alone. Unknown agency codes remain explicitly unknown.
+
+## NYC address labels
+
+Display NYC borough names as Bronx, Brooklyn, Manhattan, Queens, and Staten Island. Do not repeat a generic “New York, NY” postal locality as the city for a Bronx address. Use HPD numeric `boroid` first (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island), then specific district/borough/county values; use ZIP inference only as a fallback and exclude out-of-city ZIP ranges.
+
+
+## Current release — 0.7.4
+
+- Corrected HPD building and violation search to filter and display by its documented numeric borough ID: 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island. If the source only supplies generic `NEW YORK` text, use a validated ZIP or leave the borough unconfirmed rather than guess Manhattan. Photon still uses explicit district/county before generic postal city and ZIP fallback.
+- Present HPD and DOB records in plain language first, original agency wording in a collapsed disclosure second. Apply the same treatment to all expanded results.
+- Explain complaint vs violation, HPD current status codes, condition-specific Class C correction timing, Class I repair/vacate orders, rent-impairing flags, and known DOB record types. Mixed complaint states must stay mixed. Unknown codes are not guessed. Start with one concise plain-English explanation without repeated row headings; preserve raw IDs and agency wording in optional disclosures.
+- Keep technical dataset IDs and raw retrieval errors out of the default visitor view.
+
+
+### 0.7.4 record readability and borough safety
+- Generic “New York” locality is ambiguous and must never become Manhattan without an explicit county/borough or validated ZIP.
+- Prefer HPD numeric borough ID (`boroid`) and display “Borough not confirmed” when source evidence is insufficient.
+- Visitor-facing record rows use one plain-English summary without repeated technical headings. Keep source IDs and original agency language optional.

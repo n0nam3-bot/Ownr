@@ -9,3 +9,5 @@ export type ParsedNycAddress = {
 
 export function parseNycAddress(input: string): ParsedNycAddress | null;
 export function normalizeBorough(value: string | number | null | undefined): string | null;
+
+export function boroughFromZip(zip: string | null | undefined): string | null;

@@ -54,7 +54,7 @@ Do not change a source to `connected` merely because a link opens or a one-time 
 
 - The complaints/problems dataset is row-based at the problem level. A single complaint may contain multiple reported problems; Ownr must show unique complaint IDs separately from the count of problem rows.
 - The violation and complaint queries are bounded at 5,000 rows each per address lookup. A response at the cap is explicitly marked as possibly incomplete.
-- HPD violation classes must preserve the source classification (A non-hazardous, B hazardous, C immediately hazardous, I information order). Do not collapse Class I into a hazard class. Preserve the source `RentImpairing` flag separately from class and status.
+- HPD violation classes preserve source classification: A non-hazardous, B hazardous, C immediately hazardous, and I an information/order notice (including Orders to Repair and Orders to Repair/Vacate). Do not collapse Class I into a hazard class. Preserve `RentImpairing` separately from class and status. Explain correction timing by specific condition using HPD guidance: A generally 90 days; B generally 30 days; C varies (21 days for some lead/guard/mold/pest conditions, 14 days for self-closing doors, immediate action for heat/hot water, and 24 hours for most others).
 - Source responses are cached for ten minutes in the Next.js server fetch cache to reduce repeat traffic. Basic lookup does not require an NYC Open Data app token; `NYC_OPEN_DATA_APP_TOKEN` remains optional.
 - Core search and public results must remain free and accountless.
 - The NYC connector remains `in_progress` until the deployed application has been checked against the live datasets.
@@ -80,3 +80,20 @@ Do not change a source to `connected` merely because a link opens or a one-time 
 - Client: `src/components/search-form.tsx`; debounce, abort prior request during edits, keyboard navigation, selected-area filtering and inference, loading state during debounce/fetch, manual-entry fallback, and OpenStreetMap attribution.
 - This adapter resolves address candidates only. It does not add building-condition records for Yonkers or NJ.
 - Provider limitation: public Photon demo service is best-effort, intended for occasional requests and has no availability guarantee. Evaluate dedicated or self-hosted Photon if usage grows.
+
+
+## Visitor-facing record explanations and borough labels
+
+- `src/lib/jurisdictions/nyc/plain-language.mjs` translates common HPD violation descriptions, complaint categories/outcomes, HPD class/status values (including known `currentstatus` values), rent-impairing flags, and known DOB record types into short plain-English explanations. Unknown values are humanized but are not assigned invented meanings. Each row starts with one concise visitor explanation; raw record IDs and original agency wording remain behind an optional disclosure.
+- `src/app/search/page.tsx` uses the same row components for initial and expanded records. Each record retains its source wording in a collapsed disclosure.
+- Complaints are grouped by complaint ID while preserving distinct problem counts. If a grouped complaint has mixed open/closed problem statuses, the visitor sees that mixed outcome instead of one misleading status.
+- `src/lib/geocoding/photon.mjs` prefers specific borough/district/county data over generic `New York` locality, then applies validated NYC ZIP fallback. Queens ZIPs `11004`/`11005` are explicit exceptions; other `110xx` ZIPs are not assumed to be Queens. HPD building results prefer the documented numeric `boroid`; numeric Boro codes in `boro` are also normalized. A generic HPD text value `NEW YORK` is not treated as a borough; use the numeric `boroid`, an explicit county/borough, or a validated ZIP. If none is available, display “Borough not confirmed.”
+- `src/lib/jurisdictions/nyc/address-normalize.mjs` keeps the raw borough alias used by HPD records separate from parsing the generic postal city.
+
+
+## Borough identifiers and plain-language status definitions (2026-12-10)
+
+- NYC Open Data documents HPD's `boroid`/Boro code mapping as 1=Manhattan, 2=Bronx, 3=Brooklyn, 4=Queens, 5=Staten Island. Use the numeric ID before any text label. Generic text `NEW YORK` is ambiguous and never identifies a borough by itself. Use the numeric ID, explicit borough/county, or validated ZIP; otherwise display “Borough not confirmed.”
+- HPD current status descriptions are translated only for known published codes. Examples include `NOT COMPLIED WITH` (follow-up inspection found the issue still present at that inspection), `FALSE CERTIFICATION` (reinspection found the condition was not properly corrected), and `NO ACCESS` (the inspector could not verify the condition).
+- HPD's Class I is used for information/order notices, including Orders to Repair and Orders to Repair/Vacate. It is not a hazard class equivalent to A/B/C.
+- Official interpretive references: https://www.nyc.gov/site/hpd/services-and-information/clear-violations.page and https://www.nyc.gov/site/hpd/services-and-information/penalties-and-fees.page.

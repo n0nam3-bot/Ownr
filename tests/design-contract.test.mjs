@@ -62,12 +62,29 @@ test("address autocomplete is debounced, cancellable, accessible, and supports t
   assert.match(health, /plannedConditionRecordJurisdictions/);
 });
 
-test("record search remains honest about which condition datasets are connected", () => {
+test("record search remains honest about coverage and presents every HPD row in plain language", () => {
   assert.match(search, /SearchForm initialQuery=\{query\} initialRegion=\{region\} compact/);
-  assert.match(search, /HPD housing-code violations/);
-  assert.match(search, /HPD housing complaints/);
+  assert.match(search, /function displayBorough/);
+  assert.match(search, /BRONX:\s*"Bronx"/);
+  assert.match(search, /function propertyLocationText/);
+  assert.match(search, /borough not confirmed/);
+  assert.match(search, /Records for \${properties.length === 1/);
+  assert.match(search, /function HpdViolationRow/);
+  assert.equal((search.match(/<HpdViolationRow key=/g) ?? []).length, 2, "the first ten and expanded violations use the same plain-language row");
+  assert.equal((search.match(/<HpdComplaintRow key=/g) ?? []).length, 2, "the first ten and expanded complaints use the same plain-language row");
+  assert.doesNotMatch(search, /description=\{violation\.description\}/);
+  assert.match(search, /How the records were checked/);
+  assert.match(search, /source-technical-detail/);
+  assert.match(search, /const sourceNames: Record<string, string>/);
+  assert.match(search, /Class A residential units/);
+  assert.match(search, /A complaint is something a person reported/);
+  assert.match(search, /See original agency record/);
+  assert.match(search, /Housing-code violations/);
+  assert.match(search, /Housing complaints/);
   assert.match(search, /DOB violations and summonses/);
-  assert.match(search, /A complaint is a report/);
+  assert.match(search, /A complaint is something a person reported/);
+  assert.match(search, /“Open” or “closed” describes the agency’s record/);
+  assert.match(search, /This is a Department of Buildings safety record, not an HPD housing-code violation/);
   assert.match(search, /not connected yet/);
   assert.doesNotMatch(search, /Registered owner contacts|Owner portfolio/);
 });
@@ -84,4 +101,16 @@ test("address suggestions are documented in the public source catalog", () => {
   assert.match(sourceList, /sourceCatalog/);
   assert.match(design, /Address suggestions cover/);
   assert.match(design, /New York City, Yonkers, and New Jersey/);
+});
+
+
+test("record rows keep plain-language summaries uncluttered and hide technical IDs by default", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const page = await readFile(new URL("../src/app/search/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /condition-row-summary/);
+  assert.match(page, /See original agency record/);
+  assert.doesNotMatch(page, /<strong>In plain language<\/strong>/);
+  assert.doesNotMatch(page, /<strong>Record details<\/strong>/);
+  assert.doesNotMatch(page, /HPD record #\{property\.buildingId\}/);
+  assert.match(page, /HPD building record ID/);
 });

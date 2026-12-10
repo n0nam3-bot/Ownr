@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseNycAddress } from "../src/lib/jurisdictions/nyc/address-normalize.mjs";
+import { normalizeBorough, parseNycAddress } from "../src/lib/jurisdictions/nyc/address-normalize.mjs";
 import { HPD_DATASETS, searchNycHpdAddress } from "../src/lib/jurisdictions/nyc/hpd.mjs";
 
 function jsonResponse(rows) {
@@ -40,6 +40,68 @@ function building(overrides = {}) {
   };
 }
 
+
+
+test("generic New York postal city is not normalized as Manhattan without a borough clue", () => {
+  assert.equal(normalizeBorough("New York"), null);
+  assert.equal(normalizeBorough("New York City"), null);
+  assert.equal(normalizeBorough("New York County"), "MANHATTAN");
+  assert.equal(normalizeBorough("2"), "BRONX");
+});
+
+test("HPD numeric borough IDs take precedence over generic or coded borough text", async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(input);
+    const datasetId = datasetIdFrom(url);
+    if (datasetId === HPD_DATASETS.buildings.id) return jsonResponse([building({ boro: "2", boroid: "2", zip: "10453" })]);
+    if (datasetId === HPD_DATASETS.violations.id || datasetId === HPD_DATASETS.complaints.id) return jsonResponse([]);
+    throw new Error(`Unexpected dataset: ${datasetId}`);
+  };
+  const result = await searchNycHpdAddress("123 Main St, Bronx, NY 10453", { fetchImpl });
+  assert.equal(result.status, "success");
+  assert.equal(result.results[0].borough, "Bronx");
+});
+
+test("HPD generic New York text without a borough ID or ZIP is not guessed as Manhattan", async () => {
+  const fetchImpl = async (input) => {
+    const datasetId = datasetIdFrom(input);
+    if (datasetId === HPD_DATASETS.buildings.id) return jsonResponse([building({ boro: "NEW YORK", boroid: null, zip: null })]);
+    if (datasetId === HPD_DATASETS.violations.id || datasetId === HPD_DATASETS.complaints.id) return jsonResponse([]);
+    throw new Error(`Unexpected dataset: ${datasetId}`);
+  };
+  const result = await searchNycHpdAddress("123 Main St, Bronx, NY", { fetchImpl });
+  assert.equal(result.results[0].borough, "Borough not confirmed");
+});
+
+test("HPD generic New York text uses Bronx ZIP when a numeric borough ID is missing", async () => {
+  const fetchImpl = async (input) => {
+    const datasetId = datasetIdFrom(input);
+    if (datasetId === HPD_DATASETS.buildings.id) return jsonResponse([building({ boro: "NEW YORK", boroid: null, zip: "10453" })]);
+    if (datasetId === HPD_DATASETS.violations.id || datasetId === HPD_DATASETS.complaints.id) return jsonResponse([]);
+    throw new Error(`Unexpected dataset: ${datasetId}`);
+  };
+  const result = await searchNycHpdAddress("123 Main St, Bronx, NY 10453", { fetchImpl });
+  assert.equal(result.results[0].borough, "Bronx");
+});
+
+test("direct condition-record fallback resolves generic New York borough text from Bronx ZIP", async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(input);
+    const datasetId = datasetIdFrom(url);
+    if (datasetId === HPD_DATASETS.buildings.id) return jsonResponse([]);
+    if (datasetId === HPD_DATASETS.violations.id) return jsonResponse([]);
+    if (datasetId === HPD_DATASETS.complaints.id) return jsonResponse([{
+      problem_id: "913", complaint_id: "914", building_id: "915", borough: "BRONX",
+      house_number: "123", street_name: "MAIN STREET", post_code: "10453", block: "4338", lot: "56",
+      received_date: "2026-12-01", major_category: "HEAT/HOT WATER", minor_category: "NO HEAT",
+    }]);
+    throw new Error(`Unexpected dataset: ${datasetId}`);
+  };
+  const result = await searchNycHpdAddress("123 Main St, Bronx, NY 10453", { fetchImpl });
+  assert.equal(result.status, "success");
+  assert.equal(result.results[0].borough, "Bronx");
+});
+
 test("NYC address parser handles borough, ZIP, unit, and street suffix variants", () => {
   const parsed = parseNycAddress("123 Main Street Apt 4, Brooklyn, NY 11201");
   assert.ok(parsed);
@@ -48,6 +110,22 @@ test("NYC address parser handles borough, ZIP, unit, and street suffix variants"
   assert.deepEqual(parsed.streetVariants, ["MAIN STREET", "MAIN ST"]);
   assert.equal(parsed.borough, "BROOKLYN");
   assert.equal(parsed.zip, "11201");
+});
+
+test("generic New York postal city does not incorrectly force a Bronx address to Manhattan", () => {
+  const commaAddress = parseNycAddress("123 Main Street, New York, NY 10453");
+  assert.equal(commaAddress?.borough, "BRONX");
+  assert.equal(commaAddress?.zip, "10453");
+
+  const oneLineAddress = parseNycAddress("123 Main Street New York NY 10453");
+  assert.equal(oneLineAddress?.borough, "BRONX");
+  assert.equal(oneLineAddress?.streetName, "MAIN STREET");
+
+  const manhattanAddress = parseNycAddress("123 Main Street, New York, NY 10013");
+  assert.equal(manhattanAddress?.borough, "MANHATTAN");
+
+  const ambiguous = parseNycAddress("123 Main Street, New York, NY");
+  assert.equal(ambiguous?.borough, null);
 });
 
 test("NYC address parser supports hyphenated Queens numbers and HPD house qualifiers", () => {
@@ -127,9 +205,9 @@ test("HPD connector starts with the jurisdiction building index and joins compla
   assert.match(result.limitations.join(" "), /Complaints are public reports/);
 
   const buildingQuery = requested.find((url) => url.pathname.includes(HPD_DATASETS.buildings.id));
-  assert.match(buildingQuery.searchParams.get("$where"), /upper\(boro\)/);
   const violationQuery = requested.find((url) => url.pathname.includes(HPD_DATASETS.violations.id));
   const complaintQuery = requested.find((url) => url.pathname.includes(HPD_DATASETS.complaints.id));
+  assert.match(buildingQuery.searchParams.get("$where"), /boroid = 3/);
   assert.equal(requested.length, 3);
   assert.doesNotMatch(buildingQuery.searchParams.get("$select"), /registrationid/i);
   assert.doesNotMatch(violationQuery.searchParams.get("$select"), /registrationid/i);
@@ -221,9 +299,11 @@ test("daily complaint and violation datasets can find an address missed by the m
   assert.equal(result.sources.violations.recordCount, 1);
   assert.equal(result.sources.complaints.recordCount, 1);
   assert.match(result.limitations.join(" "), /monthly HPD building index did not match/);
+  const violationQuery = requested.find((url) => url.pathname.includes(HPD_DATASETS.violations.id));
   const complaintQuery = requested.find((url) => url.pathname.includes(HPD_DATASETS.complaints.id));
+  assert.match(violationQuery.searchParams.get("$where"), /boroid = 3/);
   assert.match(complaintQuery.searchParams.get("$where"), /upper\(house_number\)/);
-  assert.match(complaintQuery.searchParams.get("$where"), /upper\(borough\)/);
+  assert.match(complaintQuery.searchParams.get("$where"), /upper\(borough\).*BROOKLYN/);
 });
 
 

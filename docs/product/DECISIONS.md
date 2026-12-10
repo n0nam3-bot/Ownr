@@ -46,3 +46,26 @@
 - Host the full-stack Next.js application on Vercel. Do not use GitHub Pages for the current server-rendered pages and API route handlers.
 - The installed GitHub Actions ZIP importer only validates, extracts, and commits source files; it does not publish the website. Vercel Git integration is responsible for deployments from `main` after the owner connects the repository and verifies the production project.
 - Do not add `pages.yml` or a second hosting workflow. Keep the import and hosting responsibilities separate.
+
+## 2026-12-10 — Plain-language records and borough-correct addresses
+
+**Decision:** Ownr presents a short, plain-English interpretation of each complaint or violation first, while retaining the exact agency wording in an optional disclosure. The same rendering applies to expanded/older rows. Unknown codes are never given guessed meanings. Complaint, violation, summons, penalty, and safety record types remain separate.
+
+**Reason:** The primary audience is renters, not inspectors or code-enforcement staff. Visitors need to understand what was reported, what the agency formally recorded, the status of the source record, and when it was recorded.
+
+**Address rule:** Specific district/county/borough values take priority over generic “New York” postal localities. ZIP inference is a fallback and must not classify every 110xx ZIP as Queens because those ZIPs also include Nassau County.
+
+
+
+## 2026-12-10 — HPD borough IDs and understandable enforcement status (0.7.4)
+
+**Decision:** Use HPD's numeric `boroid` as the primary borough identifier; generic `NEW YORK` locality is ambiguous and must never identify Manhattan by itself. Present each record with one concise plain-English explanation; keep IDs and exact agency wording in an optional disclosure.
+
+**Reason:** HPD Open Data defines numeric borough codes (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island). Some datasets expose the code in a text field. Plain-language descriptions must preserve source status and legal meaning without turning an open/closed flag into a claim about current physical conditions. HPD Class C correction timing varies by condition; Class I is an order/information notice, not a standard A/B/C hazard category.
+
+
+## 2026-12-10 — Remove generic New York borough inference and simplify record rows
+
+**Decision:** Treat generic `New York`/`New York City` locality values as ambiguous, never as Manhattan. Prefer HPD's numeric `boroid`, explicit borough/county, and validated ZIP evidence. If no source supports a borough label, display “Borough not confirmed.” Public record rows use one direct plain-English explanation; technical record identifiers and raw agency fields remain in an optional original-record disclosure.
+
+**Reason:** Postal locality is not the same thing as borough. The default view should be understandable to renters and should not expose technical IDs as if they were meaningful property facts.

@@ -1,4 +1,4 @@
-import { normalizeBorough, parseNycAddress } from "./address-normalize.mjs";
+import { boroughFromZip, normalizeBorough, parseNycAddress } from "./address-normalize.mjs";
 
 export const HPD_DATASETS = {
   buildings: { id: "kj4p-ruqc", title: "Buildings Subject to HPD Jurisdiction" },
@@ -37,7 +37,8 @@ function soqlQuote(value) {
 function buildAddressWhere(parsed, fields = {}) {
   const houseFields = fields.houseFields ?? ["housenumber", "lowhousenumber", "highhousenumber"];
   const streetField = fields.streetField ?? "streetname";
-  const boroughField = fields.boroughField ?? "boro";
+  const boroughField = fields.boroughField ?? "borough";
+  const boroughIdField = Object.hasOwn(fields, "boroughIdField") ? fields.boroughIdField : "boroid";
   const zipField = fields.zipField ?? "zip";
   const streetCondition = parsed.streetVariants
     .map((street) => `upper(${streetField}) = ${soqlQuote(street)}`)
@@ -46,7 +47,11 @@ function buildAddressWhere(parsed, fields = {}) {
     .map((field) => `upper(${field}) = ${soqlQuote(parsed.houseNumber)}`)
     .join(" OR ");
   const parts = [`(${houseNumberCondition})`, `(${streetCondition})`];
-  if (parsed.borough) parts.push(`upper(${boroughField}) = ${soqlQuote(parsed.borough)}`);
+  if (parsed.borough) {
+    const boroughId = boroughIdFor(parsed.borough);
+    if (boroughIdField && boroughId) parts.push(`${boroughIdField} = ${boroughId}`);
+    else parts.push(`upper(${boroughField}) = ${soqlQuote(parsed.borough)}`);
+  }
   if (parsed.zip) parts.push(`${zipField} = ${soqlQuote(parsed.zip)}`);
   return parts.join(" AND ");
 }
@@ -56,11 +61,20 @@ function boroughIdFor(value) {
   return ({ MANHATTAN: "1", BRONX: "2", BROOKLYN: "3", QUEENS: "4", "STATEN ISLAND": "5" })[borough] ?? null;
 }
 
+function boroughIdForAddress(boroughId, borough, zip) {
+  const suppliedId = asText(boroughId);
+  if (suppliedId && ["1", "2", "3", "4", "5"].includes(suppliedId)) return suppliedId;
+  const zipBorough = boroughFromZip(zip);
+  const rawBorough = asText(borough)?.trim().toUpperCase();
+  if (rawBorough === "NEW YORK") return zipBorough ? boroughIdFor(zipBorough) : null;
+  return boroughIdFor(borough) ?? boroughIdFor(zipBorough);
+}
+
 function conditionAddressRow(row, type) {
   if (type === "violation") {
     return {
       buildingid: asText(row.buildingid),
-      boroid: asText(row.boroid) ?? boroughIdFor(row.boro),
+      boroid: boroughIdForAddress(row.boroid, row.boro, row.zip),
       boro: asText(row.boro),
       housenumber: asText(row.housenumber),
       lowhousenumber: asText(row.lowhousenumber),
@@ -75,7 +89,7 @@ function conditionAddressRow(row, type) {
   }
   return {
     buildingid: asText(row.building_id),
-    boroid: boroughIdFor(row.borough),
+    boroid: boroughIdForAddress(row.boroid, row.borough, row.post_code),
     boro: asText(row.borough),
     housenumber: asText(row.house_number),
     lowhousenumber: asText(row.house_number),
@@ -169,7 +183,7 @@ function mapViolation(row) {
     A: "Class A · Non-hazardous",
     B: "Class B · Hazardous",
     C: "Class C · Immediately hazardous",
-    I: "Class I · Information order",
+    I: "Class I · Order / information notice",
   };
   return {
     id: asText(row.violationid),
@@ -270,6 +284,7 @@ export async function searchNycHpdAddress(query, options = {}) {
           houseFields: ["house_number"],
           streetField: "street_name",
           boroughField: "borough",
+          boroughIdField: null,
           zipField: "post_code",
         }),
         $order: "received_date DESC",
@@ -343,12 +358,16 @@ export async function searchNycHpdAddress(query, options = {}) {
       const building = buildingList[0];
       const violations = (violationsByBuilding.get(String(buildingId)) ?? []).map(mapViolation);
       const complaints = (complaintsByBuilding.get(String(buildingId)) ?? []).map(mapComplaint);
-      const boro = normalizeBorough(building.boro);
+      const rawBoro = asText(building.boro)?.trim().toUpperCase();
+      const zipBorough = boroughFromZip(building.zip);
+      const boro = normalizeBorough(building.boroid)
+        ?? (rawBoro === "NEW YORK" ? zipBorough : normalizeBorough(rawBoro))
+        ?? zipBorough;
       return {
         id: `hpd-${buildingId}`,
         buildingId,
         address: buildingAddress(building),
-        borough: boroughLabels[boro] ?? boro ?? "NYC borough not stated",
+        borough: boroughLabels[boro] ?? boro ?? "Borough not confirmed",
         zip: asText(building.zip),
         bbl: buildBbl(building),
         block: asText(building.block),

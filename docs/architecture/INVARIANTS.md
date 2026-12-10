@@ -18,3 +18,10 @@
 
 16. Never use a DOB OATH/ECB respondent address as the subject property address. Associate ECB summonses to the searched property only through a verified building BIN.
 17. Do not merge or sum DOB BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as though they are one homogeneous violation type.
+
+18. Every visitor-facing record summary must be plain language, traceable to its source fields, and paired with expandable original agency wording. A translation must not change the source classification or status.
+19. Unknown agency codes must remain unknown; never invent a meaning from an unverified code.
+20. Complaints remain reports, not confirmed violations. Mixed statuses within one complaint must not be simplified to a single open/closed outcome.
+21. Bronx addresses must not inherit “New York, NY” as the borough label from a generic postal locality. For HPD buildings, prefer numeric `boroid` (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island); use explicit borough/county and ZIP fallback only where needed. A generic text value `NEW YORK` does not override a Bronx ID or ZIP.
+
+- Generic locality text “New York” is not normalized as Manhattan; require numeric `boroid`, explicit borough/county, or validated ZIP evidence.

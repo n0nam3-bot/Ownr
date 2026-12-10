@@ -31,6 +31,10 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Replace generic marketing/dashboard patterns with a compact, utility-first public-record search interface.
 - [x] Add debounced Photon/OpenStreetMap building-address suggestions for NYC, Yonkers, and New Jersey.
 - [x] Add manual-entry fallback, keyboard selection, cancellable requests, source attribution, cached responses, and filtering by the selected jurisdiction.
+- [x] Display Bronx as Bronx, NY using HPD numeric borough IDs, explicit borough/county/district fields, and validated ZIP fallbacks; generic postal locality does not override source borough IDs.
+- [x] Translate all visible and expanded HPD/DOB record rows into clear everyday language while retaining the original source wording.
+- [x] Explain complaint versus violation, mixed complaint outcomes, HPD class levels and condition-specific correction timing, common current-status codes, rent-impairing flags, and known DOB record types without inventing unknown code meanings.
+- [x] Move technical dataset IDs and raw retrieval errors behind a collapsed source-details section.
 - [x] Add visible loading immediately during the debounce and fetch, plus submit loading and duplicate-submit protection.
 - [x] Remove repeated free/account claims, unnecessary instructions, and non-task homepage sections.
 - [x] Show the distinction between address suggestions and live building-condition record coverage.
