@@ -42,10 +42,12 @@ Secondary work, after the renter-focused experience is reliable, may include:
 - New York Department of State business-entity records.
 
 ### Yonkers
-- Assessment rolls and the Online Property Viewer.
-- Building Violations Registry and Housing Code Enforcement records.
-- Westchester County Clerk land records through Westchester Records Online.
-- Available building permits and related public records when lawful access and data quality are established.
+- Live read-only address-to-parcel matching against Westchester County GIS Yonkers Tax Parcels layer 483. Return parcel identifier, property situs address, municipality, ZIP, and assessment class; never request owner-name/address fields in the renter search.
+- New York State assessment class 411 may be described as Apartments using the official NYS Tax Department reference. Unknown codes must remain unexplained unless verified.
+- Link to the CitySquared Building Violations Registry and official Housing & Buildings records. Do not claim in-app complaint/violation history until a documented public address-query API, public dataset, or authorized export is established and tested.
+- Label the complaint form as a new complaint submission only; it is not a search of historical complaints.
+- Disclose that the City says the registry is usually updated weekly and inspection data may take up to 21 business days.
+- Assessment rolls / property viewer and Westchester County Clerk land records are separate sources and do not establish current rental conditions.
 
 ### New Jersey
 - Statewide parcels, GIS geometry, and MOD-IV attributes where lawfully available.
@@ -85,7 +87,7 @@ Secondary work, after the renter-focused experience is reliable, may include:
 - LLC/entity search and evidence-backed relationship graphs.
 - Portfolio maps, saved properties, and alerts after data ingestion is reliable.
 
-Property search must never show demonstration records as real records. Until a connector is implemented, validated, and connected, display a clear unavailable state and direct users to the official source.
+Property search must never show demonstration records as real records. Until a condition-history connector is implemented, validated, and connected, display a clear coverage limitation and direct users to the official source. For Yonkers, read-only parcel verification through Westchester County GIS layer 483 is implemented but must pass live Vercel checks before being marked connected. The City complaint/violation history remains portal-linked only until a documented public address-query API or complete supported export is verified.
 
 ## 5. Technical architecture
 

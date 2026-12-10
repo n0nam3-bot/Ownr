@@ -25,4 +25,4 @@
 - `operations/LAST_DELIVERY.json` — latest delivery manifest and verification evidence.
 
 
-Product priority: focused building-address lookup and renter housing history. Address suggestions cover NYC, Yonkers, and New Jersey; live condition-record connectors currently cover NYC HPD/DOB only. Keep complaints, violations, dates and source provenance ahead of ownership networks. See `DESIGN.md` and `docs/product/ROADMAP.md`.
+Product priority: focused building-address lookup and renter housing history. Address suggestions cover NYC, Yonkers, and New Jersey; live condition records cover NYC HPD/DOB, while Yonkers has a read-only Westchester County parcel lookup and official City record links. New Jersey condition records are not connected. Keep complaints, violations, dates and source provenance ahead of ownership networks. See `DESIGN.md` and `docs/product/ROADMAP.md`.

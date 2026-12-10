@@ -17,7 +17,7 @@ type SearchFormProps = {
 const regionOptions: { value: SearchRegion; label: string }[] = [
   { value: "all", label: "Automatic area detection" },
   { value: "nyc", label: "New York City · HPD/DOB records" },
-  { value: "yonkers", label: "Yonkers · address lookup only" },
+  { value: "yonkers", label: "Yonkers · parcel lookup + city portal" },
   { value: "new_jersey", label: "New Jersey · address lookup only" },
 ];
 

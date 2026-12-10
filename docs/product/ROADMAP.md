@@ -47,7 +47,11 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Evaluate a dedicated or self-hosted Photon service before sustained/high-volume use; public demo service has no availability guarantee.
 
 ## Phase 2 — Expand regional housing-history coverage
-- [ ] Build Yonkers building violations and assessment lookups, preserving the city's data-delay disclosures.
+- [x] Implement read-only Yonkers address-to-parcel matching through Westchester County GIS layer 483; return parcel ID, situs address, municipality, ZIP, and supported property class only.
+- [x] Add official Yonkers CitySquared Building Violations Registry, Housing & Buildings, complaint intake, and assessment viewer links with the City's weekly / 21-business-day delay disclosure.
+- [ ] Verify live Yonkers parcel queries on Vercel and confirm representative addresses, parcel identifiers, error handling, and caching.
+- [ ] Obtain a documented public address-query API or supported complete export for Yonkers City complaints/violations before attempting in-app history integration. Do not scrape/reverse-engineer CitySquared.
+- [ ] Add Yonkers complaint and violation history as separate record cards only after source schema, status semantics, refresh cadence, and matching identifiers are validated.
 - [ ] Build New Jersey housing/building enforcement integrations by municipality and county where sources permit.
 - [ ] Add a regional coverage matrix so visitors can see which datasets are available for each address.
 - [ ] Add source update dates, ingestion health, and history completeness indicators for every jurisdiction.

@@ -26,9 +26,9 @@ The primary task is address search. The primary result content is building compl
 ## Homepage and search
 
 1. The homepage has one task: search a building address. Do not add promotional sections, feature grids, testimonials, repeated pricing/access claims, or unrelated explanatory copy.
-2. Address suggestions cover New York City, Yonkers, and New Jersey. Address matching is not the same as housing-condition record coverage.
+2. Address suggestions cover New York City, Yonkers, and New Jersey. Yonkers address search also verifies parcel attributes against Westchester County GIS. Address matching is not the same as housing-condition record coverage.
 3. The area selector filters suggestions to the selected jurisdiction. Automatic mode infers the area from a complete address where possible.
-4. NYC HPD and DOB are the only connected live building-condition sources. Yonkers and New Jersey address suggestions may resolve a location, but their condition records must be clearly marked as not connected until verified integrations exist.
+4. NYC HPD and DOB are the connected live building-condition sources. Yonkers has an on-demand Westchester County parcel lookup and links to CitySquared/Housing & Buildings; City complaints/violations remain portal-linked only until a documented address-level feed or supported export is verified. New Jersey address suggestions may resolve a location, but condition records are not connected.
 5. Debounce address suggestions, cancel stale requests, support keyboard selection, show loading state immediately during debounce and fetch, and preserve manual address entry when geocoding is unavailable.
 6. Prevent duplicate search submission with a synchronous submission lock, disabled submit button, and visible loading indicator.
 7. Keep the user-entered address editable on the results page.

@@ -22,6 +22,8 @@ export const jurisdictionPolicies: Record<JurisdictionId, {
     ],
     geographicCaveats: [
       "The Building Violations Registry is usually updated weekly; inspection data may take up to 21 business days to appear.",
+      "Westchester County parcel boundaries and attributes are for general reference, may contain discrepancies, and are not a survey or definitive municipal tax map.",
+      "Yonkers accepts housing complaints through its official intake form, but the intake form is not a public searchable complaint-history dataset.",
     ],
   },
   new_jersey: {

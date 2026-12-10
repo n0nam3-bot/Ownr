@@ -4,11 +4,11 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Current release:** `0.8.0-dob-date-normalization-and-record-cards`
+**Current release:** `0.9.0-yonkers-parcel-address-lookup`
 **Product rule:** Public renter research, without account or paywall. Complaints and violations are the primary feature; ownership research follows later.
 
 
-## Current implemented work — 0.8.0
+## Current implemented work — 0.9.0
 
 - Corrected borough filtering and display to use HPD's documented numeric `boroid` (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island). The HPD text borough code is also normalized when it contains `1`–`5`; generic `NEW YORK` no longer becomes Manhattan unless a validated Manhattan ZIP or borough ID supports that label. Direct complaint/violation fallback follows the same rules.
 - Photon address suggestions continue to prioritize explicit borough/district/county before generic postal city and validated NYC ZIP fallback. Nassau County 110xx ZIPs are not treated wholesale as Queens.
@@ -20,18 +20,18 @@
 - A serious safety/rent-impairing flag is explained as an HPD source designation, not proof of the present physical condition or standalone permission to withhold rent.
 - Complaints remain separate from formal violations; open/closed states refer to agency records, not a fresh inspection today. Missing descriptions do not receive invented Class C deadlines.
 - Added regression coverage for HPD numeric borough IDs, Bronx ZIP fallback, ambiguous `NEW YORK` labels, direct complaint/violation matching, Class I and Class C explanations, known status codes, and plain-language record rendering.
-- Address suggestions cover NYC, Yonkers, and New Jersey. Live housing-condition records remain NYC HPD/DOB only; Yonkers and NJ condition connectors are not implemented.
-- Full Next.js typecheck/build, live public-source requests, and deployed browser verification remain pending Vercel deployment; do not claim these were verified by the sandbox.
+- Added a read-only address-to-parcel lookup for Yonkers using Westchester County GIS Yonkers Tax Parcels layer 483. It returns parcel number, situs address, municipality, ZIP, and known property-class labels; owner-name and owner-address fields are excluded. The connector remains `in_progress` pending live Vercel verification.
+- A full Next.js typecheck/build, live Westchester ArcGIS request from Vercel, and deployed browser verification remain outstanding. The sandbox could not independently reach the live GIS query endpoint; do not claim the parcel connector is production-verified until a representative Yonkers address is tested on the deployed site.
 
 ## Current product state
 
 Ownr is a free renter-focused public building-record lookup. Visitors need no account and do not pay for searches or reports. The main job is to help a renter understand a building's complaints and violations before deciding whether to move in; ownership, LLC/entity networks, deeds, portfolio maps, and monitoring remain deferred.
 
-The owner reports that Ownr is live at https://own-r.vercel.app. The code has address suggestions across NYC, Yonkers, and New Jersey. Live condition records are NYC HPD and DOB only; Yonkers and NJ condition connectors are not yet connected. The current visitor search has Bronx-aware address labels, plain-language records, consistent MM/DD/YYYY dates, and two full-width DOB record cards. DOB complaints are separate from the combined civil-penalty/safety-violation/OATH-ECB enforcement list; both are newest first, with source descriptions and details visible inline. Long methodology notes remain collapsed. This session did not independently verify a production browser search, live Photon response, or current deployment commit.
+The owner reports that Ownr is live at https://own-r.vercel.app. Address suggestions cover NYC, Yonkers, and New Jersey. Live building-condition records are NYC HPD/DOB. Yonkers now has an on-demand Westchester County parcel lookup and direct links to the official CitySquared Building Violations Registry, Housing & Buildings, the new-complaint intake form, and the assessment viewer. Full address-level Yonkers complaint/violation history is not yet integrated because a documented public query API or complete supported data export has not been verified. New Jersey condition records are not connected. The current visitor search has Bronx-aware address labels, plain-language records, consistent MM/DD/YYYY dates, and two full-width DOB record cards. DOB complaints are separate from the combined civil-penalty/safety-violation/OATH-ECB enforcement list; both are newest first, with source descriptions and details visible inline. Long methodology notes remain collapsed. This session did not independently verify a production browser search, live Photon response, or current deployment commit.
 
 ## Repository continuity and base
 
-- The latest owner-confirmed development snapshot available in this sandbox is the `0.7.2` source state. It was reconstructed from the prior bootstrap and successful delivery archives.
+- The latest owner-confirmed source snapshot available in this sandbox is the `0.8.0` DOB date-normalization and record-card state. The Yonkers 0.9.0 work was applied on top of that snapshot. A fresh clone of the current remote `main` was not available in this session.
 - A fresh Git clone/full `main` SHA could not be independently retrieved in this session. `base_sha` is therefore null in the delivery manifest; the SHA is informational only and never an import gate.
 - Always start future work from the newest owner-confirmed `main` state. If Git transport is unavailable, use the latest known delivery state and be explicit about that limitation; never ask the owner to upload a ZIP.
 - The owner works through GitHub's mobile/web file upload flow. Ordinary delta ZIPs go into `uploads/` and are imported by the installed `.github/workflows/import-zip.yml`.
@@ -117,6 +117,15 @@ See `docs/operations/LAST_DELIVERY.json` for the exact archive manifest and chec
 - Preserve `uploads/.gitkeep` and the installed import workflow. Never include `.github/workflows/` in an ordinary update ZIP.
 - Owner works through GitHub's phone/web interface. Provide concise steps only when the owner needs to act.
 
+
+## Yonkers parcel verification — 0.9.0
+
+- Added `src/lib/jurisdictions/yonkers/parcels.mjs`, a read-only, address-based lookup against Westchester County GIS Municipal Tax Parcels, Yonkers layer 483. The query returns parcel number, situs address, municipality, ZIP, and property-class code only; owner-name and owner-address fields are intentionally excluded from the renter search.
+- The code translates New York property class `411` to “Apartments” using the NYS Department of Taxation and Finance reference. Unknown codes remain untranslated. Property class is an assessment category, not an inspection, apartment count, occupancy, or safety finding.
+- The search results link to the City's CitySquared Building Violations Registry, Housing & Buildings, complaint-intake form, and Online Property Viewer. The complaint form is explicitly labeled as a way to file a new complaint, not retrieve past complaints.
+- Yonkers has no inline complaint/violation history yet. The City links its public Building Violations Registry to CitySquared; the portal is usually updated weekly and inspection data may take up to 21 business days. No documented public address-query API or complete supported export has been verified. Do not scrape or reverse-engineer private portal endpoints.
+- Health metadata separates Yonkers parcel lookup from live condition-record coverage. Do not mark Yonkers as a live condition-record jurisdiction.
+- Regression tests cover address parsing, safe SQL filtering, parcel field minimization, class 411 translation, no-match/error handling, portal-only limitations, search routing, and health metadata.
 
 ## DOB record cards and date normalization — 0.8.0
 

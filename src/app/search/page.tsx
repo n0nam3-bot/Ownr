@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { NycHpdProperty } from "@/lib/jurisdictions/nyc/hpd.mjs";
 import { explainHpdComplaintStatus, explainHpdCurrentStatus, explainHpdRentImpairing, explainHpdViolationClass, humanizeAgencyText, simplifyDobRecordStatus, summarizeHpdComplaintCategory, summarizeHpdViolation } from "@/lib/jurisdictions/nyc/plain-language.mjs";
 import type { NycDobSearchResult } from "@/lib/jurisdictions/nyc/dob.mjs";
+import type { searchYonkersParcelAddress } from "@/lib/jurisdictions/yonkers/parcels.mjs";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -65,9 +66,16 @@ function displayBorough(value: string | null | undefined) {
   return labels[key] ?? (value ? displayStreetAddress(value) : "Borough not confirmed");
 }
 
-function propertyLocationText(property: NycHpdProperty) {
-  const borough = displayBorough(property.borough);
+type SearchResultAddress = {
+  address: string;
+  borough?: string | null;
+  zip?: string | null;
+};
+
+function propertyLocationText(property: SearchResultAddress, region: SearchRegion) {
   const postcode = property.zip ? ` ${property.zip}` : "";
+  if (region === "yonkers") return `Yonkers, NY${postcode}`;
+  const borough = displayBorough(property.borough);
   return borough === "Borough not confirmed"
     ? `New York City · borough not confirmed${postcode}`
     : `${borough}, NY${postcode}`;
@@ -183,6 +191,66 @@ function ConditionRow({
 
 type HpdComplaintGroup = ReturnType<typeof groupComplaintProblems>[number];
 
+type YonkersParcelResult = Extract<Awaited<ReturnType<typeof searchYonkersParcelAddress>>, { status: "partial" }>;
+
+function describeYonkersClass(parcel: YonkersParcelResult["results"][number]) {
+  if (parcel.propertyClassLabel && parcel.propertyClass) return `${parcel.propertyClassLabel} · class ${parcel.propertyClass}`;
+  return parcel.propertyClass ? `Class code ${parcel.propertyClass}` : "Not provided";
+}
+
+function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
+  return (
+    <div className="yonkers-search-results">
+      <section className="live-search-status">
+        <div><CheckCircle2 size={17} /> Yonkers parcel lookup checked</div>
+        <p>Westchester County matched this address to {result.results.length} tax parcel{result.results.length === 1 ? "" : "s"}. This verifies the parcel reference, not the building's condition history.</p>
+      </section>
+
+      <section className="property-result-card yonkers-parcel-card" aria-label="Yonkers parcel information">
+        <div className="property-result-topline">
+          <span className="property-source-tag"><Database size={13} /> Westchester County parcel record</span>
+          <span className="property-borough"><MapPin size={13} /> Yonkers, NY</span>
+        </div>
+        {result.results.map((parcel) => (
+          <article className="yonkers-parcel-item" key={parcel.id}>
+            <div className="property-result-heading">
+              <div>
+                <h2>{displayStreetAddress(parcel.address)}</h2>
+                <p>{[parcel.city, "NY", parcel.zip].filter(Boolean).join(" ")}</p>
+              </div>
+            </div>
+            <div className="property-facts-grid yonkers-parcel-facts">
+              <div><span>Tax parcel number</span><strong>{parcel.parcelId}</strong></div>
+              {parcel.propertyClass && <div><span>Property assessment category</span><strong>{describeYonkersClass(parcel)}</strong></div>}
+              <div><span>Municipality</span><strong>{parcel.municipality}</strong></div>
+              {parcel.apartment && <div><span>Unit / apartment</span><strong>{parcel.apartment}</strong></div>}
+            </div>
+          </article>
+        ))}
+        {result.truncated && <p className="dob-results-limit-note">The parcel service returned its result limit. More than one parcel may be associated with this address.</p>}
+        <p className="evidence-caveat">County parcel information is for general reference. Parcel boundaries and attributes are not a survey, deed, or title determination.</p>
+        <div className="yonkers-source-actions"><SourceLink href={result.sourceLinks.parcelMap}>Westchester County parcel map</SourceLink><SourceLink href={result.sourceLinks.propertyViewer}>Yonkers property assessment viewer</SourceLink><SourceLink href={result.sourceLinks.propertyClassGuide}>How New York property classes work</SourceLink></div>
+      </section>
+
+      <section className="yonkers-condition-access" aria-label="Yonkers building-condition records">
+        <div className="result-subsection-heading"><h3>Building complaints and violations</h3></div>
+        <p>The City publishes building complaints and violations through CitySquared. Ownr cannot yet retrieve the full address history directly, so these records open in the City's system.</p>
+        <div className="yonkers-source-actions">
+          <SourceLink href={result.sourceLinks.citySquared}>Open CitySquared building records</SourceLink>
+          <SourceLink href={result.sourceLinks.violationsRegistry}>Registry information and update notes</SourceLink>
+          <SourceLink href={result.sourceLinks.housingComplaintForm}>File a new housing complaint</SourceLink>
+        </div>
+        <p className="evidence-caveat">The City says its registry is usually updated weekly; inspection details may take up to 21 business days to appear. No records displayed in Ownr does not mean the building has no history.</p>
+        <details className="plain-language-key">
+          <summary>Why these records open on the City's website</summary>
+          <p>Yonkers publishes its Building Violations Registry through CitySquared, but a documented public data endpoint for address-by-address history could not be verified. Ownr links to the official system rather than copying incomplete or outdated lists into a property report.</p>
+          <SourceLink href={result.sourceLinks.housingBuildings}>Yonkers Housing &amp; Buildings department</SourceLink>
+        </details>
+      </section>
+    </div>
+  );
+}
+
 function HpdViolationRow({ violation }: { violation: NycHpdProperty["violations"][number] }) {
   const title = violation.classCode ? `Housing-code violation — Class ${violation.classCode}` : "Housing-code violation";
   const status = violation.status === "Open"
@@ -248,7 +316,7 @@ function PropertyResult({
       <div className="property-result-heading">
         <div>
           <h2>{displayStreetAddress(property.address)}</h2>
-          <p>{propertyLocationText(property)}</p>
+          <p>{propertyLocationText(property, "nyc")}</p>
         </div>
       </div>
 
@@ -724,13 +792,15 @@ export default async function SearchPage({
           <div className="search-page-heading">
             <div className="search-page-heading-copy">
               <p className="plain-label">{regionLabels[region]}</p>
-              <h1>{query ? `Records for ${properties.length === 1 ? `${displayStreetAddress(properties[0].address)}, ${propertyLocationText(properties[0])}` : query}` : "Search a building"}</h1>
+              <h1>{query ? `Records for ${properties.length === 1 ? `${displayStreetAddress(properties[0].address)}, ${propertyLocationText(properties[0], region)}` : query}` : "Search a building"}</h1>
               <p>{region === "nyc" || region === "all"
                 ? "Review NYC housing complaints, code violations, and Department of Buildings records."
-                : `The address is in ${regionLabels[region]}. Ownr address matching is available, but building-condition records for this area are not connected yet.`}</p>
+                : region === "yonkers"
+                  ? "Verify a Westchester County parcel and open the official Yonkers building-record system."
+                  : "Address suggestions are available; New Jersey building-condition records are not connected yet."}</p>
             </div>
             <span className={`coverage-stamp${region === "nyc" || region === "all" ? " is-live" : " is-pending"}`}>
-              {region === "nyc" || region === "all" ? "NYC records connected" : "Address located · records pending"}
+              {region === "nyc" || region === "all" ? "NYC records connected" : region === "yonkers" ? "Yonkers parcel lookup" : "Address located · records pending"}
             </span>
           </div>
           <div className="search-again-panel">
@@ -742,7 +812,11 @@ export default async function SearchPage({
           {!query && (
             <section className="no-property-results">
               <h2>Enter an address to review its public record.</h2>
-              <p>Use the search field above. Include the borough or ZIP code when possible. The lookup checks HPD housing-condition records and supplemental DOB records where the property can be matched reliably.</p>
+              <p>{region === "yonkers"
+              ? "Enter a Yonkers street address to verify its Westchester County parcel and open the City's building-record sources."
+              : region === "new_jersey"
+                ? "Enter a New Jersey address to locate it. Building-condition record connections are still being developed."
+                : "Enter a street address. NYC searches check HPD housing conditions and DOB building records; Yonkers checks county parcels and links to City records."}</p>
             </section>
           )}
 
@@ -751,7 +825,22 @@ export default async function SearchPage({
           )}
 
           {result?.status === "invalid_query" && (
-            <UnavailableMessage message={result.message ?? "Enter a NYC street address with a house number and street name."} sourceLinks={{ "HPD building index": "https://data.cityofnewyork.us/d/kj4p-ruqc", hpdOnline: "https://hpdonline.nyc.gov/hpdonline/" }} />
+            <UnavailableMessage
+              message={result.message ?? "Enter a street address with a house number and street name."}
+              sourceLinks={region === "yonkers" ? result.sourceLinks : { "HPD building index": "https://data.cityofnewyork.us/d/kj4p-ruqc", "HPD Online": "https://hpdonline.nyc.gov/hpdonline/" }}
+            />
+          )}
+
+          {result?.status === "partial" && region === "yonkers" && (
+            <YonkersParcelResults result={result} />
+          )}
+
+          {result?.status === "not_found" && region === "yonkers" && (
+            <UnavailableMessage message="No matching Yonkers parcel was returned for this address. Check the house number and street spelling, or use the City's property viewer directly." sourceLinks={result.sourceLinks} />
+          )}
+
+          {result?.status === "source_unavailable" && region === "yonkers" && (
+            <UnavailableMessage message={result.message ?? "The county parcel service is temporarily unavailable."} sourceLinks={result.sourceLinks} />
           )}
 
           {result?.status === "success" && (
@@ -764,7 +853,7 @@ export default async function SearchPage({
               {result.message && (
                 <section className="region-coverage-notice">
                   <div><CircleAlert size={17} /> Partial regional coverage</div>
-                  <p>{result.message} Only NYC is currently connected to live search. Yonkers and New Jersey are still in development.</p>
+                  <p>{result.message} NYC has live HPD/DOB condition records. Yonkers has county parcel verification and official City record links; New Jersey condition records are still in development.</p>
                 </section>
               )}
 

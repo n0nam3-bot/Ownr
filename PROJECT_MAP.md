@@ -61,3 +61,11 @@ The GitHub import workflow is installed at `.github/workflows/import-zip.yml`; o
 - `src/lib/date-format.mjs` normalizes agency date formats to `MM/DD/YYYY` and provides the same parsed date for newest-first sorting.
 - `src/app/search/page.tsx` renders DOB complaints in one full-width card and all DOB enforcement records in a second full-width card; source descriptions and record details remain visible inline.
 - `tests/date-format.test.mjs`, `tests/nyc-dob.test.mjs`, and `tests/dob-presentation.test.mjs` cover format variants, ordering, card grouping, and inline source information.
+
+
+### Yonkers parcel lookup
+- `src/lib/jurisdictions/yonkers/parcels.mjs` — normalizes Yonkers street addresses and queries Westchester County GIS Yonkers Tax Parcels layer 483. Requests only renter-relevant parcel fields; owner-name/address fields are excluded.
+- `src/lib/jurisdictions/yonkers/parcels.d.mts` — TypeScript declarations for the read-only parcel connector.
+- `src/lib/jurisdictions/yonkers/README.md` — source limitations, safe integration rules, class translation, and official portal links.
+- `src/app/search/page.tsx` — displays verified parcel matches, supported class labels, CitySquared/registry links, assessment viewer, and complaint intake; clearly states that City complaint/violation history is not yet integrated.
+- `tests/yonkers-parcels.test.mjs` — address parsing, safe ArcGIS filters, field minimization, class translation, empty/failure responses, and coverage disclosures.

@@ -23,7 +23,7 @@ export const jurisdictions: Jurisdiction[] = [
     shortName: "Yonkers",
     region: "Westchester County, New York",
     coverageNote:
-      "Address autocomplete is available. Assessment rolls, the property viewer, building violations, and county land-record sources are catalogued; live building-condition search is not yet connected.",
+      "A live read-only address lookup against Westchester County's Yonkers parcel layer can verify the property and return its parcel identifier. Full complaint and violation histories remain in the City's CitySquared/Housing & Buildings systems; Ownr links to those official portals because a documented public address-query API has not been verified. The City says its violations registry is usually updated weekly and inspection data may take up to 21 business days.",
   },
   {
     id: "new_jersey",

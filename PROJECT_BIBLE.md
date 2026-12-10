@@ -22,8 +22,8 @@
 
 ## Address discovery and geographic coverage
 
-- Photon/OpenStreetMap address autocomplete supports New York City, Yonkers, and New Jersey; this only resolves candidate addresses and does not mean condition records are connected.
-- NYC HPD and DOB are the only current building-condition search connectors. Yonkers and NJ must remain visibly marked as address-lookup-only until actual condition-record connectors pass live verification.
+- Photon/OpenStreetMap address autocomplete supports New York City, Yonkers, and New Jersey. Yonkers additionally has an on-demand, read-only Westchester County parcel/address lookup; this is parcel verification, not housing-condition history.
+- NYC HPD and DOB are the current live building-condition search connectors. Yonkers has a Westchester County parcel lookup and links to official City records, but its City complaints/violations history is not integrated into Ownr. New Jersey remains address-lookup-only until condition-record connectors are verified.
 - Suggestions are best-effort, limited to building-address results, debounced, cancellable, cached, filterable by the selected jurisdiction, and attributed to OpenStreetMap. Show loading during the debounce and fetch; do not flash a false no-results state before the request completes. Manual entry must remain available.
 - The public Photon demo server has no availability guarantee and is for occasional use. Evaluate a dedicated geocoding service or self-hosting before high-volume production use.
 
@@ -52,7 +52,7 @@
 
 ## Current product boundary
 
-The current code provides address autocomplete for NYC, Yonkers, and New Jersey, plus live, read-only NYC HPD and supplemental DOB renter searches. Address matching starts with Buildings Subject to HPD Jurisdiction (`kj4p-ruqc`) and retrieves housing-code violations (`wvxf-dwi5`) plus complaint problems (`ygpa-z7cr`) by HPD Building ID. If the monthly building index misses the address or is unavailable, Ownr also searches the two daily condition datasets directly by street address. The result leads with open violations, Class B/C hazard counts, open HPD Rent-Impairing flags, distinct complaint IDs, individual problem rows, dates, source links, source status, and query-cap notices. The renter-search path intentionally does not query registration contacts or owner data; ownership and portfolio research are deferred. DOB complaint reports, BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses are shown as distinct agency records, with their own status meanings and possible dataset overlap. DOB complaints, older violations, and safety violations use subject-building addresses where published; ECB summonses are matched only through an HPD-linked BIN because respondent addresses identify cited parties, not necessarily the property. HPD's building index is broader than multiple-dwelling registrations but is not a directory of every NYC building. Yonkers and New Jersey condition-record connectors are not active; their geocoded addresses must display an explicit not-connected state. No fabricated property results are allowed.
+The current code provides address autocomplete for NYC, Yonkers, and New Jersey, live read-only NYC HPD/DOB renter searches, and a read-only Westchester County parcel lookup for Yonkers. Yonkers lookup uses Westchester County GIS layer 483 and omits owner-name/address fields. Address matching starts with Buildings Subject to HPD Jurisdiction (`kj4p-ruqc`) and retrieves housing-code violations (`wvxf-dwi5`) plus complaint problems (`ygpa-z7cr`) by HPD Building ID. If the monthly building index misses the address or is unavailable, Ownr also searches the two daily condition datasets directly by street address. The result leads with open violations, Class B/C hazard counts, open HPD Rent-Impairing flags, distinct complaint IDs, individual problem rows, dates, source links, source status, and query-cap notices. The renter-search path intentionally does not query registration contacts or owner data; ownership and portfolio research are deferred. DOB complaint reports, BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses are shown as distinct agency records, with their own status meanings and possible dataset overlap. DOB complaints, older violations, and safety violations use subject-building addresses where published; ECB summonses are matched only through an HPD-linked BIN because respondent addresses identify cited parties, not necessarily the property. HPD's building index is broader than multiple-dwelling registrations but is not a directory of every NYC building. Yonkers parcel matching is active in code but remains `in_progress` pending live Vercel verification. Yonkers City complaint/violation histories remain portal-only because no documented public address-query API has been verified. New Jersey condition-record search is not connected. No fabricated property results are allowed.
 
 ## TypeScript build correction — 0.5.1
 
@@ -71,7 +71,7 @@ The current code provides address autocomplete for NYC, Yonkers, and New Jersey,
 
 ## Visual design contract
 
-Read `DESIGN.md` before changing any visitor-facing interface. Ownr uses a compact, utility-first public-record interface: white/neutral surfaces, a restrained archival-blue accent, compact sans-serif typography, plain record rows, fine separators, and understated controls. Address search and source-backed housing-condition records take visual priority. Avoid gradients, glowing decorations, generic feature-card grids, numbered feature tiles, excessive shadows/rounding, all-caps micro-labels, and decorative animations. Preserve every route, data call, query parameter, record field, source link, and interactive control during redesigns. Address autocomplete is selectable for NYC, Yonkers, and New Jersey. Keep the distinction between address matching and condition-record coverage explicit: only NYC HPD/DOB condition records are currently connected.
+Read `DESIGN.md` before changing any visitor-facing interface. Ownr uses a compact, utility-first public-record interface: white/neutral surfaces, a restrained archival-blue accent, compact sans-serif typography, plain record rows, fine separators, and understated controls. Address search and source-backed housing-condition records take visual priority. Avoid gradients, glowing decorations, generic feature-card grids, numbered feature tiles, excessive shadows/rounding, all-caps micro-labels, and decorative animations. Preserve every route, data call, query parameter, record field, source link, and interactive control during redesigns. Address autocomplete is selectable for NYC, Yonkers, and New Jersey. Keep coverage distinctions explicit: NYC has live HPD/DOB condition records; Yonkers has county parcel lookup and links to CitySquared/City records but no inline complaint/violation history; New Jersey has address autocomplete only.
 
 
 ## Plain-language trust contract
@@ -83,7 +83,7 @@ Ownr serves renters, not code-enforcement professionals. Present the practical m
 Display NYC borough names as Bronx, Brooklyn, Manhattan, Queens, and Staten Island. Do not repeat a generic “New York, NY” postal locality as the city for a Bronx address. Use HPD numeric `boroid` first (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island), then specific district/borough/county values; use ZIP inference only as a fallback and exclude out-of-city ZIP ranges.
 
 
-## Current release — 0.8.0
+## Current release — 0.9.0
 
 - Corrected HPD building and violation search to filter and display by its documented numeric borough ID: 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island. If the source only supplies generic `NEW YORK` text, use a validated ZIP or leave the borough unconfirmed rather than guess Manhattan. Photon still uses explicit district/county before generic postal city and ZIP fallback.
 - Present HPD and DOB records in plain language, with the available original agency descriptions and relevant record details visible inline. Do not hide a description behind a disclosure.
@@ -104,3 +104,13 @@ Display NYC borough names as Bronx, Brooklyn, Manhattan, Queens, and Staten Isla
 - Show all available source descriptions, status fields, and relevant dates directly in each record. Do not require a click to reveal the original agency description.
 - Condense repeated agency boilerplate into the card-level note. Keep each distinct source event and its actual description.
 - Collapse long methodology and source caveats under `About these records and sources`, not the actual records.
+
+
+### Yonkers parcel lookup — 0.9.0
+
+- `src/lib/jurisdictions/yonkers/parcels.mjs` performs read-only address matching against Westchester County's dedicated Yonkers Tax Parcels feature layer (layer 483). It returns parcel number, situs address, municipality, ZIP, and property class only; owner name/address are excluded from the query and output.
+- Assessment class `411` is translated to “Apartments” using the New York State Department of Taxation and Finance property-class reference. Unknown codes remain codes; never guess a description.
+- Parcel information is for general reference, not a survey, deed/title determination, building inspection, or safety assessment.
+- The official Yonkers Building Violations Registry links to the CitySquared dashboard. The City says registry updates are usually weekly and inspection information may take up to 21 business days. A documented public address-query API for the complete CitySquared complaint/violation history has not been verified.
+- Ownr shows portal links rather than fabricated or scraped data. The complaint intake form is clearly labeled as filing a new complaint, not searching complaint history.
+- Health metadata distinguishes `parcelLookupJurisdictions: ["yonkers"]` from `liveConditionRecordJurisdictions: ["nyc"]`. The parcel source stays `in_progress` until real Vercel queries are verified.

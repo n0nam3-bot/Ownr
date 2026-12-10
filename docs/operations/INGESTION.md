@@ -1,6 +1,6 @@
 # Data Ingestion Operations
 
-The NYC HPD and DOB address connectors are implemented as live read-only queries. They are not bulk ingestion jobs and do not persist source payloads or normalized records into Neon. Yonkers and New Jersey ingestion connectors are not active.
+The NYC HPD and DOB address connectors are implemented as live read-only queries. The Yonkers Westchester County parcel connector is implemented as a read-only address lookup. None of these are bulk ingestion jobs, and they do not persist source payloads or normalized records into Neon. Yonkers City complaint/violation history and New Jersey condition-record connectors are not active.
 
 ## Current NYC HPD read-only lookup
 
@@ -47,3 +47,12 @@ Do not mark the DOB source `connected` until live Vercel searches confirm addres
 - For DOB Complaints Received, older DOB Violations, and DOB Safety Violations, use the subject-building address fields published by each source and include HPD-linked BIN values when available.
 - For DOB ECB Violations, query only by HPD-linked subject-building BIN. `respondent_house_number`, `respondent_street`, and related respondent fields identify a cited party and must not be treated as the subject property's address. If no BIN is available, mark ECB as `not_searched` and disclose the reason.
 - Preserve ECB status, hearing date, service date, severity, and violation type. Do not convert ECB status into HPD's open/closed vocabulary.
+
+
+## Yonkers parcel read-only lookup
+
+`src/lib/jurisdictions/yonkers/parcels.mjs` queries Westchester County GIS Municipal Tax Parcels, Yonkers layer 483. It returns parcel identifiers, situs address, municipality, ZIP, and supported property class information. `OWNERNAME` and `OWNERADDRESS` are excluded from the requested fields. The connector caches for 15 minutes, times out after 12 seconds, and returns at most 20 matching rows; a reached cap is disclosed.
+
+The Yonkers Building Violations Registry is linked through CitySquared. The City says the portal is usually updated weekly and inspection data may take up to 21 business days to appear. Ownr has not verified a documented public address-query API or complete supported export for the portal, so City complaints and violations are not imported into the visitor property profile. The official complaint form is intake only. Do not scrape the portal or reverse-engineer private endpoints.
+
+Property assessment class `411` is displayed as “Apartments” based on the NYS Tax Department code reference. Unknown codes are not translated. This classification is not a count of units, a building inspection, or a safety finding. The parcel connector remains `in_progress` until live Vercel requests are verified.

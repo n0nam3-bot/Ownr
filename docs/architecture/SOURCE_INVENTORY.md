@@ -1,6 +1,6 @@
 # Source Inventory
 
-The machine-readable inventory lives in `data/sources/catalog.json`. Address autocomplete code is implemented through Photon/OpenStreetMap for NYC, Yonkers, and New Jersey and remains `in_progress` until live Vercel requests are verified; this is geocoding only, not a housing-condition connector. NYC HPD and DOB have on-demand renter-first lookup code and remain `in_progress` pending live Vercel verification. Bulk ingestion and persistent snapshots are not active.
+The machine-readable inventory lives in `data/sources/catalog.json`. Address autocomplete code is implemented through Photon/OpenStreetMap for NYC, Yonkers, and New Jersey and remains `in_progress` until live Vercel requests are verified; this is geocoding only, not a housing-condition connector. NYC HPD and DOB have on-demand renter-first lookup code and remain `in_progress` pending live Vercel verification. Yonkers has an on-demand Westchester County parcel lookup in code, also `in_progress` pending live Vercel verification; Yonkers City building-condition history remains portal-linked only. Bulk ingestion and persistent snapshots are not active.
 
 | Jurisdiction | Source | Data families | Material limitation |
 |---|---|---|---|
@@ -14,8 +14,11 @@ The machine-readable inventory lives in `data/sources/catalog.json`. Address aut
 | NJ | NJGIN Parcels and MOD-IV | Parcel GIS and property tax-list attributes | Owner names are redacted from hosted datasets/services under Daniel's Law; county data may not edge-match. |
 | NJ | NJ Property Explorer | Parcel locator | Do not promise owner-name lookup where redacted. |
 | NJ | NJ Business Records | LLC/corporate records | Entity records do not establish ownership of a parcel by themselves. |
-| Yonkers | Assessment Rolls / Online Property Viewer | Assessment, property inventory, photos | Assessment data is not a deed/title record. |
-| Yonkers | Building Violations Registry | Code enforcement | City says weekly updates; inspection data may take up to 21 business days. |
+| Yonkers | Westchester County GIS — Yonkers Parcels layer 483 | Address-to-parcel lookup, parcel number, situs address, ZIP, property class | Read-only connector is implemented but remains `in_progress` until Vercel queries are verified. Owner fields are excluded. Parcel data is general reference, not a survey/title/safety record. |
+| Yonkers | Building Violations Registry / CitySquared | Building code enforcement and public dashboard | Official portal link only; no documented public address-query API or complete supported export has been verified. City says weekly updates; inspection data may take up to 21 business days. |
+| Yonkers | Housing & Buildings complaint intake | New complaint submission | Intake form only, not a historical complaint search. |
+| Yonkers | Assessment Rolls / Online Property Viewer | Assessment, property inventory, photos | Official source link; assessment data is not a deed/title or condition record. |
+| NY State · NYC + Yonkers | NYS Department of Taxation and Finance | Property classification code reference | Ownr translates only code 411 to Apartments; unknown codes are not guessed. A property class is not a unit count or safety finding. |
 | Yonkers | Westchester Records Online | County land records | Registration may be required for document images. |
 
 ## NYC HPD connector implementation notes
@@ -27,6 +30,17 @@ The machine-readable inventory lives in `data/sources/catalog.json`. Address aut
 - `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Connector status remains `in_progress` until live Vercel end-to-end requests and freshness behavior are verified.
 
+## Yonkers parcel lookup implementation notes
+
+- Code: `src/lib/jurisdictions/yonkers/parcels.mjs`; type declarations: `parcels.d.mts`.
+- Queries Westchester County GIS Municipal Tax Parcels, Yonkers layer 483, using a safely quoted address filter against `PROPADDRESS`; common street suffix variants are supported. The layer is a public ArcGIS feature layer with query capability.
+- Requests only `SBL`, `PRINTKEY`, `SWIS`, `PROPADDRESS`, `PROPAPT`, `PROPCITY`, `PROPZIP`, `PROPERTYCLASS`, municipality/state fields and object ID. `OWNERNAME` and `OWNERADDRESS` are deliberately excluded.
+- New York property class 411 is translated to “Apartments” using the NYS Tax Department property classification reference. Unknown class codes remain codes.
+- The connector is read-only, caches requests for 15 minutes, has a 12-second timeout, and caps a lookup at 20 rows. A capped result is marked as possibly incomplete.
+- Official condition-record access: CitySquared Building Violations Registry. The City says it is usually updated weekly and inspection data can take up to 21 business days. No documented public address-query API or complete supported data export has been verified. Do not scrape or reverse engineer the portal.
+- The Housing & Buildings form is a complaint-intake channel, not a historical complaint feed.
+- Source status remains `in_progress` until live Vercel searches verify address matching, field values, service availability, and cache behavior.
+
 ## Sources to review before further connector work
 
 - NYC HPD Open Data: https://www.nyc.gov/site/hpd/about/open-data.page
@@ -37,7 +51,10 @@ The machine-readable inventory lives in `data/sources/catalog.json`. Address aut
 - NJGIN parcels: https://www.nj.gov/njgin/edata/parcels/
 - NJ business records: https://www.njportal.com/DOR/businessrecords/Default.aspx
 - Yonkers assessment viewer: https://www.yonkersny.gov/204/Assessment-Rolls-Information-Online-Prop
+- Westchester GIS Yonkers parcels layer 483: https://giswww.westchestergov.com/ArcGIS/rest/services/MunicipalTaxParcels_Query/MapServer/483
 - Yonkers violations registry: https://www.yonkersny.gov/225/Building-Violations-Registry
+- Yonkers Housing & Buildings: https://www.yonkersny.gov/235/Housing-Code-Enforcement
+- NYS property class codes: https://www.tax.ny.gov/research/property/assess/manuals/prclas.htm
 - Westchester Records Online: https://wro.westchesterclerk.com/Login/Login.aspx
 
 ## Status vocabulary

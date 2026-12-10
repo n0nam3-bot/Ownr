@@ -102,7 +102,7 @@
       "nyc",
       "yonkers"
     ],
-    "scopeLabel": "New York State \u00b7 NYC + Yonkers"
+    "scopeLabel": "New York State · NYC + Yonkers"
   },
   {
     "id": "njgin-parcels-modiv",
@@ -151,6 +151,58 @@
     "integrationStatus": "catalogued"
   },
   {
+    "id": "westchester-yonkers-parcels",
+    "jurisdiction": "yonkers",
+    "name": "Westchester County GIS — Yonkers Tax Parcels",
+    "category": "parcel_lookup",
+    "officialUrl": "https://giswww.westchestergov.com/ArcGIS/rest/services/MunicipalTaxParcels_Query/MapServer/483",
+    "access": "public_arcgis_feature_layer",
+    "refreshCadence": "County GIS service; source edit cadence is not stated in the layer metadata.",
+    "coverage": "Address-based lookup against the dedicated Yonkers municipal parcel layer. Returns parcel identifiers, situs address, city/ZIP, and property-class code where published.",
+    "limitations": [
+      "This connector verifies the parcel/address only. It does not provide housing complaints, building violations, inspection outcomes, or a present-day safety assessment.",
+      "Westchester County says parcel information is for general planning/reference use, may contain discrepancies, and must not be used as a survey or definitive tax-map substitute; authoritative approved tax maps are held by the local assessor.",
+      "Parcel data is supplied by municipalities and attributes may vary. Ownr does not display owner-name fields in this renter-focused phase.",
+      "Automated live queries and source freshness must be verified in the deployed Vercel environment before this source is marked connected."
+    ],
+    "integrationStatus": "in_progress"
+  },
+  {
+    "id": "ny-property-class-codes",
+    "jurisdiction": "yonkers",
+    "appliesTo": [
+      "nyc",
+      "yonkers"
+    ],
+    "name": "New York State Property Type Classification Codes",
+    "category": "supporting_reference",
+    "officialUrl": "https://www.tax.ny.gov/research/property/assess/manuals/prclas.htm",
+    "access": "official_reference",
+    "refreshCadence": "Reference guidance; reviewed when classification mapping changes.",
+    "coverage": "Explains statewide property assessment classes. Ownr currently translates only the verified code 411 as Apartments; unknown codes remain displayed as codes without a guessed description.",
+    "limitations": [
+      "Property class is an assessment classification, not a building inspection, unit count, occupancy determination, or safety assessment.",
+      "Municipalities may use additional local codes; check the local assessor for codes not listed in the statewide reference."
+    ],
+    "integrationStatus": "catalogued",
+    "scopeLabel": "New York State · NYC + Yonkers"
+  },
+  {
+    "id": "yonkers-housing-complaint-intake",
+    "jurisdiction": "yonkers",
+    "name": "Yonkers Housing & Buildings — Housing Complaint Intake",
+    "category": "housing_complaint_intake",
+    "officialUrl": "https://yonkers.seamlessdocs.com/ng/fa/HOUSINGCOMPLAINTFORM",
+    "access": "official_online_complaint_form",
+    "refreshCadence": "Not a public historical-data feed; this is an intake channel.",
+    "coverage": "Allows residents to submit housing complaints to the Yonkers Department of Housing and Buildings.",
+    "limitations": [
+      "This form accepts new complaints; it is not a searchable history of complaints already filed against a building.",
+      "Ownr does not submit complaints or collect visitor information on the City's behalf."
+    ],
+    "integrationStatus": "catalogued"
+  },
+  {
     "id": "yonkers-assessment-viewer",
     "jurisdiction": "yonkers",
     "name": "Yonkers Assessment Rolls and Online Property Viewer",
@@ -171,12 +223,13 @@
     "name": "Yonkers Building Violations Registry",
     "category": "building_enforcement",
     "officialUrl": "https://www.yonkersny.gov/225/Building-Violations-Registry",
-    "access": "official_public_registry",
+    "access": "official_citysquared_public_portal",
     "refreshCadence": "The City says the registry is usually updated weekly; inspection data may take up to 21 business days to appear.",
-    "coverage": "Building violations and top violators by parcel as provided through the city's public registry.",
+    "coverage": "City-published Building Violations Registry and top violators by parcel through the CitySquared public portal.",
     "limitations": [
-      "The City disclaims warranties regarding completeness and accuracy.",
-      "Inspection data may be delayed by up to 21 business days."
+      "Ownr has not verified a documented public address-query API for the full building-level complaint and violation history; this source is linked for direct lookup rather than presented as integrated records.",
+      "The City says the registry is usually updated weekly; inspection data may take up to 21 business days to appear.",
+      "The City disclaims warranties regarding completeness and accuracy of the public datasets."
     ],
     "integrationStatus": "catalogued"
   },
@@ -203,7 +256,7 @@
       "yonkers",
       "new_jersey"
     ],
-    "scopeLabel": "NYC \u00b7 Yonkers \u00b7 New Jersey",
+    "scopeLabel": "NYC · Yonkers · New Jersey",
     "name": "OpenStreetMap address data via Photon",
     "category": "address_autocomplete",
     "officialUrl": "https://github.com/komoot/photon",

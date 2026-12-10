@@ -8,14 +8,14 @@ Ownr is a building-record lookup for renters considering a property in New York 
 
 ## Current capabilities
 
-- Search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using OpenStreetMap address data through Photon. The result identifies the address area; only NYC has connected complaint/violation records at this stage.
+- Search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using OpenStreetMap address data through Photon. The result identifies the address area. NYC has live HPD/DOB condition records; Yonkers has parcel verification and City-record links; New Jersey has address matching only.
 - Manual address entry remains available if address suggestions are unavailable.
 - Live read-only NYC HPD housing complaints and violations.
 - Supplemental live read-only NYC DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
 - Results explain complaints, violations, severity classes, and agency statuses in plain language. DOB complaints appear in one card; civil penalties, safety violations, and OATH/ECB summonses appear in a second card. Available source descriptions and record details are visible inline, without an extra click.
 - Bronx addresses are labeled by borough rather than the generic postal city “New York”; HPD numeric borough IDs and explicit borough data take priority, with valid NYC ZIP codes as a fallback.
 - Dates use one `MM/DD/YYYY` format across HPD and DOB, and both DOB cards are sorted newest first. Technical source IDs, retrieval errors, and longer methodology notes are kept in collapsed source-details sections.
-- Yonkers and New Jersey address matching is available, but building-condition record connectors are not yet connected.
+- Yonkers: read-only Westchester County parcel/address lookup, including parcel number and verified assessment class labels, plus links to CitySquared, the Building Violations Registry, the property assessment viewer, and new-complaint intake. Full address-level Yonkers complaint/violation history is not yet available inside Ownr. New Jersey: address matching only; condition-record connectors are not yet connected.
 
 Address suggestions are best-effort geocoding, not verification that a building or a housing-condition record exists. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic production service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
 

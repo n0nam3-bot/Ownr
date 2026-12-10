@@ -34,3 +34,24 @@ test("every source uses a controlled integration status", () => {
     assert.ok(allowed.has(source.integrationStatus), `${source.id} has an invalid integration status`);
   }
 });
+
+
+test("Yonkers parcel data is distinguished from its building-condition sources", () => {
+  const parcel = catalog.find((item) => item.id === "westchester-yonkers-parcels");
+  const registry = catalog.find((item) => item.id === "yonkers-building-violations");
+  const intake = catalog.find((item) => item.id === "yonkers-housing-complaint-intake");
+  const classCodes = catalog.find((item) => item.id === "ny-property-class-codes");
+  assert.ok(parcel);
+  assert.equal(parcel.integrationStatus, "in_progress");
+  assert.match(parcel.officialUrl, /MapServer\/483$/);
+  assert.ok(parcel.limitations.some((item) => /does not provide housing complaints/i.test(item)));
+  assert.ok(registry);
+  assert.equal(registry.integrationStatus, "catalogued");
+  assert.ok(registry.limitations.some((item) => /documented public address-query API/i.test(item)));
+  assert.ok(intake);
+  assert.match(intake.coverage, /submit housing complaints/i);
+  assert.ok(intake.limitations.some((item) => /not a searchable history/i.test(item)));
+  assert.ok(classCodes);
+  assert.equal(classCodes.integrationStatus, "catalogued");
+  assert.match(classCodes.officialUrl, /tax\.ny\.gov/);
+});

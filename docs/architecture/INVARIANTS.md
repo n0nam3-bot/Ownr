@@ -28,3 +28,9 @@
 
 22. Display every visitor-facing date as MM/DD/YYYY. Parse source date formats explicitly and use the same calendar date for display and newest-first sorting; invalid or missing dates must be labeled rather than guessed.
 23. Display DOB complaints in one dedicated card and DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses in one enforcement card. Each card is sorted newest to oldest; do not merge distinct source events or hide descriptions behind a record-details click.
+
+
+24. A Yonkers parcel match verifies only the parcel/address association. It is not a housing complaint, violation, inspection, occupancy count, deed/title determination, or safety assessment.
+25. Do not request or display Westchester GIS `OWNERNAME` or `OWNERADDRESS` in the renter-first Yonkers lookup; ownership research is deferred.
+26. Translate only verified NYS property class codes; code `411` may be displayed as “Apartments.” An unknown code must not be guessed, and a property class must not be used as a unit count.
+27. Yonkers CitySquared records remain external until a documented public address-query API or complete supported export is verified. The complaint intake form is not a historical complaint dataset.

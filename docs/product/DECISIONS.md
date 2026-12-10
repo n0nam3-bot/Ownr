@@ -78,3 +78,10 @@
 Display DOB complaints in one dedicated card. Display BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses in one enforcement card. Both cards show every returned record newest first. All available record descriptions, dates, statuses, and relevant source fields are visible inline; visitors are not required to click to reveal the agency description. Long methodology and source caveats stay collapsed separately.
 
 **Reason:** The previous result view used inconsistent date formats and repeated generic explanatory text on individual records. Renters need a chronological, scannable record history with the actual agency description visible without extra interaction. Grouping is a presentation decision only; distinct source record types and potential dataset overlap remain explicit.
+
+
+## 2026-12-10 — Yonkers parcel verification before City condition-history integration (0.9.0)
+
+**Decision:** Add a read-only address-to-parcel lookup using Westchester County GIS Yonkers Parcels layer 483. Return parcel identifiers, situs address, municipality, ZIP, and only verified property-class labels; do not request or show owner fields. Link to the City's Building Violations Registry/CitySquared, Housing & Buildings, complaint intake, and assessment viewer. Keep Yonkers City complaint/violation history marked portal-only until a documented public address-query API or complete supported export is verified.
+
+**Reason:** The County exposes a public queryable parcel feature layer, while the City's public registry links to CitySquared and provides update-delay caveats but no verified documented address-query endpoint. A complaint intake form is not historical data. Showing fabricated, scraped, or unverified history would mislead renters. The City says its registry is usually updated weekly and inspection data may take up to 21 business days.

@@ -15,7 +15,7 @@ export default function HomePage() {
             <div className="home-search-form">
               <SearchForm />
             </div>
-            <p className="home-coverage-line">Address suggestions cover New York City, Yonkers, and New Jersey; live building-condition records are currently NYC HPD and DOB only.</p>
+            <p className="home-coverage-line">NYC has live HPD/DOB records; Yonkers has parcel lookup and City record links; New Jersey has address lookup only.</p>
           </div>
         </section>
       </main>

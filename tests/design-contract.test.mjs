@@ -33,8 +33,7 @@ test("homepage has a single address-search task and no repetitive free/marketing
   assert.match(home, /SearchForm/);
   assert.doesNotMatch(home, /record-section|coverage-band|source-section|interpretation-band|home-footer/);
   assert.doesNotMatch(home, /\bfree\b|No account required|What the public record can show|Independent public-record research/i);
-  assert.match(home, /Address suggestions cover New York City, Yonkers, and New Jersey/);
-  assert.match(home, /live building-condition records are currently NYC HPD and DOB only/);
+  assert.ok(home.includes("NYC has live HPD/DOB records; Yonkers has parcel lookup and City record links; New Jersey has address lookup only"));
 });
 
 test("address autocomplete is debounced, cancellable, accessible, and supports the three target areas", () => {
@@ -45,7 +44,7 @@ test("address autocomplete is debounced, cancellable, accessible, and supports t
   assert.match(form, /AbortController/);
   assert.match(form, /aria-autocomplete="list"/);
   assert.match(form, /role="listbox"/);
-  assert.match(form, /Yonkers · address lookup only/);
+  assert.ok(form.includes("Yonkers · parcel lookup + city portal"));
   assert.match(form, /New Jersey · address lookup only/);
   assert.match(form, /New York City · HPD\/DOB records/);
   assert.match(form, /LoaderCircle/);
@@ -88,6 +87,26 @@ test("record search remains honest about coverage and presents every HPD row in 
   assert.match(search, /DOB NOW safety violation/);
   assert.match(search, /not connected yet/);
   assert.doesNotMatch(search, /Registered owner contacts|Owner portfolio/);
+});
+
+test("Yonkers search verifies parcels without claiming in-app condition history", async () => {
+  const [service, searchPage, health, parcelConnector] = await Promise.all([
+    read("../src/lib/search/service.ts"),
+    read("../src/app/search/page.tsx"),
+    read("../src/app/api/health/route.ts"),
+    read("../src/lib/jurisdictions/yonkers/parcels.mjs"),
+  ]);
+  assert.match(service, /if \(region === "yonkers"\)[\s\S]*searchYonkersParcelAddress/);
+  assert.match(searchPage, /Yonkers parcel lookup checked/);
+  assert.match(searchPage, /region === "yonkers"\) return `Yonkers, NY/);
+  assert.match(searchPage, /ReturnType<typeof searchYonkersParcelAddress>/);
+  assert.match(searchPage, /full address history directly/);
+  assert.match(searchPage, /File a new housing complaint/);
+  assert.match(health, /parcelLookupJurisdictions: \["yonkers"\]/);
+  assert.match(health, /liveConditionRecordJurisdictions: \["nyc"\]/);
+  assert.doesNotMatch(parcelConnector, /ownerName|OWNERNAME/);
+  assert.match(parcelConnector, /Yonkers building complaints and enforcement history are not available through a documented public address-query API/);
+  assert.match(parcelConnector, /21 business days/);
 });
 
 test("secondary source page stays a concise catalog without generic marketing copy", () => {

@@ -532,3 +532,28 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .search-disclosures > summary { color: var(--blue); cursor: pointer; font-size: 12px; font-weight: 700; list-style-position: inside; }
 .search-disclosures-content { padding-top: 12px; }
 .dob-record-date { font-variant-numeric: tabular-nums; }
+
+/* Yonkers county-parcel result: address verification is separate from condition-history availability. */
+.yonkers-search-results { display: grid; gap: 16px; }
+.yonkers-parcel-card { padding-bottom: 14px; }
+.yonkers-parcel-item { padding: 0 18px 14px; border-bottom: 1px solid var(--rule); }
+.yonkers-parcel-item:last-of-type { border-bottom: 0; }
+.yonkers-parcel-item .property-result-heading { padding-inline: 0; }
+.yonkers-parcel-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px 0 8px; }
+.yonkers-parcel-card > .property-result-topline { padding-inline: 18px; }
+.yonkers-parcel-card > .evidence-caveat,
+.yonkers-parcel-card > a { margin-inline: 18px; }
+.yonkers-condition-access { padding: 17px 18px; border: 1px solid var(--rule-strong); background: var(--paper); }
+.yonkers-condition-access > p { max-width: 78ch; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.yonkers-source-actions { display: flex; flex-wrap: wrap; gap: 9px 18px; padding: 5px 0 10px; }
+.yonkers-source-actions a { display: inline-flex; align-items: center; gap: 5px; color: var(--blue); font-size: 12px; font-weight: 700; }
+.yonkers-condition-access .evidence-caveat { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .yonkers-parcel-item { padding-inline: 13px; }
+  .yonkers-parcel-card > .property-result-topline { padding-inline: 13px; }
+  .yonkers-parcel-card > .evidence-caveat,
+  .yonkers-parcel-card > a { margin-inline: 13px; }
+  .yonkers-parcel-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yonkers-condition-access { padding: 14px 13px; }
+  .yonkers-source-actions { flex-direction: column; align-items: flex-start; }
+}

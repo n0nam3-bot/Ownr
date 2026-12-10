@@ -1,10 +1,15 @@
 import type { JurisdictionId } from "@/lib/data-sources/catalog";
 import { HpdSourceError, searchNycHpdAddress } from "@/lib/jurisdictions/nyc/hpd.mjs";
 import { searchNycDobAddress } from "@/lib/jurisdictions/nyc/dob.mjs";
+import { searchYonkersParcelAddress } from "@/lib/jurisdictions/yonkers/parcels.mjs";
 
 export type SearchRegion = "all" | JurisdictionId;
 
 export async function runPropertySearch(query: string, region: SearchRegion) {
+  if (region === "yonkers") {
+    return searchYonkersParcelAddress(query);
+  }
+
   if (region === "nyc" || region === "all") {
     const result = await searchNycHpdAddress(query);
     const dob = result.status === "success"
@@ -18,27 +23,21 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
       region,
       coverage: {
         searched: ["nyc"],
-        notConnected: region === "all" ? ["yonkers", "new_jersey"] : [],
+        notConnected: region === "all" ? ["new_jersey"] : [],
       },
       message: region === "all"
-        ? "NYC HPD and Department of Buildings records were checked. Yonkers and New Jersey connectors are not active yet."
+        ? "NYC HPD and Department of Buildings records were checked. New Jersey building-condition records are not connected yet. Yonkers has a separate county parcel lookup and City portal links."
         : undefined,
     };
   }
 
-  const regionName = region === "yonkers" ? "Yonkers" : "New Jersey";
+  const regionName = "New Jersey";
   // Keep this as a string map: the conditional object literal otherwise infers
   // optional keys with `undefined`, which is not assignable to Record<string, string>.
-  const sourceLinks: Record<string, string> = region === "yonkers"
-    ? {
-        assessment: "https://www.yonkersny.gov/204/Assessment-Rolls-Information-Online-Prop",
-        violations: "https://www.yonkersny.gov/225/Building-Violations-Registry",
-        countyRecords: "https://wro.westchesterclerk.com/Login/Login.aspx",
-      }
-    : {
-        parcels: "https://www.nj.gov/njgin/edata/parcels/",
-        businessRecords: "https://www.njportal.com/DOR/businessrecords/Default.aspx",
-      };
+  const sourceLinks: Record<string, string> = {
+    parcels: "https://www.nj.gov/njgin/edata/parcels/",
+    businessRecords: "https://www.njportal.com/DOR/businessrecords/Default.aspx",
+  };
 
   return {
     status: "not_connected" as const,

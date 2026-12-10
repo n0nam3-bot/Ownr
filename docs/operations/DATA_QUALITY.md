@@ -30,3 +30,14 @@ A connector is not production-ready until the following are tested.
 - Entity false-positive tests for common addresses and registered agents.
 - Import completeness and source-date reconciliation.
 - Security review for source restrictions and protected personal data.
+
+
+## Yonkers parcel checks
+- Match the parsed house number and street against the Westchester County Yonkers parcel layer; preserve all legitimate parcel matches at one situs address.
+- Request only renter-relevant parcel fields. Do not request or display `OWNERNAME` or `OWNERADDRESS` in this phase.
+- Keep parcel identifiers as text so punctuation/leading zeros are preserved.
+- Translate only NYS property class `411` to “Apartments”; leave unknown codes untranslated.
+- A parcel match must never be presented as a building-condition record, inspection result, unit count, title determination, or safety finding.
+- Treat zero matches as “no parcel match returned,” not proof that the address or property does not exist. Treat source errors as unavailable, not zero.
+- If the connector returns its 20-row cap, disclose possible additional parcels.
+- CitySquared complaints/violations remain external until a documented public address-query API or complete supported export is verified. Preserve the City's weekly update / up-to-21-business-day inspection delay note.
