@@ -55,4 +55,15 @@
 - Error 2: a conditional Yonkers/New Jersey `sourceLinks` object was inferred as a union with optional undefined keys and could not satisfy `Record<string, string>`. Added an explicitly typed `sourceLinks: Record<string, string>` local before returning it.
 - Updated `package.json` and `src/lib/release.ts` to `0.5.1-typescript-search-fix`; updated the handoff, project bible, session record and last-delivery manifest. No workflow changes and no compiler suppression.
 - The errors are directly addressed in source, but full `npm run typecheck` and `npm run build` must be verified by the next Vercel build. Sandbox network restrictions prevented cloning GitHub and project dependencies are not installed locally; only static source review, tests, syntax and archive checks are claimed here.
-- Packaging reissue r1: removed an extra blank line at EOF that caused GitHub Actions `git diff --check` to reject the initial archive; application source is unchanged from 0.5.1.
+
+## 2026-12-10 — Municipal record-desk redesign (0.6.0)
+
+- Owner reported Ownr is live at `https://own-r.vercel.app`; a production visual/browser smoke test was not independently available in this session.
+- Applied a Hallmark-inspired redesign direction and a project-specific anti-slop audit. The external Hallmark browser linter and Avoid AI Design scanner were not run; visual quality guardrails are documented in `DESIGN.md` and enforced with repository tests.
+- Replaced the forest/lime palette, decorative gradients/grid/orbs, oversized split headline treatment, repeated feature cards, and decorative icon treatment with an editorial municipal record-desk system using archival blue, neutral surfaces, fine dividers, and plain data ledgers.
+- Simplified the wordmark/navigation, revised home/about/source pages and SEO metadata, prioritized active NYC HPD/DOB sources, and explicitly described Yonkers and New Jersey as not yet connected.
+- Updated the search form to show NYC only as a selectable live region; the results page now keeps an editable address search at the top, uses the searched address in the page heading, and removes duplicate address metadata. Existing HPD/DOB API calls, normalization, record rendering, source links, record status, error states, caps, and caveats were preserved.
+- Incremented application/package release to `0.6.0-municipal-record-desk`; added `DESIGN.md` and `tests/design-contract.test.mjs`.
+- Node tests: 24/24 passed (20 existing connector/source tests plus 4 design-contract checks). Python importer tests, TypeScript/TSX syntax checks, archive simulation, and full Next.js production build remain to be run/verified before delivery.
+- The redesign is a visual/UX correction; it does not add a jurisdiction connector or claim to improve address-match completeness. Live HPD/DOB API behavior and deployed production visuals remain to be verified after import/deployment.
+- Exact full `main` SHA could not be resolved via Git transport in the sandbox. SHA remains informational only; this fresh delta is based on the latest complete local 0.5.1 renter-first/DOB source snapshot and all known source files are included where changed.

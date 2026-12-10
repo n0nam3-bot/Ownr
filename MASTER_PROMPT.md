@@ -121,7 +121,7 @@ Build idempotent import jobs with source-record hashes, duplicate detection, ret
 Before every development session:
 1. Inspect the public repository at the provided URL and resolve the latest `main` source. Resolve and record the full commit SHA when it is accessible.
 2. If Git access or SHA resolution fails, use the latest verifiable public GitHub files/patches available and record the limitation. Do not block normal development merely because a SHA cannot be resolved. Do not ask for repository ZIP uploads or previous delivery ZIPs.
-3. Read `HANDOFF.md`, `MASTER_PROMPT.md`, `AGENTS.md`, `PROJECT_BIBLE.md`, `PROJECT_MAP.md`, `README.md`, `docs/README.md`, the architecture documents, operations records, and the latest delivery manifest.
+3. Read `HANDOFF.md`, `MASTER_PROMPT.md`, `AGENTS.md`, `PROJECT_BIBLE.md`, `PROJECT_MAP.md`, `README.md`, `DESIGN.md`, `docs/README.md`, the architecture documents, operations records, and the latest delivery manifest.
 4. Reconcile the latest commit against `docs/operations/LAST_DELIVERY.json`, including expected files, deletions, and ZIP cleanup.
 5. Check GitHub Actions, Vercel deployment, database connectivity, source ingestion, and live application status independently. Never infer one from another.
 6. Fix an incomplete prior delivery before unrelated work.
@@ -142,7 +142,15 @@ The owner works through GitHub's mobile/web interface.
 - Public government datasets are preferred. Optional app tokens may be used for documented free API access but must not be required for the basic visitor search.
 - Clearly disclose operational limitations such as government API rate limits, hosting quotas, delayed records, query caps, and incomplete jurisdiction coverage.
 
-## 10. Delivery rules
+## 10. Design quality
+
+- `DESIGN.md` is the visual source of truth. Follow its municipal record-desk direction.
+- Avoid generic AI-generated SaaS tropes: decorative gradients/orbs, repeated feature cards, numbered tiles, excessive rounded panels/shadows, tiny all-caps labels, and animation that competes with records.
+- Keep the address search prominent and complaints/violations more prominent than ownership. The search form must not imply that an unconnected jurisdiction is live.
+- Preserve functionality during visual work: routes, API calls, form state, query parameters, record data, source links, accessibility labels, and error/unavailable states.
+- Validate desktop and mobile layouts, keyboard focus, reduced motion, and the full visitor search flow. Do not claim visual QA at deployed URLs unless actually performed.
+
+## 11. Delivery rules
 
 - Provide one delta-only ZIP containing complete changed/new files at exact repository paths for ordinary updates.
 - Update `HANDOFF.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DELIVERY.json` with every delivery, plus affected documentation.

@@ -13,3 +13,5 @@
 - The renter-search path queries NYC HPD complaints/violations and supplemental NYC DOB complaints/enforcement records. Preserve each agency's record meanings and statuses. ECB summonses must be matched only through a verified subject-building BIN; never use respondent addresses as building addresses. Defer registrations, owner contacts, LLC/entity research, and portfolios until housing-history coverage is dependable.
 - Ordinary update ZIPs must be delta-only and must exclude `.github/workflows/` and uploaded ZIPs.
 - Run `npm test`, `npm run typecheck`, and `npm run build` when dependencies and network are available. Report unavailable checks honestly.
+
+- Read and follow `DESIGN.md` before changing user-facing UI. Keep the municipal record-desk identity and preserve search functionality, routes, fields, evidence labels, and source links.

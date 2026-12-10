@@ -1,15 +1,22 @@
 {
   "product": "Ownr",
-  "delivery_type": "fresh_delta_typescript_build_fix",
+  "delivery_type": "fresh_delta_visual_redesign_and_search_ux",
   "created_on": "2026-12-10",
-  "release": "0.5.1-typescript-search-fix",
+  "release": "0.6.0-municipal-record-desk",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_commit_prefix_from_vercel_log": "21558c3",
+  "base_version": "0.5.1",
   "base_sha": null,
+  "base_source": "Latest publicly retrievable main package manifest reports 0.5.1. Git clone/full SHA resolution was unavailable in this sandbox; work used the complete local renter-first HPD/DOB 0.5.1 source snapshot. SHA is informational only and never gates an update.",
   "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP.",
   "pushed_to_github": false,
+  "hosting": {
+    "platform": "Vercel",
+    "production_domain": "https://own-r.vercel.app",
+    "owner_reported_live": true,
+    "production_smoke_test_this_delivery": "not independently verified"
+  },
   "visitor_access": {
     "core_search": "free",
     "account_required": false,
@@ -18,55 +25,78 @@
     "paywall": false
   },
   "changelog": [
-    "Fixed the search page region type so only the declared SearchRegion union can be passed to runPropertySearch.",
-    "Fixed the conditional Yonkers/New Jersey source-link map by explicitly typing it as Record<string, string>, avoiding optional undefined union properties.",
-    "Kept strict TypeScript compiler settings; no any-casts, ts-ignore directives, or compiler relaxations added.",
-    "Incremented package/application release marker to 0.5.1-typescript-search-fix.",
-    "Reissued the same eight-file 0.5.1 update after removing an extra blank line at EOF in SESSION_RECORDS.md; no application-code changes were made in this reissue."
+    "Replaced the green/lime theme, decorative hero effects, feature-card grids, numbered steps, repeated rounded panels, and decorative icon badges with a restrained municipal public-record desk visual system using archival blue, neutral surfaces, editorial headings, and record ledgers.",
+    "Added root DESIGN.md as the reusable visual quality contract and tests/design-contract.test.mjs to guard the design direction and renter-search functionality.",
+    "Simplified wordmark and navigation, refreshed homepage, about page, source catalog presentation, metadata, and responsive layout.",
+    "Made NYC the only visible active search region. Yonkers and New Jersey are described as future coverage and are not presented as working search options.",
+    "Added editable address search at the top of the results page, uses the searched address in the page heading, removes duplicate query-summary text, and improves no-query guidance.",
+    "Preserved HPD/DOB data retrieval, record presentation, source links, per-source statuses, record semantics, caps, and complaint/violation disclaimers. No backend data connector or ownership feature was added.",
+    "Prioritized active NYC HPD/DOB sources on the homepage and updated release marker/package version to 0.6.0."
   ],
   "files": {
-    "file_count": 8,
+    "file_count": 24,
     "updated": [
+      "AGENTS.md",
       "HANDOFF.md",
+      "MASTER_PROMPT.md",
       "PROJECT_BIBLE.md",
+      "PROJECT_MAP.md",
+      "README.md",
+      "docs/operations/HOSTING.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/operations/SESSION_RECORDS.md",
+      "docs/product/ROADMAP.md",
       "package.json",
+      "src/app/about/page.tsx",
+      "src/app/globals.css",
+      "src/app/layout.tsx",
+      "src/app/page.tsx",
       "src/app/search/page.tsx",
-      "src/lib/release.ts",
-      "src/lib/search/service.ts"
+      "src/app/sources/page.tsx",
+      "src/components/brand-mark.tsx",
+      "src/components/search-form.tsx",
+      "src/components/site-header.tsx",
+      "src/components/source-list.tsx",
+      "src/lib/release.ts"
     ],
-    "new": [],
+    "new": [
+      "DESIGN.md",
+      "tests/design-contract.test.mjs"
+    ],
     "deleted": []
   },
   "checks": {
-    "node_tests": "passed: 20/20",
+    "node_tests": "passed: 24/24",
     "python_zip_importer_tests": "passed: 6/6",
-    "typescript_syntax_transpilation": "passed: 2/2 changed TypeScript files",
-    "typescript_type_regression_harness": "passed: strict standalone checks for SearchRegion propagation and Record<string,string> sourceLinks assignability",
-    "full_project_typecheck": "not verified: global tsc could not resolve missing Next.js/React/Node type dependencies; npm install attempt timed out. The two Vercel-reported type errors were not present in the remaining diagnostic output.",
-    "nextjs_production_build": "not run locally: project dependencies unavailable. Next Vercel deployment is the definitive production build check.",
-    "source_catalog_json": "passed: parsed successfully",
-    "delivery_manifest_json": "passed: parsed successfully",
-    "trailing_whitespace": "passed: all 8 delivery files contain no trailing spaces/tabs and exactly one final newline",
-    "archive_integrity": "passed: CRC and exact path/count/exclusion checks",
+    "typescript_tsx_syntax_transpilation": "passed: 19 files; syntax only, not semantic type checking",
+    "css_parser": "passed: tinycss2 parsed all top-level CSS rules without parse errors",
+    "design_contract": "passed: 4 additional UI/product guardrail tests",
+    "wcag_palette_review": "passed: sampled primary, muted, quiet, action, status, and footer text/background pairs all exceeded 4.5:1 contrast",
+    "git_diff_check": "passed: fresh Git baseline simulation; git diff --check returned no whitespace errors",
+    "archive_integrity": "passed: exact 24 manifest paths, CRC checked, no workflow/upload/cache files included",
+    "full_project_typecheck": "not verified: project dependencies and Next.js/React type packages unavailable in sandbox",
+    "nextjs_production_build": "not run locally: dependencies unavailable; Vercel must verify after import",
+    "hallmark_external_browser_linter": "not run in sandbox",
+    "avoid_ai_design_external_scanner": "not run in sandbox; project-specific audit encoded in DESIGN.md and design-contract tests",
+    "production_browser_visual_qa": "not verified: Chromium headless did not finish in sandbox",
+    "live_hpd_dob_api": "not re-tested; no backend connector changes in this delivery",
     "workflow_changes": "none; installed .github/workflows/import-zip.yml excluded",
-    "vercel_production_verification": "pending next deployment",
-    "git_diff_check": "passed: simulated staged-addition git diff --check; no whitespace errors or extra blank line at EOF"
+    "vercel_deployment": "pending import/deployment; owner previously reported production at https://own-r.vercel.app",
+    "import_simulation": "passed: extracted all 24 files into a clean baseline using the repository ZIP importer; upload archive removed"
   },
   "outstanding_verification": [
-    "Upload the ZIP to uploads/ and confirm the GitHub Actions importer commits the files to main.",
-    "Confirm Vercel starts a new production deployment from the resulting main commit.",
-    "Confirm the two TS2345/TS2322 errors no longer appear and npm run build completes successfully.",
-    "After deployment, test live NYC HPD/DOB search with representative addresses and check /api/health."
+    "Upload ZIP to uploads/ and confirm GitHub Actions import commits the changes to main.",
+    "Verify Vercel automatically deploys the new main commit to https://own-r.vercel.app and the production build succeeds.",
+    "Review homepage, search results, source catalog, and mobile layout in a real browser after deployment.",
+    "Run representative live HPD/DOB searches and verify actual search matching, source response states, and result presentation."
   ],
   "delivery_archive": {
-    "filename": "Ownr-TypeScript-Build-Fix-0.5.1-2026-12-10-r1.zip",
-    "entry_count": 8,
+    "filename": "Ownr-Design-Redesign-0.6.0-2026-12-10.zip",
+    "entry_count": 24,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
     "paths": "repository-relative; no wrapping folder",
-    "crc_validation": "passed: final ZIP contains exactly 8 repository-relative file entries and zipfile.testzip() returns no errors"
+    "crc_validation": "passed: final archive contains exactly 24 repository-relative files and zipfile.testzip() returns no errors"
   }
 }

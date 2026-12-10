@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ownr — Check the building before you move in",
+  title: "Ownr — NYC building complaints and violations",
   description:
-    "Free public housing complaints and building violations lookup for renters in NYC. Yonkers and New Jersey coverage is being developed.",
+    "Free NYC building-record research for renters. Search public housing complaints, HPD violations, and Department of Buildings records before you rent.",
   applicationName: "Ownr",
   openGraph: {
-    title: "Ownr — Check the building before you move in",
+    title: "Ownr — NYC building complaints and violations",
     description:
-      "Check public housing complaints and violations before you rent. Free NYC building history search, with Yonkers and New Jersey coverage planned.",
+      "Search free public NYC housing complaints, HPD violations, and Department of Buildings records before signing a lease.",
     type: "website",
   },
 };

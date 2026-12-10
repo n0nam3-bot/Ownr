@@ -27,6 +27,12 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Build a complete, readable history timeline with source-backed pagination/continuation for buildings with extensive records.
 - [ ] Verify mobile accessibility, error states, no-result handling, response caching, source freshness, and rate-limit behavior.
 
+## Phase 1.5 — Visitor experience and quality
+- [x] Replace generic AI-style landing page and feature tiles with the municipal record-desk design system.
+- [x] Keep address search prominent, expose only NYC as a live search jurisdiction, and add editable search to the results page.
+- [x] Add design-contract regression tests and document the visual system.
+- [ ] Verify the redesign on the production domain at desktop/mobile widths and test end-to-end live searches.
+
 ## Phase 2 — Expand regional housing-history coverage
 - [ ] Build Yonkers building violations and assessment lookups, preserving the city's data-delay disclosures.
 - [ ] Build New Jersey housing/building enforcement integrations by municipality and county where sources permit.

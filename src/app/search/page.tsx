@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowUpRight,
-  Building2,
   CalendarDays,
   CheckCircle2,
   CircleAlert,
@@ -14,10 +13,9 @@ import {
   ExternalLink,
   FileWarning,
   MapPin,
-  Search,
-  ShieldAlert,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import { SearchForm } from "@/components/search-form";
 import { runPropertySearch, getSearchErrorMessage, type SearchRegion } from "@/lib/search/service";
 
 export const dynamic = "force-dynamic";
@@ -53,8 +51,7 @@ function SourceLink({ href, children }: { href: string; children: ReactNode }) {
 function UnavailableMessage({ message, sourceLinks }: { message: string; sourceLinks?: Record<string, string> }) {
   return (
     <section className="not-ready-panel" aria-live="polite">
-      <div className="not-ready-icon"><ShieldAlert size={25} /></div>
-      <span className="section-kicker">CONNECTOR STATUS</span>
+      <p className="plain-label">Connector status</p>
       <h2>That search is not available yet.</h2>
       <p>{message}</p>
       {sourceLinks && <div className="not-ready-actions source-shortcuts">
@@ -100,7 +97,7 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
     if (problem.receivedDate && (!group.receivedDate || Date.parse(problem.receivedDate) > Date.parse(group.receivedDate))) {
       group.receivedDate = problem.receivedDate;
     }
-    const category = [problem.majorCategory, problem.minorCategory].filter(Boolean).join(" · ");
+    const category = [problem.majorCategory, problem.minorCategory].filter(Boolean).join(" / ");
     if (category) group.categories.add(category);
     if (problem.problemStatus) group.statuses.add(problem.problemStatus);
     if (problem.statusDescription) group.descriptions.add(problem.statusDescription);
@@ -138,7 +135,7 @@ function ConditionRow({
         </span>
       </div>
       {description && <p>{description}</p>}
-      <span className="condition-date">{dateLabel}{apartment ? ` · Apt ${apartment}` : ""}</span>
+      <span className="condition-date">{dateLabel}{apartment ? `, Apt ${apartment}` : ""}</span>
     </div>
   );
 }
@@ -170,7 +167,7 @@ function PropertyResult({
   return (
     <article className="property-result-card">
       <div className="property-result-topline">
-        <span className="property-source-tag"><Database size={12} /> NYC HPD PUBLIC RECORD</span>
+        <span className="property-source-tag"><Database size={13} /> HPD building record</span>
         <span className="property-borough"><MapPin size={13} /> {property.borough}</span>
       </div>
       <div className="property-result-heading">
@@ -178,7 +175,7 @@ function PropertyResult({
           <h2>{property.address || "Address not provided"}</h2>
           <p>{property.borough}{property.zip ? `, NY ${property.zip}` : ", NY"}</p>
         </div>
-        <span className="building-id">HPD BUILDING {property.buildingId}</span>
+        <span className="building-id">HPD building ID {property.buildingId}</span>
       </div>
 
       <section className="result-subsection condition-history-section">
@@ -189,10 +186,10 @@ function PropertyResult({
         <div className="condition-counts renter-condition-counts">
           <div><strong>{violationDataAvailable ? counts.openViolations.toLocaleString() : "—"}</strong><span>Open HPD violations</span></div>
           <div className={violationDataAvailable && counts.openClassBViolations > 0 ? "condition-count-warning" : ""}>
-            <strong>{violationDataAvailable ? counts.openClassBViolations.toLocaleString() : "—"}</strong><span>Open Class B · hazardous</span>
+            <strong>{violationDataAvailable ? counts.openClassBViolations.toLocaleString() : "—"}</strong><span>Open Class B — hazardous</span>
           </div>
           <div className={violationDataAvailable && counts.openClassCViolations > 0 ? "condition-count-warning" : ""}>
-            <strong>{violationDataAvailable ? counts.openClassCViolations.toLocaleString() : "—"}</strong><span>Open Class C · immediately hazardous</span>
+            <strong>{violationDataAvailable ? counts.openClassCViolations.toLocaleString() : "—"}</strong><span>Open Class C — immediately hazardous</span>
           </div>
           <div className={violationDataAvailable && counts.openRentImpairingViolations > 0 ? "condition-count-warning" : ""}>
             <strong>{violationDataAvailable ? counts.openRentImpairingViolations.toLocaleString() : "—"}</strong><span>Open rent-impairing violations</span>
@@ -226,7 +223,7 @@ function PropertyResult({
                     status={violation.status === "Open" ? "Open in HPD records" : violation.status === "Closed" ? "Closed in HPD records" : violation.status}
                     severity={violation.status === "Open" && violation.classCode === "C" ? "hazard" : violation.status === "Open" ? "open" : "closed"}
                     description={violation.description}
-                    dateLabel={`Inspected ${displayDate(violation.inspectionDate)}${violation.id ? ` · Violation #${violation.id}` : ""}`}
+                    dateLabel={`Inspected ${displayDate(violation.inspectionDate)}${violation.id ? `; violation #${violation.id}` : ""}`}
                     apartment={violation.apartment}
                     tag={violation.rentImpairing ? "HPD rent-impairing" : null}
                   />
@@ -241,7 +238,7 @@ function PropertyResult({
                         status={violation.status === "Open" ? "Open in HPD records" : violation.status === "Closed" ? "Closed in HPD records" : violation.status}
                         severity={violation.status === "Open" && violation.classCode === "C" ? "hazard" : violation.status === "Open" ? "open" : "closed"}
                         description={violation.description}
-                        dateLabel={`Inspected ${displayDate(violation.inspectionDate)}${violation.id ? ` · Violation #${violation.id}` : ""}`}
+                        dateLabel={`Inspected ${displayDate(violation.inspectionDate)}${violation.id ? `; violation #${violation.id}` : ""}`}
                         apartment={violation.apartment}
                         tag={violation.rentImpairing ? "HPD rent-impairing" : null}
                       />
@@ -268,10 +265,10 @@ function PropertyResult({
                 {visibleComplaints.map((complaint) => (
                   <ConditionRow
                     key={complaint.key}
-                    title={[...complaint.categories].join(" · ") || "Reported housing problem"}
+                    title={[...complaint.categories].join(" / ") || "Reported housing problem"}
                     status={[...complaint.statuses].join(" / ") || "Status not stated"}
-                    description={[...complaint.descriptions].join(" · ") || (complaint.problemCount > 1 ? `${complaint.problemCount} reported problems were attached to this complaint.` : null)}
-                    dateLabel={`Received ${displayDate(complaint.receivedDate)}${complaint.complaintId ? ` · Complaint #${complaint.complaintId}` : ""}`}
+                    description={[...complaint.descriptions].join(" / ") || (complaint.problemCount > 1 ? `${complaint.problemCount} reported problems were attached to this complaint.` : null)}
+                    dateLabel={`Received ${displayDate(complaint.receivedDate)}${complaint.complaintId ? `; complaint #${complaint.complaintId}` : ""}`}
                     apartment={[...complaint.apartments].join(", ") || null}
                   />
                 ))}
@@ -281,10 +278,10 @@ function PropertyResult({
                     {complaintGroups.slice(visibleComplaints.length).map((complaint) => (
                       <ConditionRow
                         key={complaint.key}
-                        title={[...complaint.categories].join(" · ") || "Reported housing problem"}
+                        title={[...complaint.categories].join(" / ") || "Reported housing problem"}
                         status={[...complaint.statuses].join(" / ") || "Status not stated"}
-                        description={[...complaint.descriptions].join(" · ") || (complaint.problemCount > 1 ? `${complaint.problemCount} reported problems were attached to this complaint.` : null)}
-                        dateLabel={`Received ${displayDate(complaint.receivedDate)}${complaint.complaintId ? ` · Complaint #${complaint.complaintId}` : ""}`}
+                        description={[...complaint.descriptions].join(" / ") || (complaint.problemCount > 1 ? `${complaint.problemCount} reported problems were attached to this complaint.` : null)}
+                        dateLabel={`Received ${displayDate(complaint.receivedDate)}${complaint.complaintId ? `; complaint #${complaint.complaintId}` : ""}`}
                         apartment={[...complaint.apartments].join(", ") || null}
                       />
                     ))}
@@ -343,7 +340,7 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       key: `legacy-${row.id ?? row.violationNumber ?? row.issueDate}`,
       title: `DOB violation${row.violationNumber ? ` #${row.violationNumber}` : ""}`,
       status: row.dispositionDate ? "Disposition date recorded" : "No disposition date listed",
-      description: [row.violationType, row.description, row.dispositionComments].filter(Boolean).join(" · "),
+      description: [row.violationType, row.description, row.dispositionComments].filter(Boolean).join(" / "),
       date: row.issueDate,
       source: "DOB BIS civil penalty",
     })),
@@ -351,7 +348,7 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       key: `safety-${row.id ?? row.issueDate}`,
       title: `DOB NOW safety violation${row.violationNumber ? ` #${row.violationNumber}` : ""}`,
       status: row.status ?? "Status not stated",
-      description: [row.violationType, row.remarks, row.deviceType ? `Device: ${row.deviceType}` : null].filter(Boolean).join(" · "),
+      description: [row.violationType, row.remarks, row.deviceType ? `Device: ${row.deviceType}` : null].filter(Boolean).join(" / "),
       date: row.issueDate,
       source: "DOB NOW",
     })),
@@ -359,7 +356,7 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       key: `ecb-${row.id ?? row.issueDate}`,
       title: `OATH/ECB summons${row.violationNumber ? ` #${row.violationNumber}` : ""}`,
       status: row.status ?? "Status not stated",
-      description: [row.severity ? `Severity: ${row.severity}` : null, row.violationType, row.dobViolationNumber ? `DOB violation #${row.dobViolationNumber}` : null].filter(Boolean).join(" · "),
+      description: [row.severity ? `Severity: ${row.severity}` : null, row.violationType, row.dobViolationNumber ? `DOB violation #${row.dobViolationNumber}` : null].filter(Boolean).join(" / "),
       date: row.issueDate,
       source: "OATH/ECB",
     })),
@@ -392,13 +389,13 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
                 {complaintRows.map((row) => (
                   <ConditionRow
                     key={row.id ?? `${row.dateEntered}-${row.category}`}
-                    title={`${row.category ? `Category ${row.category}` : "DOB building complaint"}${row.id ? ` · #${row.id}` : ""}`}
+                    title={`${row.category ? `Category ${row.category}` : "DOB building complaint"}${row.id ? `, record #${row.id}` : ""}`}
                     status={row.status ?? "Status not stated"}
-                    description={[row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null, row.dispositionDate ? `Disposition date: ${displayDate(row.dispositionDate)}` : null, row.inspectionDate ? `Inspection date: ${displayDate(row.inspectionDate)}` : null].filter(Boolean).join(" · ") || null}
-                    dateLabel={`Entered ${displayDate(row.dateEntered)}${row.unit ? ` · Unit ${row.unit}` : ""}`}
+                    description={[row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null, row.dispositionDate ? `Disposition date: ${displayDate(row.dispositionDate)}` : null, row.inspectionDate ? `Inspection date: ${displayDate(row.inspectionDate)}` : null].filter(Boolean).join(" / ") || null}
+                    dateLabel={`Entered ${displayDate(row.dateEntered)}${row.unit ? `, Unit ${row.unit}` : ""}`}
                   />
                 ))}
-                {records.complaints.length > complaintRows.length && <details className="remaining-records"><summary>View {(records.complaints.length - complaintRows.length).toLocaleString()} more DOB complaint records</summary>{records.complaints.slice(complaintRows.length).map((row) => <ConditionRow key={row.id ?? `${row.dateEntered}-${row.category}`} title={`${row.category ? `Category ${row.category}` : "DOB building complaint"}${row.id ? ` · #${row.id}` : ""}`} status={row.status ?? "Status not stated"} description={[row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null, row.dispositionDate ? `Disposition date: ${displayDate(row.dispositionDate)}` : null, row.inspectionDate ? `Inspection date: ${displayDate(row.inspectionDate)}` : null].filter(Boolean).join(" · ") || null} dateLabel={`Entered ${displayDate(row.dateEntered)}${row.unit ? ` · Unit ${row.unit}` : ""}`} />)}</details>}
+                {records.complaints.length > complaintRows.length && <details className="remaining-records"><summary>View {(records.complaints.length - complaintRows.length).toLocaleString()} more DOB complaint records</summary>{records.complaints.slice(complaintRows.length).map((row) => <ConditionRow key={row.id ?? `${row.dateEntered}-${row.category}`} title={`${row.category ? `Category ${row.category}` : "DOB building complaint"}${row.id ? `, record #${row.id}` : ""}`} status={row.status ?? "Status not stated"} description={[row.dispositionCode ? `Disposition code: ${row.dispositionCode}` : null, row.dispositionDate ? `Disposition date: ${displayDate(row.dispositionDate)}` : null, row.inspectionDate ? `Inspection date: ${displayDate(row.inspectionDate)}` : null].filter(Boolean).join(" / ") || null} dateLabel={`Entered ${displayDate(row.dateEntered)}${row.unit ? `, Unit ${row.unit}` : ""}`} />)}</details>}
               </>
             ) : <p className="empty-subsection">No DOB complaint rows were returned.</p>}
             <SourceLink href={complaintLinks}>Open DOB complaints dataset</SourceLink>
@@ -407,8 +404,8 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
             <h4><FileWarning size={15} /> DOB violations and summonses</h4>
             {violationRows.length ? (
               <>
-                {violationRows.slice(0, 10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || row.source} dateLabel={`${row.source} · Issued ${displayDate(row.date)}`} />)}
-                {violationRows.length > 10 && <details className="remaining-records"><summary>View {(violationRows.length - 10).toLocaleString()} more DOB enforcement records</summary>{violationRows.slice(10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || row.source} dateLabel={`${row.source} · Issued ${displayDate(row.date)}`} />)}</details>}
+                {violationRows.slice(0, 10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || row.source} dateLabel={`${row.source}; issued ${displayDate(row.date)}`} />)}
+                {violationRows.length > 10 && <details className="remaining-records"><summary>View {(violationRows.length - 10).toLocaleString()} more DOB enforcement records</summary>{violationRows.slice(10).map((row) => <ConditionRow key={row.key} title={row.title} status={row.status} description={row.description || row.source} dateLabel={`${row.source}; issued ${displayDate(row.date)}`} />)}</details>}
               </>
             ) : <p className="empty-subsection">No DOB violation or summons rows were returned.</p>}
             <div className="search-source-links">
@@ -429,20 +426,25 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
 
   return (
     <section className="source-status-panel" aria-label="Public data source status">
-      <div className="source-status-heading"><Database size={15} /> Source retrieval status <span>Live lookup · no visitor account required</span></div>
+      <div className="source-status-heading"><Database size={15} /> Source retrieval status <span>Live lookup; no visitor account required</span></div>
       <div className="source-status-grid">
         {entries.map(([key, source]) => {
           const isOk = source.status === "retrieved";
           const isError = source.status === "unavailable";
           const description = isOk
-            ? `${source.recordCount.toLocaleString()} rows retrieved${source.truncated ? " · query cap reached" : ""} · ${source.id}`
+            ? `${source.recordCount.toLocaleString()} rows retrieved${source.truncated ? "; query cap reached" : ""} — dataset ${source.id}`
             : isError
-              ? `${source.error ?? "Source request unavailable"} · ${source.id}`
-              : `Not queried for this result · ${source.id}`;
+              ? `${source.error ?? "Source request unavailable"} — dataset ${source.id}`
+              : `Not queried for this result — dataset ${source.id}`;
           return (
             <div className="source-status-item" key={key}>
-              <span className={`source-status-dot${isOk ? " is-ok" : isError ? " is-error" : ""}`} />
-              <div><strong>{source.title}</strong><span>{description}</span></div>
+              <div className="source-status-copy">
+                <strong>{source.title}</strong>
+                <span>{description}</span>
+              </div>
+              <span className={`source-status-state${isOk ? " is-ok" : isError ? " is-error" : ""}`}>
+                {isOk ? "Retrieved" : isError ? "Unavailable" : "Not searched"}
+              </span>
             </div>
           );
         })}
@@ -452,7 +454,7 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
 }
 
 const regionLabels: Record<SearchRegion, string> = {
-  all: "All areas",
+  all: "NYC public records",
   nyc: "New York City",
   yonkers: "Yonkers",
   new_jersey: "New Jersey",
@@ -486,31 +488,30 @@ export default async function SearchPage({
   return (
     <>
       <SiteHeader />
-      <main className="subpage-main">
-        <div className="page-shell subpage-shell">
-          <Link href="/" className="back-link"><ArrowLeft size={15} /> Back to Ownr</Link>
-          <div className="search-results-head">
-            <span className="section-kicker">FREE PUBLIC HOUSING-RECORD SEARCH</span>
-            <h1>Check the building<br /><em>before you move in.</em></h1>
-            <p>Review reported housing problems, HPD violations, and supplemental DOB records from public sources. No account, subscription, or payment is required.</p>
+      <main className="subpage-main search-page-main">
+        <div className="page-shell subpage-shell search-page-shell">
+          <div className="search-page-trail">
+            <Link href="/"><ArrowLeft size={14} /> Ownr home</Link>
+            <span>Building search</span>
           </div>
-
-          {query && (
-            <div className="query-summary">
-              <Search size={17} />
-              <strong>{query}</strong>
-              <span>{regionLabels[region]}</span>
+          <div className="search-page-heading">
+            <div className="search-page-heading-copy">
+              <p className="plain-label">New York City public records</p>
+              <h1>{query ? `Records for ${query}` : "Search a building"}</h1>
+              <p>Search an NYC address to review housing complaints, code violations, and related Department of Buildings history.</p>
             </div>
-          )}
+            <span className="coverage-stamp">NYC live search</span>
+          </div>
+          <div className="search-again-panel">
+            <SearchForm initialQuery={query} compact />
+          </div>
 
           {searchError && <UnavailableMessage message={searchError} sourceLinks={{ "NYC HPD Online": "https://hpdonline.nyc.gov/hpdonline/", "NYC Open Data": "https://data.cityofnewyork.us/" }} />}
 
           {!query && (
             <section className="no-property-results">
-              <div><Search size={22} /></div>
-              <h2>Look up a building's housing history.</h2>
-              <p>Enter a New York City street address with a house number and street name. The live lookup searches HPD building, complaint, and violation records, then checks supplemental DOB complaints and enforcement datasets where the property can be matched reliably. Yonkers and New Jersey searches are not connected yet.</p>
-              <Link href="/#search" className="solid-link">Start a free search <ArrowUpRight size={15} /></Link>
+              <h2>Enter an address to review its public record.</h2>
+              <p>Use the search field above. Include the borough or ZIP code when possible. The lookup checks HPD housing-condition records and supplemental DOB records where the property can be matched reliably.</p>
             </section>
           )}
 
@@ -532,7 +533,7 @@ export default async function SearchPage({
               {result.message && (
                 <section className="region-coverage-notice">
                   <div><CircleAlert size={17} /> Partial regional coverage</div>
-                  <p>{result.message} The all-areas search currently checks NYC only. Yonkers and New Jersey will be added later.</p>
+                  <p>{result.message} Only NYC is currently connected to live search. Yonkers and New Jersey are still in development.</p>
                 </section>
               )}
 
@@ -549,7 +550,6 @@ export default async function SearchPage({
                 </div>
               ) : (
                 <section className="no-property-results">
-                  <div><CircleAlert size={22} /></div>
                   {sources.violations?.status === "unavailable" && sources.complaints?.status === "unavailable" ? (
                     <>
                       <h2>Ownr could not retrieve the condition history.</h2>

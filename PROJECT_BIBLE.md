@@ -32,7 +32,7 @@
 - Next.js App Router, TypeScript, React, Tailwind CSS.
 - Neon PostgreSQL planned for durable ingestion after core public-search coverage is reliable.
 - MapLibre planned for maps after geospatial sources are integrated.
-- Vercel is the selected hosting platform; the Vercel project connection and production deployment still require owner-side verification. GitHub Actions only imports ZIP updates and commits to `main`; it does not publish the site.
+- Vercel is the selected hosting platform. The owner reports that production is live at `https://own-r.vercel.app`; independent health and search verification remain outstanding. GitHub Actions only imports ZIP updates and commits to `main`; it does not publish the site.
 - Jurisdiction-specific source adapters feed a shared normalized schema.
 - NYC HPD public Socrata requests are cached for ten minutes to reduce repeat traffic and respect public-source rate limits. An NYC Open Data app token is optional, not required for basic lookup.
 
@@ -53,3 +53,8 @@ The current code provides live, read-only NYC HPD and supplemental DOB renter se
 - Prioritize complaints, violations, enforcement and building condition history; defer ownership networks, LLC research and portfolio tools.
 - Keep data-source catalog status separate from actual connector/ingestion health.
 - Do not introduce an opaque landlord, owner, or property safety score.
+
+
+## Visual design contract
+
+Read `DESIGN.md` before changing any visitor-facing interface. Ownr uses a restrained municipal record-desk identity: archival blue, neutral surfaces, editorial headings, plain record ledgers, fine rules, and understated controls. Address search and source-backed housing-condition records take visual priority. Avoid gradients, glowing decorations, generic feature-card grids, numbered feature tiles, excessive shadows/rounding, all-caps micro-labels, and decorative animations. Preserve every route, data call, query parameter, record field, source link, and interactive control during redesigns. The active live search jurisdiction is NYC; do not make Yonkers or New Jersey appear selectable until their live connectors are implemented and verified.

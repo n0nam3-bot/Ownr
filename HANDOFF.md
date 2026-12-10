@@ -4,14 +4,14 @@
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
 **Branch:** `main`
-**Current release:** `0.5.1-typescript-search-fix`
+**Current release:** `0.6.0-municipal-record-desk`
 **Product rule:** Free, public renter research. Complaints and violations are the primary feature; ownership research follows later.
 
 ## Current product state
 
 Ownr is being built to help renters review a building's public housing-condition history before deciding whether to move in. Basic visitor searches and public-record results must remain free, with no visitor account, subscription, paid report, or paywall. Do not introduce paid data providers or visitor billing without explicit approval.
 
-The current source code implements read-only NYC HPD and supplemental Department of Buildings (DOB) address lookups. It is not yet verified as a deployed production service. Yonkers and New Jersey live search are not implemented. Ownership, registration contacts, LLC/entity networks, ACRIS/deed research, portfolio maps, and monitoring are deferred.
+The owner reports that Ownr is live at https://own-r.vercel.app. The current code implements read-only NYC HPD and supplemental Department of Buildings (DOB) address lookups. This session did not independently verify a production browser search or current deployment commit. Yonkers and New Jersey live search are not implemented. Ownership, registration contacts, LLC/entity networks, ACRIS/deed research, portfolio maps, and monitoring are deferred.
 
 ## Repository continuity and base
 
@@ -57,7 +57,7 @@ The current source code implements read-only NYC HPD and supplemental Department
 
 ## Hosting decision
 
-Host the full-stack Next.js application on **Vercel**, not GitHub Pages. GitHub Actions `import-zip.yml` only validates, extracts, and commits uploaded source files to `main`; it does not host or deploy Ownr. After the owner connects `n0nam3-bot/Ownr` to a Vercel project and selects `main` as the production branch, Vercel Git integration should deploy each successful import commit. The project connection and production deployment have not yet been verified. No `pages.yml` is required.
+Host the full-stack Next.js application on **Vercel**, not GitHub Pages. GitHub Actions `import-zip.yml` only validates, extracts, and commits uploaded source files to `main`; it does not host or deploy Ownr. After the owner connects `n0nam3-bot/Ownr` to a Vercel project and selects `main` as the production branch, Vercel Git integration should deploy each successful import commit. The owner reports the production site is live at `https://own-r.vercel.app`. The domain and deployment are owner-confirmed, but a production API/search smoke test was not independently run in this session. No `pages.yml` is required.
 
 ## Latest Vercel build failure and correction (0.5.1)
 
@@ -66,13 +66,24 @@ Host the full-stack Next.js application on **Vercel**, not GitHub Pages. GitHub 
 - Incremented the application/package release to `0.5.1-typescript-search-fix`. The Vercel log proves commit `21558c3` was the build input; the full base SHA was not resolved in this sandbox and is not an update gate.
 - The exact code fix is expected to remove the two reported compiler errors. A full `npm run typecheck` and `npm run build` still must pass in Vercel after this ZIP is imported; those results are not claimed in advance.
 
+## Visual redesign and search UX — 0.6.0
+
+- Applied a Hallmark-inspired redesign direction: a restrained municipal public-record desk using editorial display typography, archival blue, neutral surfaces, fine rules, and data-led layouts. A companion anti-slop audit was translated into a project-specific `DESIGN.md` contract and UI regression tests; the external Avoid AI Design scanner and Hallmark browser linter were not run in this sandbox.
+- Replaced the forest/lime palette, decorative grid/orbs, oversized split hero treatment, repeated rounded panels, and numbered feature tiles. The new homepage makes address search the primary action and presents active public-record types in a plain ledger.
+- Simplified the wordmark and navigation; removed decorative icon treatment; updated page metadata, source directory presentation, about page, and responsive layout.
+- Search form now presents only New York City as an active search jurisdiction. Yonkers and New Jersey remain visible as future coverage in explanatory copy, not selectable live search regions.
+- Search results now provide an editable address field at the top, use the searched address in the page heading, remove the duplicate address summary, and retain the existing HPD/DOB connectors, records, source links, status reporting, query-cap disclosures, and complaint/violation caveats.
+- Homepage source links now prioritize active NYC HPD/DOB source groups rather than future parcel/ownership datasets. Ownership, LLC, and portfolio research remain deferred.
+- Updated `package.json` and `src/lib/release.ts` to `0.6.0-municipal-record-desk`. Added `DESIGN.md` and `tests/design-contract.test.mjs` to protect visual principles and renter-search functionality.
+- The redesign changes presentation and truthful coverage messaging; it does not claim to improve data matching or add a new data source. The next work priority remains live-search validation and address-matching quality.
+
 ## Verification baseline for release 0.5.0
 
 See `docs/operations/LAST_DELIVERY.json` for the exact archive manifest and checks. This code snapshot has passing Node connector/source tests and ZIP-importer tests, plus TypeScript/TSX syntax validation. Full TypeScript typecheck and Next.js production build are not verified because project dependencies are unavailable in the sandbox. Real Socrata responses, production Vercel deployment, visitor searches, and Neon migration are not verified.
 
 ## Next engineering priorities
 
-1. Import the combined delta ZIP, verify the GitHub Actions commit, then connect the repository to Vercel and confirm the production build and `/api/health` endpoint.
+1. Import this redesign delta, verify the GitHub Actions commit, then confirm Vercel automatically deploys the new `main` commit to `https://own-r.vercel.app`; check `/api/health`.
 2. Test representative NYC addresses in all five boroughs against the live HPD and DOB APIs. Verify address matching, returned field names, BIN joins, source statuses, freshness, cache behavior, and source caps.
 3. Improve address-range matching, pagination/continuation, record deduplication and completeness indicators before describing NYC coverage as comprehensive.
 4. Audit and implement NYC DOB permits/inspections and other useful renter-condition records where official access and semantics are clear.

@@ -8,6 +8,7 @@
 ├── PROJECT_BIBLE.md                  # Product identity and non-negotiable principles
 ├── PROJECT_MAP.md                    # This structure map
 ├── README.md                         # Setup and product overview
+├── DESIGN.md                         # Visual design system and UI quality contract
 ├── package.json                      # App scripts and runtime dependencies
 ├── .env.example                      # Safe environment-variable template
 ├── data/sources/catalog.json         # Official source catalog; catalogued != ingested
@@ -21,7 +22,7 @@
 │   ├── operations/                   # Ingestion, hosting, quality, session and delivery logs
 │   └── product/                      # Roadmap and decisions
 ├── scripts/import_zip.py             # ZIP path validation/extraction helper
-├── tests/                            # Source catalog, NYC HPD/DOB connectors, and ZIP path tests
+├── tests/                            # Source catalog, NYC HPD/DOB connectors, ZIP path and design contract tests
 ├── src/
 │   ├── app/                          # Next.js routes, pages, API endpoints, global CSS
 │   ├── components/                   # Reusable Ownr UI components

@@ -10,13 +10,17 @@ Host the Ownr application on **Vercel**. Ownr is a full-stack Next.js App Router
 - Vercel Git integration: watches the connected GitHub repository. Once the Ownr repository is connected and `main` is selected as the production branch, the successful importer commit to `main` triggers a Vercel production build/deployment. Pull requests and non-production branches can create Preview deployments when enabled.
 - NYC Open Data: supplies live read-only public records at request time. Basic visitor search does not require a paid data key; `NYC_OPEN_DATA_APP_TOKEN` is optional and must remain a server-side environment variable.
 
+## Production domain
+
+The owner selected `https://own-r.vercel.app` as Ownr's permanent production address because `ownr.vercel.app` was already taken. The owner reports that the site is live at this domain. Confirm in Vercel that the domain is assigned to the project's Production deployment and that `main` remains the production branch.
+
 ## Required one-time owner setup
 
-1. Create/import a Vercel project from `https://github.com/n0nam3-bot/Ownr`.
+1. The owner has created a Vercel project connected to `https://github.com/n0nam3-bot/Ownr`; verify the repository connection remains active.
 2. Set Framework Preset to Next.js (normally detected automatically), root directory to `./`, and production branch to `main`.
 3. Add server-only environment variables only when needed. `NYC_OPEN_DATA_APP_TOKEN` is optional. `DATABASE_URL` is not required for the current live read-only search; no Neon migration is part of the current runtime search path.
 4. Deploy once from Vercel and verify the production deployment and `/api/health`.
-5. Confirm that a later successful ZIP import to `main` creates a new Vercel production deployment.
+5. Confirm that a later successful ZIP import to `main` creates a new Vercel production deployment at `https://own-r.vercel.app`.
 
 ## Verification requirements
 
