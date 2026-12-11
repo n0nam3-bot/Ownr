@@ -23,6 +23,10 @@ NJ DCA construction-permit data is raw and unaudited, covers most but not all mu
 
 Address suggestions are best-effort geocoding, not verification that a building or housing-condition record exists. Apartment, unit, suite, room, and floor details are stripped from search input globally across NYC, Yonkers, and New Jersey so autofilled unit addresses resolve to the parent building; any apartment fields published on individual agency records remain preserved. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
 
+## Current release note
+
+- Prepared correction: `0.13.1-search-service-typescript-fix`. The 0.13.0 Vercel build compiled its optimized bundle but failed strict TypeScript checks in `src/lib/search/service.ts`. This patch safely handles optional HPD/DOB limitation arrays and narrows invalid HPD query results before accessing success-only fields. It does not change search or source behavior.
+
 ## Stack
 
 - Next.js App Router, TypeScript, React, and Tailwind CSS.

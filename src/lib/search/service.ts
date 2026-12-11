@@ -59,7 +59,7 @@ function applyHpdTotals(result: Awaited<ReturnType<typeof searchNycHpdAddress>>,
 
   result.truncated = result.truncated || Boolean(violations.truncated) || Boolean(complaints.truncated);
   result.limitations = [
-    ...result.limitations.filter((item) => !item.includes("5,000 returned records")),
+    ...(result.limitations ?? []).filter((item) => !item.includes("5,000 returned records")),
     `The first ${RECORD_PAGE_SIZE} newest HPD violation rows and ${RECORD_PAGE_SIZE} newest complaint-problem rows are loaded initially. Additional source rows are requested in 25-row pages when selected. All-time summary counts are queried separately; an unavailable aggregate is shown as unknown rather than estimated from the visible page.`,
   ];
 }
@@ -89,7 +89,7 @@ function applyDobTotals(dob: Awaited<ReturnType<typeof searchNycDobAddress>>, to
   }
   dob.truncated = Object.values(dob.sources).some((item) => item.truncated);
   dob.limitations = [
-    ...dob.limitations.filter((item) => !item.includes("750 rows")),
+    ...(dob.limitations ?? []).filter((item) => !item.includes("750 rows")),
     `Each DOB dataset initially returns its 25 newest matching rows. More history is loaded from the original source in 25-row requests. Source totals are counted separately; if a count request fails, the total remains unknown. Similar records can appear in more than one enforcement dataset.`,
   ];
 }
@@ -120,19 +120,28 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
       applyDobTotals(dob, dobTotals);
     }
 
+    const coverage = {
+      searched: ["nyc"],
+      notConnected: region === "all" ? ["new_jersey"] : [],
+    };
+    const message = region === "all"
+      ? "NYC HPD and Department of Buildings records were checked. New Jersey building-condition records are not connected yet. Yonkers has a separate county parcel lookup and City portal links."
+      : undefined;
+
+    // HPD has a discriminated success/invalid-query result. Keep the invalid
+    // query shape intact instead of reading success-only source metadata from it.
+    if (result.status !== "success") {
+      return { ...result, dob: null, sources: {}, limitations: [], region, coverage, message };
+    }
+
     return {
       ...result,
       dob,
-      sources: { ...(result.sources ?? {}), ...(dob?.sources ?? {}) },
+      sources: { ...result.sources, ...(dob?.sources ?? {}) },
       limitations: [...(result.limitations ?? []), ...(dob?.limitations ?? [])],
       region,
-      coverage: {
-        searched: ["nyc"],
-        notConnected: region === "all" ? ["new_jersey"] : [],
-      },
-      message: region === "all"
-        ? "NYC HPD and Department of Buildings records were checked. New Jersey building-condition records are not connected yet. Yonkers has a separate county parcel lookup and City portal links."
-        : undefined,
+      coverage,
+      message,
     };
   }
 

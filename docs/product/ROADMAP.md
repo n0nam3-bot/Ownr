@@ -96,7 +96,8 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current prepared release
 
-- `0.13.0-socrata-history-pagination` builds on the owner-confirmed `0.12.1-global-subaddress-normalization` base. NYC HPD and DOB history now use 25-row source-side pages with stable newest-first ordering, verified HPD Building ID scoping, and separate aggregate counts. Each source/building has a 50,000-row offset safety ceiling. Full project typecheck, Next.js build, and live Vercel/agency verification remain pending.
+- `0.13.0-socrata-history-pagination` reached Vercel at commit `e0b94f0`. Its optimized bundle compiled, but the build failed TypeScript checks in `src/lib/search/service.ts` because HPD/DOB `limitations` arrays are optional and the HPD success/invalid-query union was not narrowed before reading success-only properties.
+- `0.13.1-search-service-typescript-fix` corrects those type errors without changing search behavior. Existing Node tests pass 67/67 and the isolated strict TypeScript service check passes. Full repository typecheck, Next.js build, and production history verification remain pending the correction import.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.

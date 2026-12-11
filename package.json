@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
-  "description": "Free renter-focused building records for NYC, Yonkers, and New Jersey with source-paginated NYC HPD/DOB history and shared parent-building address normalization.",
+  "description": "Free renter-focused building records for NYC, Yonkers, and New Jersey with source-paginated NYC HPD/DOB history and global parent-building address normalization.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

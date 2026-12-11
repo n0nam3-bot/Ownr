@@ -1,20 +1,20 @@
 {
   "product": "Ownr",
-  "delivery_type": "delta_source_side_nyc_history_pagination",
+  "delivery_type": "delta_search_service_typescript_fix",
   "created_on": "2026-12-10",
-  "release": "0.13.0-socrata-history-pagination",
+  "release": "0.13.1-search-service-typescript-fix",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_release_owner_confirmed": "0.12.1-global-subaddress-normalization",
-  "base_sha": null,
-  "base_source": "The owner explicitly confirmed that 0.12.1 is the current uploaded release and uploaded it again. The GitHub Git transport was unavailable in this sandbox, so the exact base commit SHA could not be verified. Continue from the confirmed 0.12.1 source state; a SHA mismatch or missing SHA is informational only and must never trigger a repeat upload of 0.12.1 or block this delta.",
-  "base_sha_policy": "Informational traceability only. The owner-confirmed 0.12.1 base is authoritative for this delivery. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP.",
+  "base_release_owner_confirmed": "0.13.0-socrata-history-pagination",
+  "base_sha": "e0b94f0",
+  "base_source": "Vercel build log supplied by the owner shows main commit e0b94f0 running package ownr@0.13.0. The full SHA was not present in the log; the abbreviated SHA is traceability only and never an import gate.",
+  "base_sha_policy": "The 0.13.0 Vercel build at e0b94f0 confirms the current imported baseline. Do not re-upload 0.12.1 or 0.13.0. Missing full SHA is informational only.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
-    "deployment_this_delivery": "awaiting import of the new 0.13.0 delta and automatic Vercel production checks"
+    "deployment_this_delivery": "0.13.0 reached Vercel but failed TypeScript checks after successful optimized compilation; 0.13.1 correction awaits ZIP import and automatic Vercel checks."
   },
   "product_focus": "Free accountless renter research. NYC has read-only HPD/DOB complaint and enforcement connectors. Yonkers has Westchester County parcel lookup and official City links. New Jersey has NJGIN parcel lookup and NJ DCA construction-permit/certificate history. Yonkers and NJ municipal complaints and violations remain outside the automated connectors. Ownership research remains deferred.",
   "coverage": {
@@ -50,84 +50,57 @@
     ]
   },
   "changelog": [
-    "Builds on owner-confirmed current release 0.12.1-global-subaddress-normalization; no repeat upload of 0.12.1 is required.",
-    "Adds server-side NYC history-page API and Socrata query wrapper. Initial HPD and DOB queries return only the 25 newest source rows per applicable building/dataset.",
-    "Requests subsequent 25-row pages directly from NYC Open Data only when the visitor chooses Load more.",
-    "Fetches initial HPD rows independently for every matched HPD Building ID; all later HPD pages require the exact verified numeric Building ID and append it as an exact source predicate.",
-    "Applies stable newest-first ordering and source identifier tie-breaks before each source limit/offset request.",
-    "Keeps DOB complaints, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as separate source datasets. Each enforcement dataset has its own page and ordering; merged display preserves source types.",
-    "Retains the invariant that ECB/OATH summonses are associated with the searched building only through an HPD-verified BIN, never a respondent address.",
-    "Adds separate HPD grouped aggregates and DOB count(*) queries so the first 25 loaded rows are not presented as all-time totals. Failed or safety-capped aggregates are unknown.",
-    "Adds a 50,000-row per-source/per-building offset safety ceiling, explicit disclosure, and official source continuation links.",
-    "Retains 25-row visible rendering and the five-year presentation filter, preserving older open, unresolved, unknown-status, and undated records.",
-    "Adds regression tests for HPD per-building initial fan-out, HPD violation and complaint page scoping, DOB enforcement source pages, stable ordering, aggregate counts, and the offset ceiling.",
-    "Checks requested source-specific availability before accepting a page: unavailable HPD/DOB complaint pages are retryable errors, and partial DOB enforcement pages preserve responding sources while flagging missing datasets rather than treating them as zero."
+    "Builds on the 0.13.0 source-side NYC history pagination release confirmed by the supplied Vercel build at commit e0b94f0.",
+    "Fixes TS18048 by defaulting optional HPD and DOB limitations arrays to empty arrays before filtering.",
+    "Fixes TS2339 by narrowing the HPD success/invalid-query discriminated union and returning invalid-query results before accessing success-only sources or limitations.",
+    "Preserves invalid-query response shape, including dob: null, region, coverage, and message fields.",
+    "No source queries, pagination rules, record mappings, status semantics, counts, or address handling are changed."
   ],
   "files": {
-    "file_count": 24,
+    "file_count": 10,
     "updated": [
       "HANDOFF.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
       "README.md",
-      "docs/README.md",
-      "docs/architecture/INVARIANTS.md",
-      "docs/architecture/SOURCE_INVENTORY.md",
+      "docs/architecture/NYC_HISTORY_PAGINATION.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/product/ROADMAP.md",
       "package.json",
-      "src/app/search/page.tsx",
-      "src/components/history-pager.tsx",
-      "src/lib/jurisdictions/new-jersey/README.md",
       "src/lib/release.ts",
       "src/lib/search/service.ts"
     ],
-    "new": [
-      "docs/architecture/NYC_HISTORY_PAGINATION.md",
-      "src/app/api/search/history-page/route.ts",
-      "src/lib/jurisdictions/nyc/dob.d.mts",
-      "src/lib/jurisdictions/nyc/hpd.d.mts",
-      "src/lib/search/history-pagination.d.mts",
-      "src/lib/search/history-pagination.mjs",
-      "src/lib/search/socrata-paging.d.mts",
-      "src/lib/search/socrata-paging.mjs",
-      "tests/socrata-paging.test.mjs"
-    ],
+    "new": [],
     "deleted": []
   },
   "checks": {
-    "full_node_test_suite": "Passed: 67/67 tests across tests/*.test.mjs, including source-side Socrata ordering/offsets, HPD per-building isolation, DOB enforcement dataset pages, independent aggregate counts, source-specific page availability, and offset safety boundaries.",
-    "tsx_syntax": "Passed: TypeScript transpile syntax checks for src/app/api/search/history-page/route.ts, src/app/search/page.tsx, src/components/history-pager.tsx, and src/lib/search/service.ts (4/4). This is a syntax check, not a full semantic project typecheck.",
-    "json_validation": "Passed: package.json and docs/operations/LAST_DELIVERY.json parse successfully.",
-    "whitespace_scan": "Passed: all delivered text/source files scanned; no trailing spaces or tabs.",
-    "archive_integrity": "Passed after archive creation: final ZIP central directory and every member CRC verified with Python zipfile.testzip().",
-    "workflow_exclusion": "Passed: package is created from the exact 0.12.1-to-0.13.0 file delta; no workflow, uploads inbox, build output, dependency, cache, or nested ZIP paths.",
-    "full_project_typecheck": "Not run. The complete repository checkout and installed project dependencies are unavailable in this sandbox.",
-    "nextjs_build": "Not run. The complete repository checkout and installed project dependencies are unavailable in this sandbox.",
-    "live_nyc_opendata_paging": "Not verified from this sandbox; NYC Open Data REST endpoints were inaccessible through the web access path. Verify page ordering, results, and source counts through Vercel after import.",
-    "vercel_deployment": "Pending new 0.13.0 ZIP import and automatic production deployment.",
-    "git_diff_check": "No local Git checkout was available. An equivalent complete trailing-whitespace scan will be run against each delivered text file.",
-    "import_path_contract": "Passed after archive creation: all members are safe repository-relative regular-file paths with no wrapper directory, traversal, absolute path, or symlink."
+    "node_test_suite": "Passed: 67/67 existing tests across tests/*.test.mjs.",
+    "strict_service_typecheck": "Passed: global TypeScript 5.8.3 with strict mode, noEmit, NodeNext module resolution, and the actual src/lib/search/service.ts. Minimal declarations for catalog JurisdictionId and Yonkers connector were used only as temporary compile fixtures because those unchanged repository modules are absent from this partial workspace; fixture files were removed and are not in the archive.",
+    "full_project_typecheck": "Not run; the complete repository and installed dependencies are not available in this sandbox. Vercel must run npm run typecheck after import.",
+    "nextjs_build": "Not run locally; complete Next.js source and dependencies are not available. Vercel must run npm run build after import.",
+    "json_validation": "package.json and docs/operations/LAST_DELIVERY.json parse successfully.",
+    "whitespace_scan": "All delivered text/source files scanned; no trailing spaces or tabs.",
+    "archive_integrity": "Passed after creation: final ZIP central directory and every member CRC verified using Python zipfile.testzip().",
+    "workflow_exclusion": "Only the ten listed repository files; no workflow files, uploads folder, nested archives, node_modules, or build output.",
+    "vercel_build_context": "Owner-supplied Vercel log at e0b94f0: optimized compilation passed; TypeScript failed with two TS18048 optional-limitations errors and two TS2339 HPD-union property errors. This patch addresses those four reported diagnostics.",
+    "deployment": "Pending import of 0.13.1 and new Vercel production build.",
+    "import_path_contract": "Passed after creation: all 10 members are repository-relative regular files with no wrapper folder, traversal, absolute path, or symlinks."
   },
   "outstanding_verification": [
-    "Upload only the new 0.13.0 delta ZIP to uploads/; 0.12.1 is the confirmed current base and must not be re-uploaded for this change.",
-    "Confirm the import action succeeds and the generated import commit reaches main.",
-    "Require Vercel npm run typecheck, npm test, and npm run build to pass before calling 0.13.0 deployed.",
-    "Test a high-volume Bronx building: initial 25 newest HPD violations/complaint rows, separately counted all-time totals, additional pages, no duplicate rows, and newest-first order.",
-    "Test a query matching multiple HPD buildings; each building must receive its own 25-row initial page and Building ID-scoped subsequent pages.",
-    "Test DOB complaints and each of the three DOB enforcement source datasets; verify source-family labels and ECB BIN-only matching.",
-    "Test source outage and aggregate-count failure to confirm unknown/incomplete states are not shown as zero history.",
-    "Test offset boundaries including the last accepted page at 49,975 and the explicit 50,000-row safety disclosure.",
-    "Check Vercel logs, production health, cache behavior, timeouts, and NYC Open Data rate-limit handling."
+    "Upload only the 0.13.1 delta ZIP to uploads/; do not upload 0.12.1 or 0.13.0 again.",
+    "Confirm the importer succeeds and the generated commit reaches main.",
+    "Require npm run typecheck, npm test, and npm run build to pass on Vercel.",
+    "If Vercel reveals additional TypeScript diagnostics, correct those before considering the release deployed.",
+    "After successful deployment, repeat the high-volume Bronx paging tests and verify source order, counts, and cross-building isolation."
   ],
   "delivery_archive": {
-    "filename": "Ownr-0.13.0-Source-Side-History-Pagination-2026-12-10.zip",
-    "entry_count": 24,
+    "filename": "Ownr-0.13.1-Search-Service-TypeScript-Fix-2026-12-10.zip",
+    "entry_count": 10,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
-    "paths": "Complete changed repository files with exact repository-relative paths; no wrapping directory.",
+    "paths": "Complete updated repository files at exact repository-relative paths; no wrapper directory.",
     "crc_validation": "Passed: final ZIP integrity checked with zipfile.testzip(); no corrupt members.",
-    "import_simulation": "Passed: all 24 members are safe repository-relative paths; no wrapper folder, traversal, absolute path, or symlinks."
+    "import_simulation": "Passed: all 10 members are safe repository-relative paths with no wrapper folder, traversal, absolute path, or symlinks."
   }
 }

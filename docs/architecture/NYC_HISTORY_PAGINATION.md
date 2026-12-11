@@ -51,3 +51,8 @@ Counts are deliberately separate from row pages:
 - HPD/DOB source adapters and source mappings remain jurisdiction-specific. The pagination wrapper changes request bounds and ordering; it does not merge complaint, violation, penalty, safety, or summons semantics.
 - NYC sources remain `in_progress` until the deployed application has been tested against live agency results, freshness, page ordering, aggregate counts, cache behavior, and rate limits.
 - The full Next.js production build and live API calls must be checked after GitHub importer deployment. Focused Node tests and TSX syntax checks are not substitutes for those checks.
+
+
+## 0.13.1 service type-safety correction
+
+The 0.13.0 Vercel build compiled the optimized Next.js bundle but failed TypeScript checks in `src/lib/search/service.ts`. HPD and DOB `limitations` properties are optional and must be defaulted before filtering. `NycHpdSearchResult` is a discriminated union; the invalid-query variant has no `sources` or `limitations`, so the service must return that variant with empty `sources`/`limitations` before reading success-only fields. The 0.13.1 correction implements both guards without changing source query behavior.

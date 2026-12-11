@@ -3,9 +3,9 @@
 **Product:** Ownr
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Branch:** `main`
-**Current base release:** `0.12.1-global-subaddress-normalization` (owner-confirmed current release)
-**Prepared release:** `0.13.0-socrata-history-pagination`
-**Base commit SHA:** Not independently verified in this sandbox; SHA is informational only and never an import gate.
+**Current base release:** `0.13.0-socrata-history-pagination` (confirmed by the Vercel build at commit `e0b94f0`)
+**Prepared release:** `0.13.1-search-service-typescript-fix`
+**Base commit:** `e0b94f0` (abbreviated SHA from the supplied Vercel build log; full SHA unavailable here and not an import gate).
 
 ## Product rules
 
@@ -19,7 +19,18 @@
 - **Yonkers:** Read-only Westchester County GIS parcel lookup plus official City/assessment links. City complaints and violations are not integrated inline. Do not scrape or reverse-engineer CitySquared.
 - **New Jersey:** NJGIN parcel lookup and NJ DCA construction-permit/certificate history. Complaints, municipal code violations, and individual inspection reports are not connected statewide. Do not represent permit history as condition history.
 
-## Prepared release 0.13.0 — source-side NYC history pagination
+## Current deployed-source baseline 0.13.0 — source-side NYC history pagination
+
+The owner confirmed 0.12.1 was uploaded; Vercel subsequently built commit `e0b94f0` as `ownr@0.13.0`. This proves the 0.13.0 importer commit reached Vercel. The optimized bundle compiled, but TypeScript failed in `src/lib/search/service.ts`.
+
+## Prepared release 0.13.1 — search-service TypeScript correction
+
+- Safely default optional HPD and DOB `limitations` arrays to `[]` before filtering or spreading.
+- Narrow the HPD discriminated result union before reading success-only `sources` and `limitations`. Invalid-query results preserve the existing response contract with `dob: null`, empty `sources` and `limitations`, region, coverage and message metadata.
+- No connector, query, pagination, source-mapping, history-window, address-normalization, or UI behavior is changed by this patch.
+- The strict isolated TypeScript check for `src/lib/search/service.ts` passes; the existing Node regression suite passes 67/67. A complete repository typecheck and Next.js build must still be confirmed by Vercel.
+
+## Retained 0.13.0 source-side NYC history pagination behavior
 
 - HPD violations and complaint-problem searches initially request the 25 newest rows **per matched HPD Building ID**. Per-building fan-out prevents a high-volume building from consuming another matched building's first-page allowance.
 - HPD subsequent-page requests require the exact verified numeric HPD Building ID and apply it as an additional source-side predicate. A page cannot silently mix rows from a neighboring or separately matched building.
@@ -64,9 +75,9 @@
 
 ## Immediate verification for this delivery
 
-1. Upload the **new 0.13.0 ZIP** to `uploads/` using GitHub's web UI. Do not re-upload 0.12.1; it is the confirmed base release. Upload the ZIP without extracting it.
+1. Upload only the **new 0.13.1 correction ZIP** to `uploads/` using GitHub's web UI. Do not re-upload 0.12.1 or 0.13.0. Upload the ZIP without extracting it.
 2. Confirm the importer succeeds and inspect its new commit. Vercel Git integration handles deployment.
-3. Require `npm run typecheck`, `npm test`, and `npm run build` to pass before calling this release deployed.
+3. Require `npm run typecheck`, `npm test`, and `npm run build` to pass before calling 0.13.1 deployed. The known 0.13.0 TypeScript errors are addressed in this correction; any additional errors in the full repository must be handled before release approval.
 4. Test a high-volume Bronx building: confirm only 25 newest rows per HPD card load initially, totals are separate, and subsequent pages append newest-first without duplicates or cross-building rows.
 5. Test a multiple-building HPD address: each matched building must have its own first 25 rows and its own Building ID-scoped pages.
 6. Test HPD complaint pages and all four DOB dataset queries. Confirm the DOB enforcement card keeps civil penalties, safety violations, and OATH/ECB record types distinct.

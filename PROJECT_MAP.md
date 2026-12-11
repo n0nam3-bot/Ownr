@@ -80,6 +80,10 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `tests/new-jersey-records.test.mjs` covers address parsing, source-field minimization, official join keys, source statuses, duplicates, and failure/no-match cases.
 - `src/lib/jurisdictions/new-jersey/README.md` documents provenance, join logic, and source limitations. Complaints, municipal violations, and individual inspections are not yet integrated.
 
+## Search service type safety
+- `src/lib/search/service.ts` safely handles optional HPD/DOB `limitations` metadata and narrows the HPD success/invalid-query union before reading success-only fields. Invalid queries preserve their own response shape.
+- `tests/*.test.mjs` remains the existing 67-test behavior suite; Vercel must still run the complete project `typecheck` and production build.
+
 ## NYC source-side history pagination
 - `src/lib/search/socrata-paging.mjs` applies 25-row newest-first initial/source-page requests, per-building HPD fan-out, stable source ordering, separate aggregate totals, the 50,000-row offset boundary, and per-source availability checks.
 - `src/lib/search/history-pagination.mjs` re-runs validated address/BIN matching and maps a single requested history source page into the existing history-card record shape.
