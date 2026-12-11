@@ -1,0 +1,19 @@
+{
+  "id": "nyc-dcp-pluto",
+  "jurisdiction": "nyc",
+  "name": "NYC Department of City Planning Primary Land Use Tax Lot Output (PLUTO)",
+  "category": "parcel_land_use_and_building_context",
+  "officialUrl": "https://data.cityofnewyork.us/d/64uk-42ks",
+  "apiUrl": "https://data.cityofnewyork.us/resource/64uk-42ks.json",
+  "access": "socrata_public_api",
+  "refreshCadence": "Quarterly, as published by NYC Department of City Planning.",
+  "coverage": "Address-matched NYC tax-lot context for residential house, multifamily, mixed-use, commercial/office, industrial, and other published land-use categories. Supplies selected land-use/building-class and parcel attributes to supplement NYC DOB address-based condition searches.",
+  "limitations": [
+    "One row generally represents a tax lot rather than a specific structure, apartment, storefront, or business tenant; a tax lot may contain multiple buildings or uses, with dataset-specific condominium exceptions.",
+    "Land-use and building-class fields are assessment/planning context, not live occupancy, current business identity, a complaint, a violation, an inspection, or a safety assessment.",
+    "PLUTO is updated quarterly and may lag later changes or permit activity.",
+    "The Ownr query selects only required property-context fields and deliberately excludes owner-name and owner-address fields.",
+    "Address matching requires a borough or five-digit ZIP to avoid ambiguous cross-borough results. Unavailable or unmatched PLUTO data does not affect separate DOB/HPD condition-source results."
+  ],
+  "integrationStatus": "in_progress"
+}

@@ -1,106 +1,126 @@
 {
   "product": "Ownr",
-  "delivery_type": "delta_search_service_typescript_fix",
-  "created_on": "2026-12-10",
-  "release": "0.13.1-search-service-typescript-fix",
+  "delivery_type": "property_type_coverage_expansion",
+  "created_on": "2026-12-11",
+  "release": "0.14.0-property-type-coverage",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_release_owner_confirmed": "0.13.0-socrata-history-pagination",
-  "base_sha": "e0b94f0",
-  "base_source": "Vercel build log supplied by the owner shows main commit e0b94f0 running package ownr@0.13.0. The full SHA was not present in the log; the abbreviated SHA is traceability only and never an import gate.",
-  "base_sha_policy": "The 0.13.0 Vercel build at e0b94f0 confirms the current imported baseline. Do not re-upload 0.12.1 or 0.13.0. Missing full SHA is informational only.",
+  "base_release_owner_confirmed": "0.13.1-search-service-typescript-fix",
+  "base_sha": null,
+  "base_source": "Current main package.json and src/lib/release.ts identify 0.13.1. A full base SHA was not independently resolved in this workspace and is intentionally not fabricated.",
+  "base_sha_policy": "The importer applies complete changed files at their repository-relative paths. SHA is informational and never an import gate; do not re-upload previous releases.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
-    "deployment_this_delivery": "0.13.0 reached Vercel but failed TypeScript checks after successful optimized compilation; 0.13.1 correction awaits ZIP import and automatic Vercel checks."
+    "deployment_this_delivery": "Pending upload/import and Vercel verification. The prior 0.13.0 Vercel build failed TypeScript checks; 0.13.1 is the current source/package baseline, but a successful 0.13.1 production build was not independently confirmed in this workspace."
   },
-  "product_focus": "Free accountless renter research. NYC has read-only HPD/DOB complaint and enforcement connectors. Yonkers has Westchester County parcel lookup and official City links. New Jersey has NJGIN parcel lookup and NJ DCA construction-permit/certificate history. Yonkers and NJ municipal complaints and violations remain outside the automated connectors. Ownership research remains deferred.",
+  "product_focus": "Free, accountless property-address research. Complaints, violations, inspections, and enforcement remain the primary purpose. This release adds assessment/land-use context for houses, multifamily, mixed-use, commercial/office, retail/restaurant, and industrial premises where official sources support it. Business-directory, tenant, legal-entity, and ownership research remain deferred.",
   "coverage": {
-    "nyc_hpd_dob_source_side_pagination": true,
-    "source_page_size": 25,
-    "source_ordering": "date descending with source identifier tie-breakers before source limit/offset",
-    "hpd_page_scope": "exact verified numeric HPD Building ID; initial rows are fetched independently per matched building",
-    "dob_page_scope": "address and HPD-verified BIN; ECB remains BIN-only; DOB enforcement datasets remain separate",
-    "all_time_totals": "separate HPD grouped aggregates and per-DOB-dataset count(*) queries; failed or capped aggregates remain unknown",
-    "source_offset_max": 49975,
-    "maximum_rows_per_source_or_building_including_initial_page": 50000,
-    "pagination_strategy": "Socrata offset pagination, not a durable cursor or Ownr permanent archive",
-    "global_subaddress_normalization": true,
-    "global_subaddress_jurisdictions": [
-      "nyc",
-      "yonkers",
-      "new_jersey"
+    "nyc_condition_sources": [
+      "HPD",
+      "DOB"
     ],
+    "nyc_property_use_source": "NYC DCP PLUTO dataset 64uk-42ks, tax-lot-level, quarterly, supplemental to separate HPD/DOB condition results",
+    "nyc_pluto_locality_requirement": "Borough or five-digit ZIP required; otherwise locality_required and no source query",
+    "nyc_pluto_owner_fields_requested": false,
+    "nys_property_class_reference": "Verified NYS assessment classes mapped for common residential, lodging, apartments, and commercial uses; unknown/local codes are not guessed",
+    "nj_property_classes": "NJGIN MOD-IV PROP_CLASS translated for residential, apartment, commercial, industrial, vacant, farm, railroad, utility, and mapped exempt classes",
+    "yonkers_property_classes": "Existing Westchester PROPERTYCLASS translated through NYS assessment codes where mapped",
+    "business_entity_or_tenant_lookup_added": false,
+    "new_condition_record_connectors_added": false,
     "existing_condition_record_connectors": [
-      "nyc"
+      "nyc_hpd",
+      "nyc_dob"
     ],
-    "parcel_lookup_implemented_pending_production_verification": [
-      "yonkers",
-      "new_jersey"
-    ],
-    "construction_permit_history_implemented_pending_production_verification": [
-      "new_jersey"
-    ],
-    "complaints_violations_inspections_pending": [
+    "municipal_condition_record_connectors_pending": [
       "yonkers_city",
       "new_jersey_municipal",
       "new_jersey_bhi_automated"
     ]
   },
   "changelog": [
-    "Builds on the 0.13.0 source-side NYC history pagination release confirmed by the supplied Vercel build at commit e0b94f0.",
-    "Fixes TS18048 by defaulting optional HPD and DOB limitations arrays to empty arrays before filtering.",
-    "Fixes TS2339 by narrowing the HPD success/invalid-query discriminated union and returning invalid-query results before accessing success-only sources or limitations.",
-    "Preserves invalid-query response shape, including dob: null, region, coverage, and message fields.",
-    "No source queries, pagination rules, record mappings, status semantics, counts, or address handling are changed."
+    "Adds NYC DCP PLUTO read-only address-to-tax-lot property-context connector using dataset 64uk-42ks.",
+    "PLUTO adds assessed land-use and selected building/tax-lot attributes to help identify one/two-family houses, multifamily, mixed-use, commercial/office, industrial, and other published property types.",
+    "PLUTO selects only needed property-context columns and excludes owner-name and owner-address fields.",
+    "Requires NYC borough or five-digit ZIP before PLUTO lookup; ambiguous citywide same-address queries return locality_required instead of cross-borough candidates.",
+    "Adds common NJ MOD-IV, NYS assessment, and NYC PLUTO classification translations through a shared property-classification module.",
+    "Expands Yonkers and New Jersey parcel-result labels while preserving assessment-only limitations.",
+    "Keeps property classification separate from complaints, violations, permits, inspections, occupant identity, business directory, and ownership data.",
+    "Does not add municipal complaints/violations or business-entity/tenant research for NJ or Yonkers."
   ],
   "files": {
-    "file_count": 10,
+    "file_count": 23,
     "updated": [
       "HANDOFF.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
       "README.md",
-      "docs/architecture/NYC_HISTORY_PAGINATION.md",
+      "data/sources/nyc-pluto.json",
+      "docs/README.md",
+      "docs/architecture/INVARIANTS.md",
+      "docs/architecture/SOURCE_INVENTORY.md",
+      "docs/architecture/PROPERTY_TYPE_COVERAGE.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/product/ROADMAP.md",
       "package.json",
+      "src/app/search/page.tsx",
+      "src/app/new-jersey-search/page.tsx",
+      "src/lib/jurisdictions/nyc/pluto.mjs",
+      "src/lib/jurisdictions/nyc/pluto.d.mts",
+      "src/lib/property-classification.mjs",
+      "src/lib/property-classification.d.mts",
       "src/lib/release.ts",
-      "src/lib/search/service.ts"
+      "src/lib/search/service.ts",
+      "tests/nyc-pluto.test.mjs",
+      "tests/property-classification.test.mjs",
+      "tests/search-page-types.test.mjs"
     ],
-    "new": [],
+    "new": [
+      "data/sources/nyc-pluto.json",
+      "docs/architecture/PROPERTY_TYPE_COVERAGE.md",
+      "src/lib/jurisdictions/nyc/pluto.mjs",
+      "src/lib/jurisdictions/nyc/pluto.d.mts",
+      "src/lib/property-classification.mjs",
+      "src/lib/property-classification.d.mts",
+      "tests/nyc-pluto.test.mjs",
+      "tests/property-classification.test.mjs"
+    ],
     "deleted": []
   },
   "checks": {
-    "node_test_suite": "Passed: 67/67 existing tests across tests/*.test.mjs.",
-    "strict_service_typecheck": "Passed: global TypeScript 5.8.3 with strict mode, noEmit, NodeNext module resolution, and the actual src/lib/search/service.ts. Minimal declarations for catalog JurisdictionId and Yonkers connector were used only as temporary compile fixtures because those unchanged repository modules are absent from this partial workspace; fixture files were removed and are not in the archive.",
-    "full_project_typecheck": "Not run; the complete repository and installed dependencies are not available in this sandbox. Vercel must run npm run typecheck after import.",
-    "nextjs_build": "Not run locally; complete Next.js source and dependencies are not available. Vercel must run npm run build after import.",
-    "json_validation": "package.json and docs/operations/LAST_DELIVERY.json parse successfully.",
-    "whitespace_scan": "All delivered text/source files scanned; no trailing spaces or tabs.",
-    "archive_integrity": "Passed after creation: final ZIP central directory and every member CRC verified using Python zipfile.testzip().",
-    "workflow_exclusion": "Only the ten listed repository files; no workflow files, uploads folder, nested archives, node_modules, or build output.",
-    "vercel_build_context": "Owner-supplied Vercel log at e0b94f0: optimized compilation passed; TypeScript failed with two TS18048 optional-limitations errors and two TS2339 HPD-union property errors. This patch addresses those four reported diagnostics.",
-    "deployment": "Pending import of 0.13.1 and new Vercel production build.",
-    "import_path_contract": "Passed after creation: all 10 members are repository-relative regular files with no wrapper folder, traversal, absolute path, or symlinks."
+    "node_test_suite": "Passed: 78/78 tests across tests/*.test.mjs.",
+    "tsx_syntax": "Passed: TypeScript transpile/syntax diagnostics for src/lib/search/service.ts, src/app/search/page.tsx, and src/app/new-jersey-search/page.tsx.",
+    "strict_service_typecheck": "Passed: strict isolated TypeScript check of src/lib/search/service.ts and NYC PLUTO declaration using temporary declarations for unchanged dependencies missing from the partial workspace.",
+    "full_project_typecheck": "Not run; the full repository and installed dependencies are not available in this partial workspace. Vercel must run npm run typecheck after import.",
+    "nextjs_build": "Not run locally; full Next.js dependencies/source checkout are not available. Vercel must run npm run build after import.",
+    "live_source_verification": "Not run from this environment. Representative NYC PLUTO address matches and live NJ/Yonkers parcel classifications must be verified after deployment.",
+    "json_validation": "package.json, docs/operations/LAST_DELIVERY.json, and data/sources/nyc-pluto.json parse successfully.",
+    "whitespace_scan": "All delivered files scanned; no trailing spaces or tabs.",
+    "workflow_exclusion": "No workflow files, uploads folder, nested archive, node_modules, or build output included.",
+    "archive_integrity": "Passed: ZIP central directory and all member CRCs verified with ZipFile.testzip().",
+    "deployment": "Pending import and Vercel production verification.",
+    "import_simulation": "Passed: all 23 archive paths match docs/operations/LAST_DELIVERY.json; no wrapper directory, workflow files, uploads folder, nested archives, dependencies, or build output."
   },
   "outstanding_verification": [
-    "Upload only the 0.13.1 delta ZIP to uploads/; do not upload 0.12.1 or 0.13.0 again.",
-    "Confirm the importer succeeds and the generated commit reaches main.",
-    "Require npm run typecheck, npm test, and npm run build to pass on Vercel.",
-    "If Vercel reveals additional TypeScript diagnostics, correct those before considering the release deployed.",
-    "After successful deployment, repeat the high-volume Bronx paging tests and verify source order, counts, and cross-building isolation."
+    "Upload the 0.14.0 delta ZIP to uploads/; do not re-upload 0.12.1, 0.13.0, or 0.13.1.",
+    "Confirm importer success and Vercel npm run typecheck, npm test, and npm run build.",
+    "Test PLUTO for representative NYC houses, multifamily, mixed-use, commercial, and industrial premises across all five boroughs.",
+    "Confirm ambiguous NYC PLUTO searches without borough/ZIP return locality_required and no cross-borough matches.",
+    "Verify owner-name and owner-address fields are absent from PLUTO select queries.",
+    "Test NJ MOD-IV and Yonkers NYS assessment class labels against representative live parcel responses.",
+    "Confirm DOB/HPD condition results remain independent of PLUTO lookup failures and missing matches.",
+    "Confirm no business-tenant, business-operator, entity, or ownership inference is introduced."
   ],
   "delivery_archive": {
-    "filename": "Ownr-0.13.1-Search-Service-TypeScript-Fix-2026-12-10.zip",
-    "entry_count": 10,
+    "filename": "Ownr-0.14.0-Property-Type-Coverage-2026-12-11.zip",
+    "entry_count": 23,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
-    "paths": "Complete updated repository files at exact repository-relative paths; no wrapper directory.",
-    "crc_validation": "Passed: final ZIP integrity checked with zipfile.testzip(); no corrupt members.",
-    "import_simulation": "Passed: all 10 members are safe repository-relative paths with no wrapper folder, traversal, absolute path, or symlinks."
+    "paths": "Complete changed repository files at exact repository-relative paths; no wrapper directory.",
+    "crc_validation": "Passed: ZipFile.testzip() returned None for the completed archive.",
+    "import_simulation": "Passed: 23 unique repository-relative paths match the manifest; all files exist; no workflow files or prohibited generated content."
   }
 }

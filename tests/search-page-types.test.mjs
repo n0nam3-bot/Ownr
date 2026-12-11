@@ -35,3 +35,15 @@ test("NJ manual query page is explicitly bounded and uses permit pagination", as
   assert.match(njPage, /<NewJerseyPermitPager permits=\{result\.permits\} \/>/);
   assert.match(njPager, /const PAGE_SIZE = 25;/);
 });
+
+
+test("NYC property-use context is rendered separately from HPD and DOB condition history", () => {
+  assert.match(searchPage, /<NycPropertyContext result=\{result\.propertyContext\} \/>/);
+  assert.match(searchPage, /NYC Department of City Planning · PLUTO/);
+  assert.match(searchPage, /This does not mean the property has no history/);
+});
+
+test("Yonkers property classes use the expanded NYS assessment helper", () => {
+  assert.match(searchPage, /describeNysPropertyClass\(parcel\.propertyClass\)/);
+  assert.match(searchPage, /PROPERTYCLASS|Property assessment category/);
+});

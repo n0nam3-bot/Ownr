@@ -4,6 +4,7 @@ import { SearchForm } from "@/components/search-form";
 import { SiteHeader } from "@/components/site-header";
 import { formatPublicDate } from "@/lib/date-format.mjs";
 import { searchNewJerseyPropertyAddress } from "@/lib/jurisdictions/new-jersey/records.mjs";
+import { describeNjPropertyClass } from "@/lib/property-classification.mjs";
 import type { NjPropertySearchResult } from "@/lib/jurisdictions/new-jersey/records.mjs";
 import { NewJerseyPermitPager } from "./permit-pager";
 import styles from "./page.module.css";
@@ -54,7 +55,7 @@ function ParcelSection({ result }: { result: NjPropertySearchResult }) {
         </div>
         <span className={styles.count}>{result.properties.length} {result.properties.length === 1 ? "parcel" : "parcels"}</span>
       </div>
-      <p className={styles.sectionIntro}>These are statewide parcel/address matches, not building-condition records or legal boundary determinations.</p>
+      <p className={styles.sectionIntro}>These are statewide parcel/address matches covering residential houses, apartment properties, commercial and industrial parcels. The assessment class describes the parcel's recorded use; it does not identify a current storefront tenant or establish condition.</p>
       <div className={styles.records}>
         {result.properties.map((property) => (
           <article className={styles.record} key={property.id}>
@@ -65,7 +66,9 @@ function ParcelSection({ result }: { result: NjPropertySearchResult }) {
               <div><dt>Tax block / lot</dt><dd>{property.block} / {property.lot}</dd></div>
               <div><dt>MOD-IV municipality code</dt><dd>{property.municipalityCode}</dd></div>
               <div><dt>Qualifier</dt><dd>{property.qualifier ?? "None shown"}</dd></div>
-              <div><dt>MOD-IV property class</dt><dd>{property.propertyClass ?? "Not published"}</dd></div>
+              <div><dt>Property type / MOD-IV class</dt><dd>{property.propertyClass ? `${describeNjPropertyClass(property.propertyClass) ?? "Unmapped property class"} · class ${property.propertyClass}` : "Not published"}</dd></div>
+              {property.residentialDwellings && <div><dt>Reported residential dwellings</dt><dd>{property.residentialDwellings}</dd></div>}
+              {property.commercialDwellings && <div><dt>Reported commercial dwellings</dt><dd>{property.commercialDwellings}</dd></div>}
               <div><dt>Reported year built</dt><dd>{property.yearBuilt ?? "Not published"}</dd></div>
               <div><dt>Parcel publication date</dt><dd>{displayDate(property.parcelUpdatedAt ? String(property.parcelUpdatedAt) : null)}</dd></div>
             </dl>

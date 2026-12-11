@@ -2,9 +2,9 @@
 
 ## Product identity
 - **Name:** Ownr.
-- **Positioning:** Public building-record lookup for renters in New York City, Yonkers, and New Jersey.
-- **Primary audience:** People considering a rental who want to review reported housing problems and government violations before signing a lease.
-- **Primary feature:** Address-based building history, with complaints and violations more prominent than ownership information.
+- **Positioning:** Public property-address record lookup for residential houses, multifamily buildings, mixed-use parcels, and commercial/industrial premises in New York City, Yonkers, and New Jersey where official sources support coverage.
+- **Primary audience:** People researching a property address. Renter-focused complaints, violations, inspections, and enforcement remain the primary purpose; property-use context also helps identify houses and business premises.
+- **Primary feature:** Address-based public-record history with complaints and violations more prominent than parcel/permit context or ownership information.
 - **Access policy:** Core searches and public-record results remain free and usable without accounts or paywalls. Do not introduce paid API/data services or visitor billing without explicit approval.
 
 ## Non-negotiable trust principles
@@ -17,6 +17,16 @@
 - Never create a pass/fail, safe/unsafe, landlord, or opaque building score from incomplete public records.
 - Missing, stale, capped, redacted, or inaccessible information is shown as such, never as zero or as evidence that a property is safe.
 - Keep the source agency and link visible for each record category.
+
+
+## Property-type and business-premises scope
+- Ownr supports address-based property searches for houses, multifamily buildings, mixed-use parcels, and commercial/industrial premises when official parcel or assessment sources publish a usable classification.
+- NYC uses DCP PLUTO tax-lot land-use/building context; Yonkers uses Westchester parcel PROPERTYCLASS translated with NYS assessment codes; New Jersey uses NJGIN MOD-IV `PROP_CLASS`.
+- Classifications are parcel/tax-lot assessment context, not current occupancy, a business or tenant identity, a rental-unit determination, an inspection, a complaint, a violation, or proof of safety.
+- NYC PLUTO is generally one row per tax lot, can aggregate multiple structures/uses, and updates quarterly. Queries require borough or ZIP to avoid cross-borough address ambiguity. Owner-name and owner-address fields are excluded.
+- NYC HPD applies only within HPD's housing jurisdiction; DOB address-based complaint/enforcement sources are separate and may cover more property types. Do not treat a missing HPD building profile as a no-history result.
+- NJ DCA permits/certificates are construction-history context and not complaints/violations. NJ BHI has a narrower hotels/multiple-dwelling program scope; no statewide municipal complaint feed is claimed. Yonkers City complaint/violation history remains portal-linked only.
+- Business-property coverage means classifying the premises as commercial/office/restaurant/retail/industrial where a public source supports it. Business-directory, current tenant, legal-entity, and ownership research remain deferred.
 
 ## Address discovery and geographic coverage
 - NYC and Yonkers suggestions continue through Photon/OpenStreetMap. New Jersey uses the official NJGIN `NJ_Geocode` Suggest service as a primary provider, with Photon as a secondary source.
@@ -38,7 +48,7 @@
 ## Yonkers rules
 - `src/lib/jurisdictions/yonkers/parcels.mjs` performs a read-only address lookup against Westchester County's Yonkers Tax Parcels feature layer 483.
 - Return parcel identifier, situs address, apartment/unit field, municipality, ZIP, state, and property-class code where published. `OWNERNAME` and `OWNERADDRESS` are excluded from query fields and output.
-- Translate only verified New York property class `411` to “Apartments” using the NYS Department of Taxation and Finance reference. Unknown codes remain untranslated; property class is not unit count, occupancy, inspection, or safety status.
+- Translate verified NYS assessment classes for common residential, apartment, lodging, and commercial uses through the shared class helper. Unknown or municipality-specific codes remain untranslated; property class is not a unit count, occupancy, tenant identity, inspection, or safety status.
 - Parcel information is general reference, not a survey, deed/title determination, building inspection, or safety assessment.
 - Link to the official CitySquared Building Violations Registry, Housing & Buildings, complaint intake, assessment viewer, and Westchester parcel map. The complaint intake form is for filing a new complaint, not retrieving historical reports.
 - No documented public address-query API or complete supported export for CitySquared building complaints/violations has been verified. Do not scrape or reverse-engineer its portal. The registry is usually updated weekly; inspection information may take up to 21 business days.
@@ -75,12 +85,14 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Prepared release — 0.13.1
-- Builds on the owner-confirmed 0.13.0 source-side history pagination release, which Vercel attempted at commit `e0b94f0`.
-- The 0.13.0 optimized Next.js bundle compiled, but strict TypeScript failed in `src/lib/search/service.ts`: optional `limitations` arrays were dereferenced, and success-only HPD fields were accessed without narrowing the invalid-query branch.
-- 0.13.1 defaults optional HPD/DOB limitation arrays to empty arrays and returns the invalid HPD query result before accessing success-only `sources` and `limitations`.
-- The patch preserves invalid-query response semantics (`dob: null`, empty `sources` and `limitations`, region, coverage, and message) and does not alter source retrieval, ordering, pagination, counts, record classification, or jurisdiction behavior.
-- Validation in this environment: existing Node regression suite 67/67 passed; isolated strict TypeScript check of `src/lib/search/service.ts` passed. Full repository typecheck, Next.js build, and live Vercel/agency verification remain pending.
+## Prepared release — 0.14.0 property-type coverage
+- Builds on the 0.13.1 search-service TypeScript correction identified in current `main` package/release metadata; no full base SHA is asserted.
+- Adds the NYC DCP PLUTO address-to-tax-lot context connector for land-use categories, NYC building class, tax class, BBL/block/lot, and selected unit/building facts. PLUTO queries exclude owner fields and require borough or ZIP.
+- Adds shared NJ MOD-IV, NYS assessment, and NYC PLUTO code descriptions for residential houses, apartments, mixed-use, commercial/office, retail/restaurant, industrial, and other mapped categories.
+- Adds separate property-context UI for NYC and clearer NJ parcel class labels; Yonkers parcel results use expanded NYS classification descriptions.
+- Does not add business directory, tenant, legal-entity, ownership, or new municipal condition-history sources. NYC HPD/DOB, NJ permit/BHI, and Yonkers source boundaries remain explicit.
+- Focused Node suite passes 78/78. Full repository typecheck, Next.js build, live NYC PLUTO requests, and production verification remain pending.
+
 ## Decisions
 - Keep core search and results free and usable without an account.
 - Do not require visitor login to view public building history.

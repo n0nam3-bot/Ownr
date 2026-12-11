@@ -13,10 +13,11 @@
 ├── .env.example                      # Safe environment-variable template
 ├── data/sources/catalog.json         # Shared official source catalog; catalogued != ingested
 ├── data/sources/new-jersey.json      # NJ DCA source scope and limitations
+├── data/sources/nyc-pluto.json       # NYC DCP PLUTO property-use source manifest
 ├── database/                         # Canonical PostgreSQL migrations and seeds
 ├── ingestion/                        # Source connectors, normalizers, scheduled jobs
 ├── docs/
-│   ├── architecture/                 # Invariants, schema, source inventory, matching
+│   ├── architecture/                 # Invariants, schema, source inventory, matching, property types
 │   ├── operations/                   # Ingestion, hosting, quality, session and delivery logs
 │   └── product/                      # Roadmap and decisions
 ├── scripts/import_zip.py             # ZIP path validation/extraction helper
@@ -33,12 +34,14 @@
 │       ├── geocoding/                # Photon, NJGIN, and shared cross-jurisdiction subaddress normalization
 │       ├── db/                       # Server-side Neon client
 │       ├── jurisdictions/            # Region registry and jurisdiction policies
-│       │   ├── nyc/                  # HPD/DOB adapters and plain-language explanations
+│       │   ├── nyc/                  # HPD/DOB adapters, PLUTO tax-lot context, plain-language explanations
 │       │   ├── yonkers/              # County parcel lookup and source constraints
 │       │   └── new-jersey/           # NJGIN parcels, DCA permit join, official source limits
 │       ├── search/                   # Cross-jurisdiction server search service/contract
 │       ├── date-format.mjs           # Shared public-record date parsing/formatting/sorting
 │       ├── date-format.d.mts         # Date utility TypeScript declarations
+│       ├── property-classification.mjs # NJ/NYS/NYC property-use code descriptions
+│       ├── property-classification.d.mts # Typed declarations for classification helpers
 │       ├── release.ts                # Application release marker
 │       └── entity-resolution/        # Explainable relationship matching (planned)
 └── uploads/                          # ZIP-import inbox (not included in source deliveries)
@@ -82,7 +85,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 
 ## Search service type safety
 - `src/lib/search/service.ts` safely handles optional HPD/DOB `limitations` metadata and narrows the HPD success/invalid-query union before reading success-only fields. Invalid queries preserve their own response shape.
-- `tests/*.test.mjs` remains the existing 67-test behavior suite; Vercel must still run the complete project `typecheck` and production build.
+- `tests/*.test.mjs` covers the current 78-test regression suite; Vercel must still run the complete project `typecheck` and production build.
 
 ## NYC source-side history pagination
 - `src/lib/search/socrata-paging.mjs` applies 25-row newest-first initial/source-page requests, per-building HPD fan-out, stable source ordering, separate aggregate totals, the 50,000-row offset boundary, and per-source availability checks.
@@ -110,3 +113,11 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `src/app/search/page.tsx` keeps Yonkers parcel result typing separate from NYC HPD property rendering. HPD renderer rows are guarded by the HPD `buildingId` field.
 - `tests/search-page-types.test.mjs` protects this boundary and the Yonkers connector return-type alias.
 - `scripts/import_zip.py` rejects unsafe archive paths and workflow changes. The importer removes its uploaded ZIP after extraction; preserve `uploads/.gitkeep` and keep ZIP archives out of source deliveries.
+
+## Property-type and premises coverage
+- `src/lib/property-classification.mjs` and `.d.mts` translate verified NJ MOD-IV, NYS assessment, and NYC PLUTO land-use codes without inferring occupancy, tenant identity, ownership, condition, or safety.
+- `src/lib/jurisdictions/nyc/pluto.mjs` and `pluto.d.mts` retrieve selected NYC DCP PLUTO tax-lot fields for the searched NYC address; borough or five-digit ZIP is required to avoid ambiguous citywide matching.
+- `src/app/search/page.tsx` displays NYC property-use context beside separate HPD/DOB condition history and uses NYS class descriptions for Yonkers parcel results.
+- `src/app/new-jersey-search/page.tsx` uses the shared NJ MOD-IV class descriptions for residential, apartment, commercial, industrial, and other mapped parcel classes.
+- `data/sources/nyc-pluto.json` and `docs/architecture/PROPERTY_TYPE_COVERAGE.md` record source semantics, property types, and limits.
+- `tests/nyc-pluto.test.mjs` and `tests/property-classification.test.mjs` protect query scope, no-owner-field selection, ambiguity handling, and supported class mappings.

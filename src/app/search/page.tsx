@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { NycHpdProperty } from "@/lib/jurisdictions/nyc/hpd.mjs";
 import { explainHpdComplaintStatus, explainHpdCurrentStatus, explainHpdRentImpairing, explainHpdViolationClass, humanizeAgencyText, simplifyDobRecordStatus, summarizeHpdComplaintCategory, summarizeHpdViolation } from "@/lib/jurisdictions/nyc/plain-language.mjs";
 import type { NycDobSearchResult } from "@/lib/jurisdictions/nyc/dob.mjs";
+import type { NycPlutoSearchResult } from "@/lib/jurisdictions/nyc/pluto.mjs";
+import { describeNysPropertyClass } from "@/lib/property-classification.mjs";
 import type { searchYonkersParcelAddress } from "@/lib/jurisdictions/yonkers/parcels.mjs";
 import {
   AlertTriangle,
@@ -144,7 +146,8 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
 type YonkersParcelResult = Awaited<ReturnType<typeof searchYonkersParcelAddress>>;
 
 function describeYonkersClass(parcel: YonkersParcelResult["results"][number]) {
-  if (parcel.propertyClassLabel && parcel.propertyClass) return `${parcel.propertyClassLabel} · class ${parcel.propertyClass}`;
+  const label = describeNysPropertyClass(parcel.propertyClass) ?? parcel.propertyClassLabel;
+  if (label && parcel.propertyClass) return `${label} · class ${parcel.propertyClass}`;
   return parcel.propertyClass ? `Class code ${parcel.propertyClass}` : "Not provided";
 }
 function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
@@ -197,6 +200,74 @@ function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
     </div>
   );
 }
+function NycPropertyContext({ result }: { result: NycPlutoSearchResult | null | undefined }) {
+  if (!result) return null;
+  if (result.status === "source_unavailable") {
+    return (
+      <section className="property-context-panel" aria-label="NYC property classification">
+        <div className="result-subsection-heading"><h3>Property type and parcel context</h3></div>
+        <p className="source-warning-inline">NYC tax-lot classification could not be retrieved. HPD and DOB condition searches are separate and may still return records.</p>
+        <SourceLink href={result.sourceUrl}>NYC PLUTO property dataset</SourceLink>
+      </section>
+    );
+  }
+  if (result.status === "locality_required") {
+    return (
+      <section className="property-context-panel" aria-label="NYC property classification">
+        <div className="result-subsection-heading"><h3>Property type and parcel context</h3></div>
+        <p className="empty-subsection">Add the borough (Manhattan, Bronx, Brooklyn, Queens, or Staten Island) or a five-digit ZIP code to match the correct NYC tax lot. DOB and HPD condition searches are reported separately.</p>
+        <SourceLink href={result.sourceUrl}>NYC PLUTO property dataset</SourceLink>
+      </section>
+    );
+  }
+  if (!result.results.length) {
+    return (
+      <section className="property-context-panel" aria-label="NYC property classification">
+        <div className="result-subsection-heading"><h3>Property type and parcel context</h3></div>
+        <p className="empty-subsection">No matching PLUTO tax-lot profile was returned. This does not mean the address or property does not exist, and it does not affect the separate DOB address search.</p>
+        <SourceLink href={result.sourceUrl}>NYC PLUTO property dataset</SourceLink>
+      </section>
+    );
+  }
+  return (
+    <section className="property-context-panel" aria-label="NYC property classification">
+      <div className="result-subsection-heading">
+        <h3>Property type and parcel context</h3>
+        <span>{result.results.length} tax lot{result.results.length === 1 ? "" : "s"} returned</span>
+      </div>
+      <p className="plain-record-explainer">This helps identify houses, apartment buildings, mixed-use properties and business premises. It is assessment/land-use context—not a business directory, current occupancy record, or condition inspection.</p>
+      <div className="property-results-list">
+        {result.results.map((property) => (
+          <article className="property-result-card property-context-card" key={property.id}>
+            <div className="property-result-topline">
+              <span className="property-source-tag"><Database size={13} /> NYC Department of City Planning · PLUTO</span>
+              <span className="property-borough"><MapPin size={13} /> {property.borough}</span>
+            </div>
+            <div className="property-result-heading">
+              <div><h4>{displayStreetAddress(property.address)}</h4><p>{property.borough}, NY{property.zip ? ` ${property.zip}` : ""}</p></div>
+            </div>
+            <div className="property-facts-grid">
+              <div><span>Tax-lot land-use category</span><strong>{property.landUseLabel}</strong></div>
+              <div><span>NYC building class</span><strong>{property.buildingClass ?? "Not provided"}</strong></div>
+              <div><span>Tax class</span><strong>{property.taxClass ?? "Not provided"}</strong></div>
+              <div><span>Tax block / lot</span><strong>{property.block ?? "—"} / {property.lot ?? "—"}</strong></div>
+              <div><span>Residential units on tax lot</span><strong>{property.residentialUnits === null ? "Not provided" : property.residentialUnits.toLocaleString()}</strong></div>
+              <div><span>Total units on tax lot</span><strong>{property.totalUnits === null ? "Not provided" : property.totalUnits.toLocaleString()}</strong></div>
+              <div><span>Reported year built</span><strong>{property.yearBuilt ?? "Not provided"}</strong></div>
+              <div><span>Buildings on tax lot</span><strong>{property.buildingCount ?? "Not provided"}</strong></div>
+              <div><span>Floors (tallest building)</span><strong>{property.floors ?? "Not provided"}</strong></div>
+              <div><span>BBL</span><strong>{property.bbl ?? "Not provided"}</strong></div>
+            </div>
+          </article>
+        ))}
+      </div>
+      {result.source.truncated && <p className="dob-results-limit-note">The PLUTO result limit was reached. Additional tax lots may match; the profile is incomplete.</p>}
+      <p className="evidence-caveat">PLUTO is organized by tax lot. A tax lot may include multiple structures or uses, so its classification and unit totals must not be treated as the exact occupancy or use of a particular floor, apartment, storefront, or business. The dataset is updated quarterly. Owner names are not requested or displayed.</p>
+      <SourceLink href={result.sourceUrl}>Open the official NYC PLUTO dataset</SourceLink>
+    </section>
+  );
+}
+
 function PropertyResult({
   property,
   observedAt,
@@ -606,6 +677,7 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
             buildings: "HPD building directory",
             violations: "HPD violation records",
             complaints: "HPD complaint reports",
+            nycPluto: "NYC property-type and tax-lot data",
           };
           const visitorTitle = sourceNames[key] ?? source.title;
           const loaded = source.loadedCount ?? source.recordCount;
@@ -615,7 +687,9 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
               : `${source.recordCount.toLocaleString()} total source records; ${loaded.toLocaleString()} loaded initially${source.truncated ? ". Additional records are available in pages." : "."}`
             : isError
               ? "The public agency data service could not be reached for this check."
-              : "This source was not needed for this particular address match.";
+              : source.status === "not_searched" && source.error
+                ? source.error
+                : "This source was not needed for this particular address match.";
           return (
             <div className="source-status-item" key={key}>
               <div className="source-status-copy">
@@ -730,8 +804,8 @@ export default async function SearchPage({
           {result?.status === "success" && (
             <>
               <section className="live-search-status">
-                <div><CheckCircle2 size={17} /> NYC public building-condition records checked</div>
-                <p>Live lookups of NYC HPD and DOB records. Reports and enforcement actions are shown separately. Records may be incomplete and do not replace a current building inspection.</p>
+                <div><CheckCircle2 size={17} /> NYC public property and building-record sources queried</div>
+                <p>Ownr checks HPD housing records, DOB address-based complaints/enforcement, and NYC tax-lot property classifications. HPD does not cover every building type; source coverage is explained separately for each record family.</p>
               </section>
               {result.message && (
                 <section className="region-coverage-notice">
@@ -739,6 +813,7 @@ export default async function SearchPage({
                   <p>{result.message} NYC has live HPD/DOB condition records. Yonkers has county parcel verification and official City record links; New Jersey condition records are still in development.</p>
                 </section>
               )}
+              <NycPropertyContext result={result.propertyContext} />
               <div className="results-count-line">
                 <strong>{properties.length.toLocaleString()} matching HPD building{properties.length === 1 ? "" : "s"}</strong>
                 <span>{result.truncated ? "A source query cap was reached; additional records may exist." : sources.buildings?.status === "unavailable" ? "Address matched from daily condition records; building index unavailable" : "Address match against HPD's building-jurisdiction index"}</span>
@@ -764,7 +839,7 @@ export default async function SearchPage({
                   ) : (
                     <>
                       <h2>No HPD building record was matched to this address.</h2>
-                      <p>This does not mean the property has no history. DOB records below are searched separately and may still contain reports or enforcement actions for this building. HPD’s building index does not include every NYC building.</p>
+                      <p>This does not mean the property has no history. The HPD index does not include every NYC building or every property type; many one- and two-family houses and commercial premises will not have an HPD building profile. DOB complaints and enforcement datasets are searched separately by address, and the PLUTO tax-lot profile above may help identify the property's assessed use.</p>
                     </>
                   )}
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>

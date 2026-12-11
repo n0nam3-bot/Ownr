@@ -1,6 +1,6 @@
 # Ownr
 
-Ownr is a public building-record lookup for renters considering a property in New York City, Yonkers, or New Jersey.
+Ownr is a free public property-address research tool for New York City, Yonkers, and New Jersey. It prioritizes complaints, violations, inspections, and enforcement for renters while also identifying houses, multifamily buildings, mixed-use parcels, and commercial/industrial premises where official property-class sources support it.
 
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
@@ -10,11 +10,12 @@ Ownr is a public building-record lookup for renters considering a property in Ne
 
 - Search-as-you-type building-address suggestions for NYC and Yonkers through Photon and New Jersey through the official NJGIN geocoder with Photon fallback. Suggestions identify an address candidate; they do not establish that condition records exist.
 - Manual address entry remains available if address suggestions are unavailable.
-- NYC: read-only HPD housing complaints and violations, plus DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
+- NYC: read-only HPD housing complaints and violations, plus DOB complaints, civil penalties, safety violations, and OATH/ECB summonses. HPD is not a directory of every building; DOB address searches are separate.
+- NYC: supplemental DCP PLUTO tax-lot context identifies one/two-family, multifamily, mixed-use, commercial/office, industrial, and other land-use categories where a borough or ZIP is available. It is not a business directory or condition-record source.
 - NYC results explain complaints, violations, severity classes, and agency statuses in plain language. DOB complaints appear in one card; DOB enforcement appears in a separate card. Available source descriptions and record details remain visible inline.
 - NYC dates use `MM/DD/YYYY`; DOB record cards are sorted newest first. Bronx labels use source borough identifiers and validated fallbacks rather than generic postal-city text.
-- Yonkers: read-only Westchester County parcel/address lookup, plus official City and assessment links. Full address-level Yonkers complaint/violation history is not integrated into Ownr.
-- New Jersey: implemented statewide NJGIN parcel lookup joined to NJ DCA construction-permit/certificate records by official MOD-IV/Treasury municipality code, tax block, and lot. Production Vercel verification is pending.
+- Yonkers: read-only Westchester County parcel/address lookup with expanded NYS residential, apartment, lodging, and commercial assessment-class labels, plus official City and assessment links. Full address-level Yonkers complaint/violation history is not integrated into Ownr.
+- New Jersey: implemented statewide NJGIN parcel lookup joined to NJ DCA construction-permit/certificate records by official MOD-IV/Treasury municipality code, tax block, and lot. MOD-IV classes distinguish residential, apartment, commercial, and industrial property where published. Production Vercel verification is pending.
 - New Jersey results disclose that construction permits are not complaints, code violations, or inspection reports. NJ municipal complaint/violation history and automated DCA Bureau of Housing Inspection history are not integrated.
 - The NJ DCA Bureau of Housing Inspection property search and municipal property-file/OPRA routes are linked for manual follow-up. These portals are not scraped or represented as automated feeds.
 - Dates in public-record cards use `MM/DD/YYYY` formatting.
@@ -25,13 +26,13 @@ Address suggestions are best-effort geocoding, not verification that a building 
 
 ## Current release note
 
-- Prepared correction: `0.13.1-search-service-typescript-fix`. The 0.13.0 Vercel build compiled its optimized bundle but failed strict TypeScript checks in `src/lib/search/service.ts`. This patch safely handles optional HPD/DOB limitation arrays and narrows invalid HPD query results before accessing success-only fields. It does not change search or source behavior.
+- Prepared release: `0.14.0-property-type-coverage`. Adds NYC DCP PLUTO property-use context and shared NJ MOD-IV / NYS assessment class labels for houses, apartments, mixed-use, commercial/office, retail/restaurant, and industrial premises. It does not add business-entity or tenant identification, or claim new complaint/violation coverage. NYC PLUTO is tax-lot context and requires borough or ZIP.
 
 ## Stack
 
 - Next.js App Router, TypeScript, React, and Tailwind CSS.
 - Vercel for full-stack hosting and API routes.
-- NYC Open Data Socrata APIs for read-only HPD/DOB searches.
+- NYC Open Data Socrata APIs for read-only HPD/DOB searches and NYC DCP PLUTO tax-lot context.
 - NJGIN ArcGIS feature service for statewide parcel attributes.
 - NJ DCA Socrata API for construction permits and certificates.
 - OpenStreetMap address data through Photon for address suggestions.
@@ -84,3 +85,4 @@ New Jersey address parsing accepts common free-form mobile entries. Shared subad
 ## Architecture notes
 
 - [NYC history pagination](docs/architecture/NYC_HISTORY_PAGINATION.md) documents source-side HPD/DOB pages, independent totals, ordering, and safety limits.
+- [Property-type coverage](docs/architecture/PROPERTY_TYPE_COVERAGE.md) documents NYC PLUTO and NJ/NYS parcel classification semantics and limitations.

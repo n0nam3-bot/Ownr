@@ -1,6 +1,7 @@
 import type { JurisdictionId } from "@/lib/data-sources/catalog";
 import { HpdSourceError, searchNycHpdAddress } from "@/lib/jurisdictions/nyc/hpd.mjs";
 import { searchNycDobAddress } from "@/lib/jurisdictions/nyc/dob.mjs";
+import { searchNycPlutoAddress } from "@/lib/jurisdictions/nyc/pluto.mjs";
 import { searchYonkersParcelAddress } from "@/lib/jurisdictions/yonkers/parcels.mjs";
 import { stripSubaddressDetails } from "@/lib/geocoding/subaddress-normalize.mjs";
 import { createNycSocrataFetch, readDobSourceTotals, readHpdSummaryTotals, RECORD_PAGE_SIZE } from "@/lib/search/socrata-paging.mjs";
@@ -102,7 +103,11 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
   }
   if (region === "nyc" || region === "all") {
     const hpdPaging = createNycSocrataFetch({ mode: "initial" });
-    const result = await searchNycHpdAddress(buildingQuery, { fetchImpl: hpdPaging.fetchImpl });
+    const explicitNycContext = region === "nyc" || /\b(?:new york|ny|manhattan|bronx|brooklyn|queens|staten island)\b/i.test(buildingQuery);
+    const [result, propertyContext] = await Promise.all([
+      searchNycHpdAddress(buildingQuery, { fetchImpl: hpdPaging.fetchImpl }),
+      explicitNycContext ? searchNycPlutoAddress(buildingQuery) : Promise.resolve(null),
+    ]);
     if (result.status === "success") {
       const hpdTotals = await readHpdSummaryTotals(hpdPaging);
       applyHpdTotals(result, hpdTotals);
@@ -131,14 +136,19 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
     // HPD has a discriminated success/invalid-query result. Keep the invalid
     // query shape intact instead of reading success-only source metadata from it.
     if (result.status !== "success") {
-      return { ...result, dob: null, sources: {}, limitations: [], region, coverage, message };
+      return { ...result, dob: null, propertyContext, sources: propertyContext ? { nycPluto: propertyContext.source } : {}, limitations: propertyContext?.limitations ?? [], region, coverage, message };
     }
 
     return {
       ...result,
       dob,
-      sources: { ...result.sources, ...(dob?.sources ?? {}) },
-      limitations: [...(result.limitations ?? []), ...(dob?.limitations ?? [])],
+      propertyContext,
+      sources: {
+        ...result.sources,
+        ...(dob?.sources ?? {}),
+        ...(propertyContext ? { nycPluto: propertyContext.source } : {}),
+      },
+      limitations: [...(result.limitations ?? []), ...(dob?.limitations ?? []), ...(propertyContext?.limitations ?? [])],
       region,
       coverage,
       message,

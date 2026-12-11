@@ -77,10 +77,15 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Add a regional coverage matrix so visitors can see which datasets are available for each address.
 - [ ] Add source update dates, ingestion health, and history completeness indicators for every jurisdiction.
 
-## Phase 3 — Broader building details
-- [ ] Add NYC Department of Finance building/parcel/assessment facts and explain tax-year context.
-- [ ] Add permits, inspections, and other building information after source audit.
-- [ ] Add reliable geocoding and property maps using public/free sources.
+## Phase 3 — Property types and broader building details
+- [x] Add shared official property-class translations for NJ MOD-IV, NYS assessment classes, and NYC PLUTO land-use codes to identify houses, multifamily, mixed-use, commercial/office, retail/restaurant, and industrial premises where published.
+- [x] Add NYC DCP PLUTO address-to-tax-lot property context with selected fields, owner fields excluded, borough/ZIP disambiguation, and explicit tax-lot limitations.
+- [x] Display NYC property-use context alongside separate DOB/HPD condition history; show NJ and Yonkers parcel class descriptions where published.
+- [ ] Verify live NYC PLUTO matching, response fields, cache behavior, and quarterly dataset freshness in Vercel for all five boroughs and representative house/business premises.
+- [ ] Verify NJ and Yonkers class code examples against live parcel results; preserve municipal/local unknown codes without guessing.
+- [ ] Add NYC DOB permits and inspection records after source audit.
+- [ ] Add municipal complaints, code violations, inspections and enforcement for NJ and Yonkers only when documented public feeds or lawful supported record access are verified.
+- [ ] Add reliable property maps using public/free parcel and GIS sources.
 
 ## Phase 4 — Ownership and entity research
 - [ ] Review ACRIS access limits and transaction-party semantics.
@@ -96,8 +101,9 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current prepared release
 
-- `0.13.0-socrata-history-pagination` reached Vercel at commit `e0b94f0`. Its optimized bundle compiled, but the build failed TypeScript checks in `src/lib/search/service.ts` because HPD/DOB `limitations` arrays are optional and the HPD success/invalid-query union was not narrowed before reading success-only properties.
-- `0.13.1-search-service-typescript-fix` corrects those type errors without changing search behavior. Existing Node tests pass 67/67 and the isolated strict TypeScript service check passes. Full repository typecheck, Next.js build, and production history verification remain pending the correction import.
+- `0.13.1-search-service-typescript-fix` is the current source/package baseline observed in `main`; the 0.13.0 Vercel failure exposed optional HPD/DOB limitation and HPD union narrowing errors, addressed by 0.13.1. A successful production build for 0.13.1 has not been independently confirmed in this handoff.
+- `0.14.0-property-type-coverage` adds NYC DCP PLUTO tax-lot context and verified NJ MOD-IV / NYS assessment code descriptions. The focused Node suite passes 76/76; full repository typecheck, Next.js build, and live source verification remain pending the import.
+- This release classifies properties and premises; it does not add a business directory, tenant/operator identity, or new municipality condition-record feed.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.
