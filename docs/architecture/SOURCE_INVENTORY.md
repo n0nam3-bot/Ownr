@@ -49,10 +49,10 @@ Yonkers has an on-demand Westchester County parcel lookup in code, also `in_prog
 - API route: `src/app/api/address-suggestions/route.ts`; primary NJ source: `https://geo.nj.gov/arcgis/rest/services/Tasks/NJ_Geocode/GeocodeServer/suggest`.
 - Official NJGIN documentation: `https://www.nj.gov/njgin/edata/geocoding/`; address-point notes: `https://www.nj.gov/njgin/edata/addresses/`.
 - The route calls NJGIN Suggest and Photon independently, prioritizes NJGIN candidates, merges duplicate labels, and preserves manual-entry behavior if suggestion providers are unavailable.
-- `src/lib/geocoding/new-jersey-address.mjs` normalizes common apartment/unit/suite/floor and hash-style suffixes to the parent-building address while preserving locality/state/ZIP text that follows the suffix.
+- `src/lib/geocoding/subaddress-normalize.mjs` normalizes apartment/unit/suite/room/floor/level and hash-style suffixes to the parent-building address for all supported jurisdictions while preserving locality/state/ZIP text that follows the suffix. `new-jersey-address.mjs` retains compatibility wrappers for NJ-specific suggestion logic.
 - In automatic mode, NJ candidates must match the typed leading street address and locality. NYC borough, New York, and Yonkers localities cannot be redirected to NJ by a coincidental street match. The client rechecks the current query to avoid using stale suggestions.
 - Geocoding is address discovery only. A geocoder suggestion does not prove that the separate NJ parcel dataset returned the property or that condition records exist. All NJ source families remain `in_progress` pending live Vercel verification.
-- The user-entered apartment/floor is not used as a parcel-level identity. NJ parcel and permit data are building/tax-lot scope and must not be described as unit-specific.
+- The user-entered apartment/floor is not used as a parcel-level identity; the shared normalizer also runs before NYC HPD/DOB and Yonkers searches. NJ parcel and permit data are building/tax-lot scope and must not be described as unit-specific.
 
 ## New Jersey parcel and construction-permit implementation notes
 - Code: `src/lib/jurisdictions/new-jersey/records.mjs`; type declarations: `records.d.mts`; route: `src/app/new-jersey-search/page.tsx`.

@@ -30,7 +30,7 @@
 │   ├── components/                   # Search form, autocomplete, navigation, source UI
 │   └── lib/
 │       ├── data-sources/             # Catalog types and access
-│       ├── geocoding/                # Photon normalization and NJ parent-building/unit normalization
+│       ├── geocoding/                # Photon, NJGIN, and shared cross-jurisdiction subaddress normalization
 │       ├── db/                       # Server-side Neon client
 │       ├── jurisdictions/            # Region registry and jurisdiction policies
 │       │   ├── nyc/                  # HPD/DOB adapters and plain-language explanations
@@ -49,12 +49,16 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 ## Address discovery
 - `src/app/api/address-suggestions/route.ts` — server-side NJGIN `NJ_Geocode` and Photon suggestion proxy, with strict jurisdiction filtering and independent provider failure handling.
 - `src/lib/geocoding/photon.mjs` — Photon result normalization, region inference, and selected-region filtering.
-- `src/lib/geocoding/new-jersey-address.mjs` — unit/floor stripping, official NJ suggestion normalization, and exact current-query match checks.
+- `src/lib/search/service.ts` — final shared normalization boundary before NYC HPD/DOB and Yonkers source queries.
+- `src/lib/geocoding/subaddress-normalize.mjs` — shared apartment/unit/suite/room/floor normalization used before every jurisdiction search.
+- `src/lib/geocoding/new-jersey-address.mjs` — NJ suggestion normalization and exact current-query match checks; its legacy unit helper names wrap the shared normalizer.
 - `src/lib/geocoding/new-jersey-address.d.mts` — shared TypeScript declarations for NJ address helpers.
 - `src/components/search-form.tsx` — debounced, keyboard-accessible typeahead, NJ auto-routing, parent-building query handling, and submit loading lock.
-- `tests/new-jersey-address.test.mjs` — mobile-autofill unit/floor variants, municipality integrity, and NJ geocoder suggestion normalization.
+- `tests/subaddress-normalize.test.mjs` — NYC, Yonkers, and NJ unit/floor normalization fixtures.
+- `tests/new-jersey-address.test.mjs` — NJ municipality integrity and geocoder suggestion normalization.
 - `tests/address-suggestions.test.mjs` — NYC/Yonkers/New Jersey fixture normalization and filtering.
 - `docs/architecture/NEW_JERSEY_GEOCODING.md` — source, matching, fallback, and unit-level boundaries.
+- `docs/architecture/SUBADDRESS_NORMALIZATION.md` — cross-jurisdiction parent-building query behavior.
 
 ## Plain-language records
 - `src/lib/jurisdictions/nyc/plain-language.mjs` — documented explanations for HPD classes, complaints, status descriptions, rent-impairing flags, and common DOB record types.
@@ -71,7 +75,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `src/lib/jurisdictions/new-jersey/records.d.mts` publishes the typed server result contract.
 - `src/app/new-jersey-search/page.tsx` renders parcel matches, DCA permit/certificate history, source status, limits, and manual BHI/municipal-record links.
 - `src/app/new-jersey-search/page.module.css` contains the mobile-responsive NJ result styles.
-- `src/components/search-form.tsx` routes valid NJ address matches to the dedicated route and strips subaddress suffixes for building-level parcel matching.
+- `src/components/search-form.tsx` normalizes subaddresses globally before region inference, suggestions, and final routing; valid NJ address matches route to the dedicated page.
 - `data/sources/new-jersey.json` and `src/lib/data-sources/catalog.ts` register NJ data sources and distinguish integrated permits from manual-only BHI access.
 - `tests/new-jersey-records.test.mjs` covers address parsing, source-field minimization, official join keys, source statuses, duplicates, and failure/no-match cases.
 - `src/lib/jurisdictions/new-jersey/README.md` documents provenance, join logic, and source limitations. Complaints, municipal violations, and individual inspections are not yet integrated.

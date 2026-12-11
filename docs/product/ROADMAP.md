@@ -43,7 +43,7 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Add visible loading during debounce/fetch, submit loading, and duplicate-submit protection.
 - [x] Remove repeated free/account claims and non-task homepage sections.
 - [x] Show the distinction between address suggestions and live building-condition record coverage.
-- [x] Add geocoder, design-contract, and cross-jurisdiction inference tests.
+- [x] Add geocoder, design-contract, cross-jurisdiction inference, and global subaddress-normalization tests.
 - [x] Use the official NJGIN `NJ_Geocode` Suggest service as the primary NJ autocomplete source; keep Photon as a secondary source and for NYC/Yonkers.
 - [x] Normalize apartment, unit, suite, floor, ordinal-floor, and hash-unit suffixes to the parent building address for NJ parcel lookup.
 - [x] Route an automatic-area query to NJ only when an official candidate matches the typed street and municipality; do not substitute another nearby municipality.
@@ -95,7 +95,7 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current prepared release
 
-- `0.12.0-nj-official-address-resolution` is prepared but not imported or deployed. It adds NJGIN-backed address suggestions, jurisdiction-safe New Jersey auto-routing, and parent-building normalization for apartment/unit/floor inputs. The previous 0.11.0 upload was not confirmed as imported; accessible public `main` source showed the 0.10.0 baseline. Full project typecheck, production build, and live Vercel geocoder/parcel validation remain pending.
+- `0.12.1-global-subaddress-normalization` consolidates the previously unconfirmed 0.11.0 and 0.12.0 deliveries over the publicly observed 0.10.0 `main` baseline. It applies apartment/unit/suite/room/floor normalization globally before suggestions and searches for NYC, Yonkers, and NJ. Full project typecheck, production build, and live Vercel geocoder/parcel validation remain pending.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.

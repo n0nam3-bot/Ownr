@@ -12,7 +12,8 @@
 - `architecture/INVARIANTS.md` — rules that protect data meaning and trust.
 - `architecture/DATA_MODEL.md` — canonical record and relationship model.
 - `architecture/SOURCE_INVENTORY.md` — official sources, access limits, and integration state.
-- `architecture/NEW_JERSEY_GEOCODING.md` — NJGIN official address suggestions, exact municipality matching, parent-building normalization, and verification boundaries.
+- `architecture/NEW_JERSEY_GEOCODING.md` — NJGIN official address suggestions, exact municipality matching, and verification boundaries.
+- `architecture/SUBADDRESS_NORMALIZATION.md` — shared apartment/unit/suite/room/floor normalization for NYC, Yonkers, and New Jersey.
 - `../database/seeds/001_source_catalog.sql` — initial official source catalog seed.
 - `../src/lib/jurisdictions/nyc/README.md` — NYC HPD and DOB read-only lookups, joins, field semantics, result limits, and verification state.
 - `operations/HOSTING.md` — Vercel production hosting and the separate GitHub ZIP-import responsibility.

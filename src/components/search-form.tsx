@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, MapPin, Search } from "lucide-react";
 import type { AddressSuggestion } from "@/lib/geocoding/photon.mjs";
 import { inferRegionFromAddress } from "@/lib/geocoding/photon.mjs";
-import { hasNewJerseyUnitDetails, matchesNewJerseyAddressSuggestion, stripNewJerseyUnitDetails } from "@/lib/geocoding/new-jersey-address.mjs";
+import { hasSubaddressDetails, stripSubaddressDetails } from "@/lib/geocoding/subaddress-normalize.mjs";
+import { matchesNewJerseyAddressSuggestion } from "@/lib/geocoding/new-jersey-address.mjs";
 import type { SearchRegion } from "@/lib/search/service";
 
 type SearchFormProps = {
@@ -54,19 +55,20 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
 
   useEffect(() => {
     const value = query.trim();
-    if (!suggestionsOpen || value.length < 4) {
+    const buildingQuery = stripSubaddressDetails(value);
+    if (!suggestionsOpen || buildingQuery.length < 4) {
       setSuggestions([]);
       setSuggestionsLoading(false);
       setSuggestionsUnavailable(false);
       return;
     }
     const controller = new AbortController();
-    const suggestedRegion = regionMode === "auto" ? inferRegionFromAddress(value) : region;
+    const suggestedRegion = regionMode === "auto" ? inferRegionFromAddress(buildingQuery) : region;
     setSuggestionsLoading(true);
     setSuggestionsUnavailable(false);
     const timeout = window.setTimeout(async () => {
       try {
-        const params = new URLSearchParams({ q: value, region: suggestedRegion });
+        const params = new URLSearchParams({ q: buildingQuery, region: suggestedRegion });
         const response = await fetch(`/api/address-suggestions?${params.toString()}`, {
           method: "GET",
           signal: controller.signal,
@@ -138,7 +140,8 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     event.preventDefault();
     if (submitLock.current || busy) return;
     const trimmed = query.trim().replace(/\s+/g, " ");
-    if (trimmed.length < 5) {
+    const buildingQuery = stripSubaddressDetails(trimmed);
+    if (buildingQuery.length < 5) {
       setError("Enter a building number and street name.");
       inputRef.current?.focus();
       return;
@@ -149,17 +152,16 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     setError("");
     setSuggestionsOpen(false);
 
-    let targetRegion = regionMode === "auto" ? inferRegionFromAddress(trimmed) : region;
-    let searchQuery = trimmed;
+    let targetRegion = regionMode === "auto" ? inferRegionFromAddress(buildingQuery) : region;
+    let searchQuery = buildingQuery;
 
     // A complete NJ address often omits the state abbreviation. Resolve it
     // against the official NJ geocoder before falling back to the NYC route.
     if (regionMode === "auto" && targetRegion === "all") {
-      let njSuggestion = suggestions.find((suggestion) => matchesNewJerseyAddressSuggestion(suggestion, trimmed));
+      let njSuggestion = suggestions.find((suggestion) => matchesNewJerseyAddressSuggestion(suggestion, buildingQuery));
       if (!njSuggestion) {
         try {
-          const lookupQuery = stripNewJerseyUnitDetails(trimmed);
-          const params = new URLSearchParams({ q: lookupQuery, region: "all" });
+          const params = new URLSearchParams({ q: buildingQuery, region: "all" });
           const response = await fetch(`/api/address-suggestions?${params.toString()}`, {
             headers: { Accept: "application/json" },
             signal: AbortSignal.timeout(5200),
@@ -167,7 +169,7 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
           if (response.ok) {
             const payload = await response.json() as { suggestions?: AddressSuggestion[] };
             njSuggestion = Array.isArray(payload.suggestions)
-              ? payload.suggestions.find((suggestion) => matchesNewJerseyAddressSuggestion(suggestion, trimmed))
+              ? payload.suggestions.find((suggestion) => matchesNewJerseyAddressSuggestion(suggestion, buildingQuery))
               : undefined;
           }
         } catch {
@@ -180,9 +182,8 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       }
     }
 
-    if (targetRegion === "new_jersey") {
-      searchQuery = stripNewJerseyUnitDetails(searchQuery);
-    }
+    // Every jurisdiction searches the parent building; public records are not unit-specific.
+    searchQuery = stripSubaddressDetails(searchQuery);
     const params = new URLSearchParams({ q: searchQuery, region: targetRegion });
     const destination = targetRegion === "new_jersey" ? "/new-jersey-search" : "/search";
     startTransition(() => router.push(`${destination}?${params.toString()}`));
@@ -206,7 +207,7 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
   }
 
   const showSuggestions = suggestionsOpen && query.trim().length >= 4;
-  const unitDetailsDetected = hasNewJerseyUnitDetails(query);
+  const unitDetailsDetected = hasSubaddressDetails(query);
 
   return (
     <form
@@ -257,8 +258,8 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
           </div>
           {showSuggestions && (suggestionsLoading || suggestions.length > 0 || suggestionsUnavailable || (query.trim().length >= 5 && !suggestionsLoading)) && (
             <div className="address-suggestions" id={`${listId}-options`} role="listbox" aria-label="Address suggestions">
-              {unitDetailsDetected && (region === "all" || region === "new_jersey") && (
-                <p className="suggestion-message" role="status">For New Jersey searches, apartment, unit, suite, and floor details are removed for building-level parcel matching. Suggestions refer to the main building address.</p>
+              {unitDetailsDetected && (
+                <p className="suggestion-message" role="status">Apartment, unit, suite, room, and floor details are omitted for building-level searches in NYC, Yonkers, and New Jersey. Suggestions refer to the main building address, not an individual apartment.</p>
               )}
               {suggestionsLoading && (
                 <div className="suggestion-message" role="status"><LoaderCircle className="search-spinner" size={15} /> Finding addresses…</div>

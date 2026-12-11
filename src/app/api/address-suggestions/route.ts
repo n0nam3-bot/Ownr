@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { filterAddressSuggestions, normalizePhotonFeatures } from "@/lib/geocoding/photon.mjs";
 import type { AddressRegion, AddressSuggestion } from "@/lib/geocoding/photon.mjs";
+import { stripSubaddressDetails } from "@/lib/geocoding/subaddress-normalize.mjs";
 import {
   matchesNewJerseyAddressSuggestion,
   normalizeNewJerseyGeocoderSuggestions,
@@ -85,7 +86,8 @@ function mergeSuggestions(...groups: AddressSuggestion[][]) {
 
 export async function GET(request: Request) {
   const searchParams = new URL(request.url).searchParams;
-  const query = searchParams.get("q")?.trim().replace(/\s+/g, " ") ?? "";
+  const submittedQuery = searchParams.get("q")?.trim().replace(/\s+/g, " ") ?? "";
+  const query = stripSubaddressDetails(submittedQuery);
   const requestedRegion = searchParams.get("region") ?? "all";
   const region: "all" | AddressRegion = requestedRegion === "nyc" || requestedRegion === "yonkers" || requestedRegion === "new_jersey"
     ? requestedRegion

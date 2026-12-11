@@ -8,7 +8,7 @@ Ownr is a public building-record lookup for renters considering a property in Ne
 
 ## Current capabilities
 
-- Search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using OpenStreetMap address data through Photon. Suggestions identify an address candidate; they do not establish that condition records exist.
+- Search-as-you-type building-address suggestions for NYC and Yonkers through Photon and New Jersey through the official NJGIN geocoder with Photon fallback. Suggestions identify an address candidate; they do not establish that condition records exist.
 - Manual address entry remains available if address suggestions are unavailable.
 - NYC: read-only HPD housing complaints and violations, plus DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
 - NYC results explain complaints, violations, severity classes, and agency statuses in plain language. DOB complaints appear in one card; DOB enforcement appears in a separate card. Available source descriptions and record details remain visible inline.
@@ -21,7 +21,7 @@ Ownr is a public building-record lookup for renters considering a property in Ne
 
 NJ DCA construction-permit data is raw and unaudited, covers most but not all municipalities, may lag review by two months, and purges rows after 60 months. It has no address, owner name, work description, or unit qualifier. A matched permit is tax-lot context, not a unit-level finding. NJGIN queries use the situs field `PROP_LOC` and exclude owner names and owner mailing-address fields under applicable privacy protections.
 
-Address suggestions are best-effort geocoding, not verification that a building or housing-condition record exists. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
+Address suggestions are best-effort geocoding, not verification that a building or housing-condition record exists. Apartment, unit, suite, room, and floor details are stripped from search input globally across NYC, Yonkers, and New Jersey so autofilled unit addresses resolve to the parent building; any apartment fields published on individual agency records remain preserved. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
 
 ## Stack
 
@@ -75,4 +75,4 @@ Read `HANDOFF.md`, `DESIGN.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DE
 
 NYC HPD and DOB history cards display 25 records at a time, with explicit load-more controls. A five-year view is selected by default, with 12-month, 3-year, 7-year, and all-available-history alternatives. Older rows that are not clearly resolved remain visible in recent views. This is presentation paging over the current bounded source response; it does not replace future source-side cursor pagination or remove upstream query caps.
 
-New Jersey address parsing accepts common free-form mobile entries. Parcel matching verifies the exact municipality even when a street-only fallback is needed. DCA permits are ordered newest first and displayed in batches of 25.
+New Jersey address parsing accepts common free-form mobile entries. Shared subaddress normalization is applied to all supported jurisdictions before geocoding and record search. Parcel matching verifies the exact municipality even when a street-only fallback is needed. DCA permits are ordered newest first and displayed in batches of 25.

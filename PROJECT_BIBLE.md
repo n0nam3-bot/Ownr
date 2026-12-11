@@ -22,7 +22,7 @@
 - NYC and Yonkers suggestions continue through Photon/OpenStreetMap. New Jersey uses the official NJGIN `NJ_Geocode` Suggest service as a primary provider, with Photon as a secondary source.
 - NJ_Geocode supports statewide address suggestions/autocomplete and address matching enriched with municipality, county, and parcel block/lot data. Its underlying address-point dataset is updated periodically and subaddress completeness is still being expanded.
 - Automatic NJ routing requires a current street-and-locality match from the official NJ suggestion provider. Do not route an NYC/Yonkers query to NJ based solely on a similar street name.
-- Apartment, unit, suite, floor, and `#` subaddress markers are removed from the NJ parcel query while preserving municipality, state, and ZIP text that follows them. Suggestions should present the parent building address.
+- A shared subaddress normalizer strips explicit apartment, unit, suite, room, floor, level, ordinal-floor, named-floor, and hash-unit markers before geocoding and search across NYC, Yonkers, and New Jersey. It preserves locality, municipality, state, and ZIP text that follows the marker. Suggestions present the parent building address.
 - Parcel and DCA permit data are building/tax-lot level, not apartment/floor level. Explain that limitation wherever relevant.
 - Suggestions are best-effort, limited to building-address results, debounced, cancellable, cached, filtered by selected jurisdiction, and attributed to the provider. Show loading during debounce/fetch; do not flash a false no-results state before a request completes. Manual entry must remain available.
 - The public Photon demo server has no availability guarantee and is for occasional use. Evaluate a dedicated geocoding service or self-hosting before high-volume production use.
@@ -75,12 +75,12 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Prepared release — 0.12.0
+## Prepared release — 0.12.1
 - Adds official NJGIN `NJ_Geocode` autocomplete alongside existing Photon suggestions.
 - Allows automatic-area search submission to route to New Jersey when a strict street-and-municipality suggestion matches the current input, even when the user omits `NJ`.
-- Normalizes apartment, unit, suite, floor, ordinal-floor, and hash-style unit labels to the main building address for NJ parcel/permit lookup.
+- Normalizes apartment, unit, suite, room, floor, level, ordinal-floor, named-floor, and hash-style subaddress labels to the main building address across NYC, Yonkers, and New Jersey. The shared rule is applied in the form, suggestions API, search service, and NJ parcel adapter.
 - Keeps municipality text after a unit marker and prevents Leonia or other nearby municipality suggestions from replacing an explicitly requested municipality.
-- Focused address-normalization and NJ suggestion tests pass 13/13. Full app typecheck/build and live NJ service/property verification remain pending because a complete checkout and dependencies were unavailable in the sandbox.
+- Focused global address-normalization and NJ suggestion tests are included in the release. Full app typecheck/build and live NJ service/property verification remain pending because a complete checkout and dependencies were unavailable in the sandbox.
 
 ## Decisions
 - Keep core search and results free and usable without an account.

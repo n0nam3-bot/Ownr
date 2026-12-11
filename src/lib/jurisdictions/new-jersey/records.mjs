@@ -1,3 +1,5 @@
+import { stripSubaddressDetails } from "../../geocoding/subaddress-normalize.mjs";
+
 /**
  * New Jersey read-only parcel and construction-permit lookup.
  *
@@ -111,7 +113,7 @@ function streetSearchVariants(street) {
  */
 export function parseNewJerseyAddress(query) {
   if (typeof query !== "string") return null;
-  const raw = query.trim();
+  const raw = stripSubaddressDetails(query);
   if (!raw) return null;
   const fragments = raw.split(/[,;]/).map((part) => part.trim()).filter(Boolean);
   let firstLine = "";

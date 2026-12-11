@@ -1,6 +1,5 @@
-const UNIT_MARKER = /\b(?:APARTMENT|APT|UNIT|SUITE|STE|FLOOR|FL)\b\.?\s*(?:#\s*)?(?:NO\.?\s*)?[A-Z0-9]+(?:[-/][A-Z0-9]+)?\b/gi;
-const ORDINAL_FLOOR = /\b\d{1,2}(?:ST|ND|RD|TH)\s+(?:FLOOR|FL)\b/gi;
-const HASH_UNIT = /(?:^|[\s,])#\s*[A-Z0-9]+(?:[-/][A-Z0-9]+)?\b/gi;
+import { hasSubaddressDetails, stripSubaddressDetails } from "./subaddress-normalize.mjs";
+
 const STREET_SUFFIXES = new Map([
   ["avenue", "ave"], ["ave", "ave"], ["street", "st"], ["st", "st"],
   ["road", "rd"], ["rd", "rd"], ["boulevard", "blvd"], ["blvd", "blvd"],
@@ -30,31 +29,13 @@ function normalizeStreet(value) {
   return tokens.join(" ");
 }
 
-/**
- * Remove a renter-entered apartment, unit, suite, or floor suffix so parcel
- * matching targets the parent building. Text after the unit marker is kept,
- * because mobile autofill may place the municipality after the unit.
- */
+/** Backwards-compatible New Jersey names backed by the shared global rules. */
 export function stripNewJerseyUnitDetails(value) {
-  if (typeof value !== "string") return "";
-  let result = value.trim().replace(/\s+/g, " ");
-  result = result
-    .replace(UNIT_MARKER, " ")
-    .replace(ORDINAL_FLOOR, " ")
-    .replace(HASH_UNIT, " ")
-    .replace(/\s*,\s*,+/g, ", ")
-    .replace(/\s+,/g, ",")
-    .replace(/,\s*,/g, ", ")
-    .replace(/\s{2,}/g, " ")
-    .replace(/^\s*,\s*|\s*,\s*$/g, "")
-    .trim();
-  return result;
+  return stripSubaddressDetails(value);
 }
 
 export function hasNewJerseyUnitDetails(value) {
-  if (typeof value !== "string") return false;
-  const normalized = value.trim().replace(/\s+/g, " ");
-  return stripNewJerseyUnitDetails(normalized).toLowerCase() !== normalized.toLowerCase();
+  return hasSubaddressDetails(value);
 }
 
 export function matchesNewJerseyAddressSuggestion(suggestion, query) {

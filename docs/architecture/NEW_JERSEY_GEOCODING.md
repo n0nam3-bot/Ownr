@@ -22,7 +22,7 @@ Photon/OpenStreetMap remains available for NYC and Yonkers address suggestions a
 
 ## Unit and floor normalization
 
-Public NJ parcel and construction-permit matching is at the parent-building/tax-lot level. The client and suggestion API remove common `APT`, `APARTMENT`, `UNIT`, `STE`, `SUITE`, `FL`, `FLOOR`, ordinal-floor, and `#` suffixes before looking up the parent building. Text after the unit marker is retained so municipality, state, and ZIP remain available even when mobile autofill inserts the unit before those fields.
+Public NJ parcel and construction-permit matching is at the parent-building/tax-lot level. NJ calls the shared cross-jurisdiction normalizer in `src/lib/geocoding/subaddress-normalize.mjs`. The same rules apply to NYC and Yonkers. It removes explicit `APT`, `APARTMENT`, `UNIT`, `STE`, `SUITE`, `ROOM`, `FL`, numeric `FLOOR`/`LEVEL`, ordinal-floor, named-floor, and `#` suffixes before looking up the parent building. Text after the subaddress marker is retained so municipality, borough, state, and ZIP remain available even when mobile autofill inserts the unit before those fields. See `SUBADDRESS_NORMALIZATION.md` for the shared contract.
 
 The autocomplete result should show the canonical parent-building address. A parcel or permit match must not be described as an apartment-, floor-, or tenant-specific record because the NJ DCA permit dataset does not publish a unit qualifier.
 

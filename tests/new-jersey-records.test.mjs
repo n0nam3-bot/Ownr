@@ -191,6 +191,18 @@ test("reports unavailable parcel lookup without querying permits", async () => {
   assert.equal(calls, 1);
 });
 
+test("parses NJ building-level searches after unit, suite, and floor removal", () => {
+  const apartment = parseNewJerseyAddress("475 Grand Ave, Apt 2A, Palisades Park, NJ 07650");
+  const suite = parseNewJerseyAddress("475 Grand Ave, Suite 200, Palisades Park, NJ 07650");
+  const floor = parseNewJerseyAddress("475 Grand Ave, 2nd Floor, Palisades Park, NJ 07650");
+  const mobileFloor = parseNewJerseyAddress("475 Grand Ave Floor 3 Palisades Park NJ 07650");
+  assert.equal(apartment?.municipality, "PALISADES PARK");
+  assert.equal(suite?.municipality, "PALISADES PARK");
+  assert.equal(floor?.municipality, "PALISADES PARK");
+  assert.equal(mobileFloor?.municipality, "PALISADES PARK");
+  assert.equal(floor?.displayAddress, "475 Grand Ave, PALISADES PARK, NJ 07650");
+});
+
 test("parses a free-form NJ address without commas or a unit being supplied", () => {
   const withoutZip = parseNewJerseyAddress("475 Grand Ave Palisades Park NJ");
   const withZip = parseNewJerseyAddress("475 Grand Ave Palisades Park NJ 07650");

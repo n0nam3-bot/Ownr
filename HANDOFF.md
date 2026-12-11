@@ -3,55 +3,64 @@
 **Product:** Ownr
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Branch:** `main`
-**Prepared release:** `0.12.0-nj-official-address-resolution`
-**Baseline:** Latest publicly accessible raw `main` snapshot reviewed on 2026-12-10. A current full commit SHA could not be independently verified because GitHub Git transport was unavailable in the sandbox. Any SHA in older delivery metadata is informational only.
+**Prepared release:** `0.12.1-global-subaddress-normalization`
+**Observed baseline:** Public raw `main` still identifies release `0.10.0-nj-parcel-permit-search`; a full current commit SHA could not be independently verified because GitHub Git transport was unavailable in the sandbox. This delivery consolidates the unconfirmed 0.11.0 and 0.12.0 changes plus the global normalization correction. It must be imported as one archive unless the owner confirms those prior releases were already imported.
 
 ## Product rules
 
-- Free, accountless renter research. Core searches and public-record results must remain available without a login, subscription, paid report, or paywall.
+- Free, accountless renter research. Core searches and public-record results remain available without a login, subscription, paid report, or paywall.
 - Complaints, violations, inspections, and enforcement are the primary product goal. Parcel and permit records are supporting evidence. Ownership research remains deferred.
 - Never infer that a property is safe from missing, capped, stale, redacted, inaccessible, or unavailable public records.
 
 ## Current jurisdiction state
 
-- **NYC:** Existing read-only HPD housing-condition and DOB complaint/enforcement searches. HPD complaints remain distinct from formal violations; DOB complaints remain separate from DOB enforcement. Display public dates as `MM/DD/YYYY` and preserve agency status/description.
+- **NYC:** Read-only HPD housing-condition and DOB complaint/enforcement searches. HPD complaints remain distinct from formal violations; DOB complaints remain separate from DOB enforcement. Public dates use `MM/DD/YYYY`; original agency status and descriptions are preserved.
 - **Yonkers:** Read-only Westchester County GIS parcel lookup plus official City/assessment links. City complaints and violations are not integrated inline. Do not scrape or reverse-engineer CitySquared.
-- **New Jersey:** NJGIN parcel lookup and NJ DCA construction-permit/certificate history exist in the current source tree. Complaints, municipal code violations, and individual inspection reports are not connected statewide.
+- **New Jersey:** NJGIN parcel lookup and NJ DCA construction-permit/certificate history. Complaints, municipal code violations, and individual inspection reports are not connected statewide. Do not represent permit history as condition history.
 
-## 0.12.0 — New Jersey address resolution
+## Prepared release 0.12.1 — global parent-building normalization
 
-- Add NJGIN's official `NJ_Geocode` service as a primary New Jersey address-suggestion provider. Photon remains available for NYC/Yonkers and as a secondary suggestion source.
-- Automatic-area searches may route to `/new-jersey-search` when the official NJ geocoder returns a street-and-municipality match to the submitted address. Do not route an NYC/Yonkers query to NJ solely because of a coincidental street-name match.
-- Normalize apartment, unit, suite, floor, and `#` suffixes before New Jersey building/parcel lookup. Preserve the municipality text after the unit marker. Suggestions should display the parent building address, not an apartment-specific parcel match.
-- NJ parcel and DCA permit matching remain building/tax-lot level. Do not imply that a parcel or permit record applies to a specific apartment or floor.
-- Do not automatically substitute a different municipality. In particular, a Palisades Park query must not be redirected to Leonia.
-- NJ geocoding metadata says the state service supports suggestions/autocomplete and subaddress-related matching, but the service's live response and the target property's parcel result have not been verified from this sandbox. Production verification remains pending.
+- The shared normalizer in `src/lib/geocoding/subaddress-normalize.mjs` removes explicit apartment, apt, unit, suite, ste, room, rm, floor, fl, level, ordinal-floor, named-floor, and hash-unit suffixes.
+- This is **global behavior** for NYC, Yonkers, and New Jersey. It is not an NJ-only rule.
+- The shared search form normalizes before jurisdiction detection, autocomplete requests, NJ suggestion matching, and final navigation.
+- The address-suggestions API normalizes every provider query before calling NJGIN or Photon.
+- The cross-jurisdiction search service normalizes again before NYC HPD/DOB or Yonkers parcel lookup. The NJ parcel connector normalizes direct search requests before parsing them.
+- The visitor's typed value remains visible while typing. When an explicit subaddress is detected, Ownr explains that the lookup is building-level. Returned suggestions display the parent building address; selecting one replaces the input with that normalized address.
+- Locality, municipality, state, and ZIP text following the subaddress marker are retained. A Palisades Park query must not be redirected to Leonia.
+- Search input is building-level, but original apartment fields supplied by source records remain intact where relevant. The normalizer must not delete apartment values from agency record rows.
+- NYC history presentation retains 25-row incremental rendering and the five-year default. Older open, unresolved, unknown-status, and undated records remain visible; 12-month, 3-year, 7-year, and all-returned-history views remain available.
+- NJGIN's live response and the target Palisades Park parcel result remain pending production verification. A suggestion is not proof of parcel or condition-record coverage.
 
 ## NJ source boundaries
 
-- `PROP_LOC` is the parcel situs-address field; `MUN_NAME` is the municipality. Never query or display owner mailing-address fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names. Respect Daniel's Law redactions.
+- `PROP_LOC` is the NJ parcel situs-address field; `MUN_NAME` is the municipality. Never query or display owner mailing-address fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names. Respect Daniel's Law redactions.
 - The DCA construction-permit dataset has no property street address. Join rows only by NJGIN four-digit MOD-IV/Treasury municipality code (`CD_CODE` / `treasurycode`) plus exact text block and lot. DCA's separate `comu` field is not a parcel join key.
 - `GIS_PIN` is preferred for parcel identity. `PIN_NODUP` may contain `XXXNLL` for a non-unique PAMS PIN and must not be presented as a unique parcel ID.
 - DCA rows are tax-lot context; they have no unit qualifier. Do not attribute a permit to a particular apartment or condo unit.
 - DCA describes its monthly dataset as raw/unaudited, covering most but not all municipalities, subject to a review lag, and purged after 60 months. A capped, empty, or unavailable response is not a clean-history finding.
 - The NJ DCA Bureau of Housing Inspection portal and municipal property-file/OPRA paths are manual sources only. Do not scrape them or claim automated coverage.
 
-## Address-discovery invariants
+## Address-discovery and normalization invariants
 
+- Apply shared subaddress normalization before geocoding, region inference, manual search routing, and jurisdiction-specific address parsing for **all supported jurisdictions**.
+- Strip only explicit subaddress markers and their values; do not strip ordinary street/locality words or infer a unit from an unmarked number.
+- Preserve locality, municipality, borough, state, and ZIP text after the removed segment. `475 Grand Ave Apt 2A Palisades Park NJ 07650` becomes a building search for `475 Grand Ave Palisades Park NJ 07650`.
+- If a user enters an apartment, unit, suite, room, or floor, suggestions should display the main building address. Building/parcel-level public records are not proof of conditions in a specific unit.
+- Do not erase apartment values that the public agency itself supplies on individual HPD complaint/violation records.
 - Keep the selected jurisdiction in every address suggestion. Automatic NJ routing requires an NJ suggestion whose street and locality match the current query.
 - For `region=all`, NJ results must not hijack a query containing an explicit NYC borough, New York, or Yonkers locality.
-- Unit/floor normalization must remove only subaddress markers and their values while retaining municipality/state/ZIP text that follows them.
-- If a user enters an apartment/floor, return/suggest the main building address. Public parcel and permit results are not unit-level records.
+- Do not automatically substitute a different municipality. In particular, a Palisades Park query must not be redirected to Leonia.
 - Keep manual entry available when a geocoder is unavailable. A geocoder suggestion is an address match, not proof that every records source covers the property.
 
 ## Immediate verification
 
-1. Upload the prepared ZIP to `uploads/` using GitHub's web UI. Upload the ZIP without extracting it.
+1. Upload this consolidated ZIP to `uploads/` using GitHub's web UI. Upload the ZIP without extracting it.
 2. Confirm the importer succeeds and inspect the commit it creates. Vercel Git integration handles deployment.
 3. Require `npm run typecheck`, `npm test`, and `npm run build` to pass before calling this release deployed.
-4. After deployment, test `475 Grand Ave, Palisades Park, NJ 07650`, including `Apt 2A`, `Unit 3B`, `#3B`, `2nd Floor`, and `Floor 3` variants. Confirm the suggestion is the parent building address and the parcel municipality is Palisades Park, not Leonia.
-5. Test a Leonia address with the same street/house number, an NYC Bronx address, a Yonkers address, and a New Jersey address with no ZIP.
-6. Confirm source-level matching, source states, errors/timeouts, manual entry, no-match, and unit/parcel limitations in production. Do not claim a live Palisades Park parcel match until it appears in the returned NJGIN parcel records.
+4. Test unit/floor normalization through autocomplete and submit for a Bronx address, a different NYC borough, a Yonkers address, and New Jersey. Include `Apt 2A`, `Unit 3B`, `Suite 200`, `#3B`, `2nd Floor`, `Floor 3`, and `Ground Floor` variants.
+5. Confirm the result/suggestion is the parent building while locality/state/ZIP remain unchanged. Confirm NYC/NYC borough, Yonkers, and NJ routes remain isolated.
+6. Test `475 Grand Ave, Palisades Park, NJ 07650` and its unit/floor variants. Confirm the municipality is Palisades Park, not Leonia. Do not claim a live Palisades Park parcel match until NJGIN parcel results actually return it.
+7. Verify large Bronx history stays responsive, 25-row paging works, the five-year default preserves old unresolved items, and DOB source caps are disclosed.
 
 ## Repository and owner workflow
 
