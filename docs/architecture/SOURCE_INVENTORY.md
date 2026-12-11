@@ -1,10 +1,13 @@
 # Source Inventory
 
-The machine-readable inventory lives in `data/sources/catalog.json` plus `data/sources/new-jersey.json`. Address autocomplete code is implemented through Photon/OpenStreetMap for NYC, Yonkers, and New Jersey and remains `in_progress` until live Vercel requests are verified; this is geocoding only, not a housing-condition connector. NYC HPD and DOB have on-demand renter-first lookup code and remain `in_progress` pending live Vercel verification. Yonkers has an on-demand Westchester County parcel lookup in code, also `in_progress` pending live Vercel verification; Yonkers City building-condition history remains portal-linked only. New Jersey now has an implemented NJGIN parcel + NJ DCA construction-permit/certificate lookup, both `in_progress` pending live Vercel verification. Bulk ingestion and persistent snapshots are not active.
+The machine-readable inventory lives in `data/sources/catalog.json` plus `data/sources/new-jersey.json`. NJGIN's official address geocoder is now the primary New Jersey suggestion source; Photon remains available for NYC/Yonkers and as a secondary suggestion source. Address autocomplete is geocoding only, not a housing-condition connector. NYC HPD and DOB have on-demand renter-first lookup code and remain `in_progress` pending live Vercel verification.
+
+Yonkers has an on-demand Westchester County parcel lookup in code, also `in_progress` pending live Vercel verification; Yonkers City building-condition history remains portal-linked only. New Jersey has an on-demand NJGIN parcel + NJ DCA construction-permit/certificate lookup, both `in_progress` pending live Vercel verification. Bulk ingestion and persistent snapshots are not active.
 
 | Jurisdiction | Source | Data families | Material limitation |
 |---|---|---|---|
-| NYC · Yonkers · NJ | OpenStreetMap via Photon | Address autocomplete | Best-effort building-address suggestions across the three target areas. Suggestions do not establish that condition records exist. Public Photon demo service is intended for occasional use, may throttle, and has no availability guarantee; use a dedicated or self-hosted service for higher volume. Responses are debounced, cancellable, cached, limited to eight results, filterable by selected jurisdiction, and attributed to OpenStreetMap. |
+| NJ | NJGIN `NJ_Geocode` GeocodeServer | Address suggestions/autocomplete, address candidates, municipality/county and parcel-context attributes where returned | Official statewide geocoder, used only for address discovery and parent-building normalization. It does not prove a parcel/condition-record match. Service and target-address results remain pending live Vercel verification. |
+| NYC · Yonkers | OpenStreetMap via Photon | Address autocomplete | Secondary/best-effort address suggestions for NYC and Yonkers and fallback suggestions for NJ. Public Photon demo service is intended for occasional use, may throttle, and has no availability guarantee. Responses are debounced, cancellable, cached, limited to eight results, filterable by selected jurisdiction, and attributed to OpenStreetMap. |
 | NYC | HPD Open Data | Live renter search through HPD building index, housing-code violations, and complaint problems | Buildings Subject to HPD Jurisdiction `kj4p-ruqc` (monthly), violations `wvxf-dwi5` (daily), complaints/problems `ygpa-z7cr` (daily). If the monthly building index misses an address or is unavailable, Ownr searches both condition datasets directly by address. Registration/contact datasets are deferred from the renter path. Complaints are not verified violations. |
 | NYC | Department of Buildings Open Data | DOB complaints received, older BIS civil penalties, DOB NOW safety violations, OATH/ECB summonses | Daily / weekday sources queried live by BIN or normalized address when the source schema contains the subject building address. DOB complaints are reports; civil penalties, safety violations, and summonses have distinct semantics. Older and newer civil-penalty datasets may overlap. |
 | NYC | HPD Online | Individual building profile | Official lookup; connector/API method still needs validation. |
@@ -25,7 +28,6 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 | Yonkers | Westchester Records Online | County land records | Registration may be required for document images. |
 
 ## NYC HPD connector implementation notes
-
 - Code: `src/lib/jurisdictions/nyc/hpd.mjs`; address parser: `src/lib/jurisdictions/nyc/address-normalize.mjs`.
 - Address lookup starts from HPD Buildings Subject to HPD Jurisdiction using normalized house-number/street-name matches, common suffix variants, and optional borough/ZIP filters. If the monthly building index has no match or is unavailable, the connector falls back to direct address matching against the daily violations and complaints datasets.
 - Violations and complaint problems are joined to HPD building records by their published building IDs. If the monthly building index has no match, both daily condition datasets are queried directly by address. The renter-search path does not query registration or contact records; those are deferred to the ownership phase.
@@ -34,7 +36,6 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - Connector status remains `in_progress` until live Vercel end-to-end requests and freshness behavior are verified.
 
 ## Yonkers parcel lookup implementation notes
-
 - Code: `src/lib/jurisdictions/yonkers/parcels.mjs`; type declarations: `parcels.d.mts`.
 - Queries Westchester County GIS Municipal Tax Parcels, Yonkers layer 483, using a safely quoted address filter against `PROPADDRESS`; common street suffix variants are supported. The layer is a public ArcGIS feature layer with query capability.
 - Requests only `SBL`, `PRINTKEY`, `SWIS`, `PROPADDRESS`, `PROPAPT`, `PROPCITY`, `PROPZIP`, `PROPERTYCLASS`, municipality/state fields and object ID. `OWNERNAME` and `OWNERADDRESS` are deliberately excluded.
@@ -44,8 +45,16 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - The Housing & Buildings form is a complaint-intake channel, not a historical complaint feed.
 - Source status remains `in_progress` until live Vercel searches verify address matching, field values, service availability, and cache behavior.
 
-## New Jersey parcel and construction-permit implementation notes
+## New Jersey address geocoding implementation notes
+- API route: `src/app/api/address-suggestions/route.ts`; primary NJ source: `https://geo.nj.gov/arcgis/rest/services/Tasks/NJ_Geocode/GeocodeServer/suggest`.
+- Official NJGIN documentation: `https://www.nj.gov/njgin/edata/geocoding/`; address-point notes: `https://www.nj.gov/njgin/edata/addresses/`.
+- The route calls NJGIN Suggest and Photon independently, prioritizes NJGIN candidates, merges duplicate labels, and preserves manual-entry behavior if suggestion providers are unavailable.
+- `src/lib/geocoding/new-jersey-address.mjs` normalizes common apartment/unit/suite/floor and hash-style suffixes to the parent-building address while preserving locality/state/ZIP text that follows the suffix.
+- In automatic mode, NJ candidates must match the typed leading street address and locality. NYC borough, New York, and Yonkers localities cannot be redirected to NJ by a coincidental street match. The client rechecks the current query to avoid using stale suggestions.
+- Geocoding is address discovery only. A geocoder suggestion does not prove that the separate NJ parcel dataset returned the property or that condition records exist. All NJ source families remain `in_progress` pending live Vercel verification.
+- The user-entered apartment/floor is not used as a parcel-level identity. NJ parcel and permit data are building/tax-lot scope and must not be described as unit-specific.
 
+## New Jersey parcel and construction-permit implementation notes
 - Code: `src/lib/jurisdictions/new-jersey/records.mjs`; type declarations: `records.d.mts`; route: `src/app/new-jersey-search/page.tsx`.
 - NJGIN official parcel page: https://www.nj.gov/njgin/edata/parcels/ . Hosted feature service: `https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/ArcGIS/rest/services/Parcels_Composite_NJ_WM/FeatureServer/0`.
 - Address matching uses actual property situs `PROP_LOC` and municipality `MUN_NAME`. It does not query `ST_ADDRESS`, `CITY_STATE`, `ZIP5`, or `OWNER_NAME`; the first three are owner mailing-address fields and owner names are protected/redacted.
@@ -59,12 +68,13 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - Both NJGIN and DCA remain `in_progress` until live Vercel searches validate representative address matches, source values, freshness, caps, and failure behavior.
 
 ## Sources to review before further connector work
-
 - NYC HPD Open Data: https://www.nyc.gov/site/hpd/about/open-data.page
 - NYC HPD Online: https://www.nyc.gov/site/hpd/about/hpd-online.page
 - NYC ACRIS: https://www.nyc.gov/site/finance/property/acris.page
 - NYC DOF property data: https://www.nyc.gov/site/finance/property/property-data-and-lot-information.page
 - NY Department of State corporations: https://dos.ny.gov/corporations
+- NJGIN geocoding: https://www.nj.gov/njgin/edata/geocoding/
+- NJGIN address points: https://www.nj.gov/njgin/edata/addresses/
 - NJGIN parcels: https://www.nj.gov/njgin/edata/parcels/
 - NJ DCA construction permit data: https://data.nj.gov/Reference-Data/NJ-Construction-Permit-Data/w9se-dmra
 - NJ DCA Bureau of Housing Inspection: https://www.nj.gov/dca/codes/offices/housinginspection.shtml
@@ -78,7 +88,6 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - Westchester Records Online: https://wro.westchesterclerk.com/Login/Login.aspx
 
 ## Status vocabulary
-
 - `catalogued`: official source and limitation recorded; no ingestion claim.
 - `in_progress`: connector work exists but has not passed full verification.
 - `connected`: automated retrieval, normalization, tests, and successful freshness telemetry are verified.
@@ -86,15 +95,13 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - Do not change a source to `connected` merely because a link opens or a one-time file download worked.
 
 ## NYC HPD condition-history handling (2026-12-10)
-
 - The complaints/problems dataset is row-based at the problem level. A single complaint may contain multiple reported problems; Ownr must show unique complaint IDs separately from the count of problem rows.
 - The violation and complaint queries are bounded at 5,000 rows each per address lookup. A response at the cap is explicitly marked as possibly incomplete.
 - HPD violation classes preserve source classification: A non-hazardous, B hazardous, C immediately hazardous, and I an information/order notice (including Orders to Repair and Orders to Repair/Vacate). Do not collapse Class I into a hazard class. Preserve `RentImpairing` separately from class and status. Explain correction timing by specific condition using HPD guidance; do not invent a universal deadline.
-- Source responses are cached for ten minutes in the Next.js server fetch cache to reduce repeat traffic. Basic lookup does not require an NYC Open Data app token; `NYC_OPEN_DATA_APP_TOKEN` remains optional.
+- Source responses are cached for ten minutes in the Next.js server fetch cache to reduce repeat traffic. Basic lookup does not require an NYC Open Data app token; `NYC_OPEN_DATA_APP_TOKEN` remains optional and server-only.
 - Core search and public results must remain free and accountless. The NYC connector remains `in_progress` until the deployed application has been checked against the live datasets.
 
 ## NYC DOB connector implementation notes (2026-12-10)
-
 - Code: `src/lib/jurisdictions/nyc/dob.mjs`; type declarations: `dob.d.mts`.
 - The live read-only connector queries four official datasets: DOB Complaints Received (`eabe-havv`), DOB Violations (`3h2n-5cm9`), DOB Safety Violations (`855j-jady`), and DOB ECB Violations (`6bgk-3dad`).
 - When an HPD building result includes a BIN, the same query also searches by BIN. If no BIN is available, the connector can match the normalized house number and street name; ZIP is added where the source provides a ZIP field.
@@ -104,16 +111,14 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - Each dataset request is capped at 750 rows, cached for ten minutes, and uses the optional server-only NYC Open Data app token. DOB connector remains `in_progress` until live Vercel queries and freshness are verified.
 
 ## Address autocomplete implementation
-
-- API route: `src/app/api/address-suggestions/route.ts` (server-side proxy; provider URL is not exposed as a client integration).
-- Normalizer: `src/lib/geocoding/photon.mjs`; type declarations: `photon.d.mts`.
-- Provider: Photon public geocoding API using OpenStreetMap data. Region bounding box covers NYC, Yonkers, and New Jersey; query uses the `house` layer, US country filter, location bias, and an eight-suggestion output cap.
-- Client: `src/components/search-form.tsx`; debounce, abort prior request during edits, keyboard navigation, selected-area filtering and inference, loading state during debounce/fetch, manual-entry fallback, and OpenStreetMap attribution.
-- This adapter resolves address candidates only; condition coverage is provided by the jurisdiction-specific record connectors described above.
-- Provider limitation: public Photon demo service is best-effort, intended for occasional requests and has no availability guarantee. Evaluate dedicated or self-hosted Photon if usage grows.
+- API route: `src/app/api/address-suggestions/route.ts` (server-side provider proxy; provider URLs are not exposed as a client integration).
+- NJ primary provider: NJGIN `NJ_Geocode` GeocodeServer Suggest operation; see `docs/architecture/NEW_JERSEY_GEOCODING.md`.
+- Secondary provider: Photon public geocoding API using OpenStreetMap data. Region bounding box covers NYC, Yonkers, and New Jersey; query uses the `house` layer, US country filter, location bias, and an eight-suggestion output cap.
+- Client: `src/components/search-form.tsx`; debounce, abort prior request during edits, keyboard navigation, selected-area filtering and inference, loading state during debounce/fetch, manual-entry fallback, and provider attribution.
+- `src/lib/geocoding/new-jersey-address.mjs` handles parent-building normalization and strict municipality-aware NJ candidate matching.
+- Address suggestions are not condition-record coverage. NJGIN, NJ parcel, and DCA permit sources remain `in_progress` pending live Vercel verification.
 
 ## Visitor-facing record explanations and borough labels
-
 - `src/lib/jurisdictions/nyc/plain-language.mjs` translates common HPD violation descriptions, complaint categories/outcomes, HPD class/status values (including known `currentstatus` values), rent-impairing flags, and known DOB record types into short plain-English explanations. Unknown values are humanized but are not assigned invented meanings. Each row starts with one concise visitor explanation and shows available source descriptions and record details inline.
 - `src/lib/date-format.mjs` normalizes compact `YYYYMMDD`, ISO, US numeric, and month-name dates to `MM/DD/YYYY`; the same parser supplies chronological sorting.
 - `src/app/search/page.tsx` displays DOB complaints in one card and all DOB enforcement types in a second card. Both lists show all returned details inline and sort newest first; long methodology/caveats are collapsed separately.
@@ -121,20 +126,16 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - `src/lib/geocoding/photon.mjs` prefers specific borough/district/county data over generic `New York` locality, then applies validated NYC ZIP fallback. HPD building results prefer the documented numeric `boroid`; otherwise use explicit county/borough or validated ZIP. A generic value `NEW YORK` is not treated as a borough; if none is available, display “Borough not confirmed.”
 
 ## Additional NYC HPD interpretation details
-
 - Explain correction timing by specific condition using current HPD guidance: Class A is generally 90 days; Class B is generally 30 days; Class C timing varies by condition (for example, 21 days for some lead/guard/mold/pest conditions, 14 days for self-closing doors, immediate action for heat/hot water, and 24 hours for most other Class C conditions). Do not display a universal Class C deadline.
 - NYC HPD source responses are cached for ten minutes in the Next.js server fetch cache. The optional `NYC_OPEN_DATA_APP_TOKEN` is server-only.
 
 ## NYC borough identifiers and source-status definitions
-
 - NYC Open Data documents HPD borough mapping as 1=Manhattan, 2=Bronx, 3=Brooklyn, 4=Queens, 5=Staten Island. Use numeric `boroid`/borough code before text labels. A generic `NEW YORK` locality is ambiguous and must not identify Manhattan.
 - HPD current-status translations are limited to known published codes. Examples include `NOT COMPLIED WITH` (a follow-up inspection found the issue still present at that inspection), `FALSE CERTIFICATION` (a reinspection found that the condition was not properly corrected), and `NO ACCESS` (the inspector could not verify the condition).
 - HPD Class I is used for information/order notices, including Orders to Repair and Orders to Repair/Vacate. It is not a hazard class equivalent to A/B/C.
 - `catalogued` means official source and limitations recorded, with no ingestion claim. `in_progress` means connector work exists but has not passed full verification. `connected` requires tested automated retrieval and freshness telemetry. `blocked` means source/legal/technical constraints currently prevent integration.
 
-
 ## Large-history presentation and retrieval boundaries
-
 - `src/components/history-pager.tsx` presents HPD violations, HPD complaints, and DOB rows in initial batches of 25. The date selector defaults to five years and can show 12 months, 3 years, 5 years, 7 years, or all returned history. Older open/unresolved/unknown/undated rows stay visible.
 - `src/lib/history-window.mjs` is a display-window rule only. It does not mutate source data or implement a storage retention cutoff.
 - `src/app/new-jersey-search/permit-pager.tsx` renders NJ DCA permit rows in batches of 25. The connector requests up to 150 permit rows ordered by `permitdate DESC`.

@@ -1,29 +1,27 @@
 {
   "product": "Ownr",
-  "delivery_type": "delta_large_history_paging_and_new_jersey_reliability",
+  "delivery_type": "delta_new_jersey_official_address_resolution_and_parent_building_normalization",
   "created_on": "2026-12-10",
-  "release": "0.11.0-history-paging-nj-reliability",
+  "release": "0.12.0-nj-official-address-resolution",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_version": "0.9.1 baseline plus the previously prepared 0.10.0 NJ delta; neither earlier ZIP import was independently confirmed at preparation time",
-  "base_sha": "243a4963b00c27c013d9cbc163154899d016d797",
-  "base_source": "Public main/raw source and prior Vercel commit metadata were used because Git clone was unavailable in the sandbox. The previous 0.10.0 NJ delta was included in full because its import was not independently confirmed. Re-check main before any future work; this SHA is traceability metadata only.",
+  "base_release_observed": "0.10.0-nj-parcel-permit-search",
+  "base_sha": null,
+  "base_source": "Current publicly accessible raw main files were inspected on 2026-12-10. package.json still reports 0.9.1 while src/lib/release.ts and docs/operations/LAST_DELIVERY.json identify the 0.10.0 New Jersey parcel/permit release. The previous 0.11.0 delivery was not independently confirmed as imported. GitHub Git transport and a current full commit SHA were unavailable in the sandbox; do not assume unconfirmed ZIP changes are on main.",
   "base_sha_policy": "Informational traceability only. A missing or different SHA must never gate an update, trigger rollback, or require reuse of an older ZIP. Always continue from the latest available main source state.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
-    "baseline_commit": "243a496",
-    "baseline_build": "The Vercel log for this baseline showed successful Next.js compilation followed by TypeScript errors in the Yonkers/NYC result typing. This delivery reapplies that correction and associated regression tests. No deployment for this release has been verified.",
-    "deployment_this_delivery": "pending uploads-folder import, full project typecheck, full test suite, Vercel production build, health check, and live NYC/NJ verification"
+    "deployment_this_delivery": "awaiting uploads-folder import, full project typecheck, tests, Vercel build, and production verification"
   },
-  "product_focus": "Free accountless renter research. NYC has read-only HPD/DOB condition and enforcement sources; Yonkers has parcel lookup and official City links only; New Jersey has NJGIN parcel matching plus NJ DCA construction permit/certificate history. Complaints, confirmed code violations, and inspection records remain the primary product goal and must not be inferred from parcel or permit data. Ownership research remains deferred.",
+  "product_focus": "Free accountless renter research. NYC has HPD/DOB complaint and enforcement connectors. Yonkers has parcel lookup plus official City links only. New Jersey has NJGIN parcel lookup and NJ DCA construction-permit/certificate history; complaints, municipal code violations, and individual inspection reports are not connected statewide. Ownership research remains deferred.",
   "coverage": {
-    "address_autocomplete": [
-      "nyc",
-      "yonkers",
-      "new_jersey"
+    "address_suggestions": [
+      "nyc_photon",
+      "yonkers_photon",
+      "new_jersey_njgin_primary_photon_secondary"
     ],
     "existing_condition_record_connectors": [
       "nyc"
@@ -35,104 +33,79 @@
     "construction_permit_history_implemented_pending_production_verification": [
       "new_jersey"
     ],
-    "manual_official_condition_record_portals": [
-      "yonkers",
-      "new_jersey_bhi"
-    ],
     "complaints_violations_inspections_pending": [
       "yonkers_city",
       "new_jersey_municipal",
       "new_jersey_bhi_automated"
     ],
-    "new_jersey_owner_and_mailing_fields_excluded": true,
-    "nyc_record_presentation": "HPD violations and complaints, and DOB complaint/enforcement histories, render 25 rows initially with load-more paging. The default display period is five years, with 12-month, 3-year, 7-year, and all-available options. Older records are retained in recent views unless the source explicitly marks them closed/resolved. All-time agency totals and source truncation/unavailability remain distinct from filtered visible rows.",
-    "new_jersey_address_resolution": "Manual comma-free and comma-separated inputs are supported. Municipality-scoped results are verified against normalized municipality and situs address. Street-only fallback is exact-filtered to the requested municipality; cross-town substitutions are rejected.",
-    "new_jersey_request_reliability": "A single bounded retry applies only to HTTP 429/502/503/504. Source status is preserved independently; failed or capped sources must not be represented as zero records.",
-    "paging_boundary": "Client-render paging reduces DOM creation but does not implement true HPD/DOB source-side cursor pagination and does not remove upstream source fetch caps."
+    "new_jersey_unit_scope": "Building/tax-lot address resolution only. Apartment, unit, suite, and floor suffixes are stripped for parent-building parcel lookup; permits and parcel facts are not unit-specific."
   },
   "changelog": [
-    "Reapplies the prior Yonkers/NYC TypeScript result-type correction and regression coverage because the earlier 0.9.1 archive import was not independently confirmed.",
-    "Includes the previously prepared New Jersey 0.10.0 integration files because their importer success was not independently confirmed: NJGIN property-situs parcel matching and NJ DCA permit/certificate history joined only by exact Treasury/MOD-IV municipality code, block, and lot.",
-    "Adds reusable 25-row client-render paging for HPD violation history, HPD complaint history, and DOB complaint/enforcement records. Removes the previous collapsed-details strategy that still created thousands of DOM elements.",
-    "Adds a 25-row initial permit display and load-more control to the NJ permit history view.",
-    "Adds 12-month, 3-year, 5-year, 7-year, and all-history filters; five years is the default. Old records are excluded from a recent view only when their source status explicitly indicates closure/resolution. Old open, unresolved, unknown-status, and undated records remain visible.",
-    "Preserves all-time source counts separately from date-filtered displayed records and keeps capped/unavailable sources distinct from zero-record results.",
-    "Improves NJ free-form address parsing for comma-free inputs, normalizes common municipality suffix/prefix forms, exact-filters returned parcels to the requested municipality, and adds a street-only fallback that cannot substitute a same-numbered parcel from another town.",
-    "Adds one bounded retry for transient HTTP 429/502/503/504 responses. Does not retry network exceptions/timeouts indefinitely; preserves independent parcel and DCA source statuses.",
-    "Lowers the NJ DCA permit request cap to 150 and orders by permit date descending; the cap is disclosed as a partial result. Adds a 30-second route maximum subject to Vercel plan compatibility.",
-    "Updates package/app release markers, root HANDOFF.md, PROJECT_BIBLE.md, PROJECT_MAP.md, README.md, docs index, source inventory, architecture invariants, product roadmap, NJ connector README, and delivery metadata.",
-    "Adds focused history-window, NJ address/municipality/retry, and large-history search-renderer regression tests."
+    "Adds NJGIN official NJ_Geocode GeocodeServer Suggest as the primary New Jersey autocomplete provider; Photon remains available as a fallback and for NYC/Yonkers.",
+    "Normalizes common NJ apartment, unit, suite, floor, ordinal-floor, and hash-unit suffixes to the parent building address while preserving municipality/state/ZIP text after the suffix.",
+    "Routes an automatic-area search to the New Jersey result page only when an NJ suggestion matches both the leading street address and typed municipality, or the user explicitly selects New Jersey.",
+    "Rejects NYC borough, New York, and Yonkers localities from automatic NJ suggestions unless New Jersey is explicitly identified.",
+    "Keeps Photon and NJGIN failures independent, preserves manual entry when geocoding is unavailable, and merges provider results without duplicate labels.",
+    "Adds focused tests for mobile autofill formats, unit/floor stripping, official suggestion normalization, correct municipality selection, Leonia/Palisades Park separation, NYC routing safeguards, and stale suggestions.",
+    "Updates root HANDOFF.md, PROJECT_BIBLE.md, PROJECT_MAP.md, NJ geocoding architecture documentation, product roadmap, package version, release marker, and delivery manifest."
   ],
   "files": {
-    "file_count": 28,
+    "file_count": 15,
     "updated": [
       "HANDOFF.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
-      "README.md",
-      "docs/README.md",
-      "docs/architecture/INVARIANTS.md",
-      "docs/architecture/SOURCE_INVENTORY.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/product/ROADMAP.md",
       "package.json",
-      "src/app/search/page.tsx",
+      "src/app/api/address-suggestions/route.ts",
       "src/components/search-form.tsx",
-      "src/lib/release.ts"
+      "src/lib/release.ts",
+      "docs/README.md",
+      "docs/architecture/SOURCE_INVENTORY.md"
     ],
     "new": [
-      "data/sources/new-jersey.json",
-      "src/app/new-jersey-search/page.module.css",
-      "src/app/new-jersey-search/page.tsx",
-      "src/lib/data-sources/catalog.ts",
-      "src/lib/jurisdictions/new-jersey/README.md",
-      "src/lib/jurisdictions/new-jersey/records.d.mts",
-      "src/lib/jurisdictions/new-jersey/records.mjs",
-      "tests/new-jersey-records.test.mjs",
-      "tests/search-page-types.test.mjs",
-      "src/app/new-jersey-search/permit-pager.tsx",
-      "src/components/history-pager.module.css",
-      "src/components/history-pager.tsx",
-      "src/lib/history-window.d.mts",
-      "src/lib/history-window.mjs",
-      "tests/history-window.test.mjs"
+      "docs/architecture/NEW_JERSEY_GEOCODING.md",
+      "src/lib/geocoding/new-jersey-address.d.mts",
+      "src/lib/geocoding/new-jersey-address.mjs",
+      "tests/new-jersey-address.test.mjs"
     ],
     "deleted": []
   },
   "checks": {
-    "focused_node_tests": "Passed: 25/25 tests via node --test tests/*.test.mjs, covering date-window preservation, explicit resolution status, NJ manual address parsing, exact municipality filtering/fallback, cross-town rejection, transient retry, Yonkers/NYC type guard and history paging structure.",
-    "tsx_syntax": "Passed syntax-only TypeScript transpilation for the 7 changed TS/TSX files scanned. This is not the full application typecheck.",
-    "strict_type_fixture": "Passed isolated strict TypeScript fixture for the NJ connector declaration/result contract and history window declaration. This is not a full application typecheck.",
-    "json_validation": "Passed: package.json, data/sources/new-jersey.json, and docs/operations/LAST_DELIVERY.json parsed successfully.",
-    "archive_integrity": "Passed: final ZIP CRC validation completed; no corrupt members.",
-    "workflow_exclusion": "Passed: no .github/workflows files, workflow configuration, uploads inbox files, nested ZIPs, build output, or cache directories are included.",
-    "full_node_test_suite": "All available workspace tests passed (25/25); complete upstream repository test inventory was not available because Git clone failed.",
-    "nextjs_typecheck": "Not run; complete repository dependencies were not installed in the sandbox.",
-    "nextjs_build": "Not run; complete repository dependencies were not installed in the sandbox.",
-    "live_njgin_and_dca_queries": "Not run; live endpoint access was unavailable through this sandbox. The exact 475 Grand Ave Palisades Park result is not claimed verified.",
+    "focused_node_tests": "Passed: 13/13 tests in tests/new-jersey-address.test.mjs.",
+    "tsx_syntax": "Passed: address-suggestions route.ts and search-form.tsx syntax-transpiled with globally installed TypeScript 5.8.3.",
+    "strict_type_fixture": "Passed: strict isolated TypeScript check for helper declarations, route, and SearchForm using temporary stubs for app framework modules and the existing Photon declaration. Not a full repository typecheck.",
+    "json_validation": "Passed: package.json and docs/operations/LAST_DELIVERY.json parse successfully.",
+    "archive_integrity": "Passed: final ZIP CRC verified; exact archive members match the 15-file manifest.",
+    "workflow_exclusion": "Passed: no .github/workflows, uploads inbox, nested ZIP, .git, node_modules, or .next entries.",
+    "full_node_test_suite": "Not run; only the focused NJ address regression file is available in the working sandbox.",
+    "nextjs_typecheck": "Not run; no full repository checkout/dependency tree is available in the sandbox.",
+    "nextjs_build": "Not run; no full repository checkout/dependency tree is available in the sandbox.",
+    "live_njgin_geocoder": "Official service metadata was reviewed. Live Suggest responses for 475 Grand Ave, Palisades Park were not verified from this sandbox; confirm from the deployed application.",
+    "live_nj_parcel_lookup": "Not run. NJGIN suggestion service and NJ parcel-record layer are separate checks; a suggestion does not guarantee a parcel match.",
     "vercel_deployment": "Pending ZIP import and automatic production deployment.",
-    "import_path_contract": "Passed: all 28 entries are regular files with safe repository-relative paths; no absolute paths, traversal segments, symlinks, workflow paths, uploads paths, or wrapping folder.",
-    "git_diff_check": "No local Git checkout was available for git diff --check. Equivalent trailing-whitespace scan passed for every included text file.",
-    "css_validation": "Passed: both New Jersey page.module.css and history-pager.module.css parsed with PostCSS."
+    "git_diff_check": "No local Git checkout was available for git diff --check. Equivalent full-file trailing-whitespace scan passed for all included text files.",
+    "import_path_contract": "Passed: all 15 members are safe repository-relative regular-file paths with no wrapper directory, traversal, absolute paths, or symlinks."
   },
   "outstanding_verification": [
-    "Upload this ZIP to uploads/ and confirm the installed GitHub Actions importer succeeds.",
-    "Confirm the resulting import commit reaches main and Vercel completes npm run typecheck, npm test, and npm run build.",
-    "Check the production health endpoint and run large Bronx properties to verify 25 initial rendered rows, load-more behavior, filter behavior, and browser responsiveness.",
-    "Audit the actual HPD/DOB source-side order and cap behavior. Client paging does not yet request later source pages only when requested.",
-    "Test NJ manual inputs including 475 Grand Ave Palisades Park NJ 07650, comma-separated variants, Fort Lee, Jersey City, and Leonia. Verify exact municipality, situs address, MOD-IV, block/lot, and DCA permit join against live records.",
-    "Verify NJGIN/DCA live latency, timeout rate, retry behavior, cache behavior, partial-source handling, and Vercel maxDuration compatibility.",
-    "Keep NJGIN and DCA marked in_progress until deployed live checks pass; permit/certificate data is not a complaint or violation history.",
-    "Continue official-source research for NJ municipal complaints, violations, and inspections and for a supported Yonkers historical records feed."
+    "Upload the ZIP to uploads/ and confirm the installed GitHub Actions importer succeeds.",
+    "Confirm the import commit is on main and Vercel completes npm run typecheck, npm test, and npm run build.",
+    "Check https://own-r.vercel.app/api/health.",
+    "Test 475 Grand Ave, Palisades Park, NJ 07650 with no state, with NJ/ZIP, with Apt 2A, Unit 3B, #3B, 2nd Floor, and Floor 3 autofill variants. Confirm the suggestion shows the parent address and does not substitute Leonia.",
+    "Test an address in Leonia with the same street/house number, a Bronx address, a Yonkers address, and an NJ address without a ZIP. Confirm jurisdiction isolation.",
+    "Verify NJGIN geocoder Suggest availability, exact municipality, canonical parent-building label, mobile autocomplete behavior, timeout/manual fallback, and provider attribution in production.",
+    "Independently verify the NJ parcel records connector returns an exact Palisades Park parcel. Do not treat a geocoder suggestion as proof of parcel coverage.",
+    "Confirm parcel and construction-permit results remain building/tax-lot scoped rather than unit-specific."
   ],
   "delivery_archive": {
-    "filename": "Ownr-0.11.0-History-Paging-NJ-Reliability-2026-12-10.zip",
-    "entry_count": 28,
+    "filename": "Ownr-0.12.0-NJ-Address-Resolution-2026-12-10.zip",
+    "entry_count": 15,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
     "paths": "Repository-relative; no wrapping folder",
-    "crc_validation": "Passed final ZIP CRC validation; no corrupt members.",
-    "import_simulation": "Passed exact 28/28 member manifest match and safe repository-relative path validation; trailing-whitespace scan clean."
+    "crc_validation": "Passed final ZIP CRC check; no corrupt members.",
+    "import_simulation": "Passed 15/15 members against scripts/import_zip.py path restrictions; exact repository-relative paths and no wrapper folder."
   }
 }

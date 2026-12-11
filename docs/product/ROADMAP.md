@@ -34,7 +34,7 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Phase 1.5 — Visitor experience and address discovery
 - [x] Replace generic marketing/dashboard patterns with a compact, utility-first public-record search interface.
-- [x] Add debounced Photon/OpenStreetMap building-address suggestions for NYC, Yonkers, and New Jersey.
+- [x] Add debounced Photon/OpenStreetMap building-address suggestions for NYC and Yonkers; NJ now uses the official NJGIN geocoder first with Photon as fallback.
 - [x] Add manual-entry fallback, keyboard selection, cancellable requests, source attribution, cached responses, and filtering by selected jurisdiction.
 - [x] Display Bronx as Bronx, NY using HPD numeric borough IDs and validated fallbacks; generic postal locality does not override source borough IDs.
 - [x] Translate HPD/DOB rows into everyday language while keeping original agency descriptions and relevant fields visible.
@@ -44,8 +44,11 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Remove repeated free/account claims and non-task homepage sections.
 - [x] Show the distinction between address suggestions and live building-condition record coverage.
 - [x] Add geocoder, design-contract, and cross-jurisdiction inference tests.
-- [ ] Verify Photon autocomplete with live Vercel requests and representative NYC/Yonkers/NJ addresses.
-- [ ] Verify the interface at production desktop/mobile widths and test the entire visitor journey.
+- [x] Use the official NJGIN `NJ_Geocode` Suggest service as the primary NJ autocomplete source; keep Photon as a secondary source and for NYC/Yonkers.
+- [x] Normalize apartment, unit, suite, floor, ordinal-floor, and hash-unit suffixes to the parent building address for NJ parcel lookup.
+- [x] Route an automatic-area query to NJ only when an official candidate matches the typed street and municipality; do not substitute another nearby municipality.
+- [ ] Verify NJGIN Suggest responses live through Vercel for `475 Grand Ave, Palisades Park, NJ 07650` and unit/floor autofill variants.
+- [ ] Verify address suggestions and full visitor flow at production desktop/mobile widths, including provider outages and manual fallback.
 - [ ] Evaluate a dedicated or self-hosted Photon service before sustained/high-volume use; public demo service has no availability guarantee.
 
 ## Phase 2 — Expand regional housing-history coverage
@@ -64,7 +67,7 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Accept common free-form, comma-free manual addresses; exact-filter municipality and property situs after both primary and street-only fallback queries.
 - [x] Add one bounded retry for transient 429/502/503/504 responses and 25-row permit rendering over a 150-row ordered source cap.
 - [x] Add direct manual access to the NJ DCA Bureau of Housing Inspection property search and municipality property-file/OPRA references; do not treat these as automated feeds.
-- [ ] Verify NJGIN and NJ DCA integration against live Vercel searches, including `475 Grand Ave Palisades Park NJ 07650`, representative municipality/tax-lot joins, source freshness, rate limits, exact-town fallback, and result caps.
+- [ ] Verify NJGIN parcel search and NJ DCA integration against live Vercel searches, including municipality/tax-lot joins, source freshness, rate limits, exact-town fallback, and result caps.
 - [ ] Expand to NJ DCA Bureau of Housing Inspection reports/certificates/judgments only if an officially supported machine-readable interface or authorized feed is identified.
 - [ ] Build NJ municipal complaint, violation, inspection, and enforcement integrations municipality-by-municipality where official public feeds or lawful records access permit.
 - [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports.
@@ -92,7 +95,7 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current prepared release
 
-- `0.11.0-history-paging-nj-reliability` is prepared but not imported or deployed. It resolves the reported hidden-DOM rendering freeze, adds conservative history windows, improves NJ manual address parsing and exact-town fallback, and pages the NJ permit display. Full app build and live source verification remain pending.
+- `0.12.0-nj-official-address-resolution` is prepared but not imported or deployed. It adds NJGIN-backed address suggestions, jurisdiction-safe New Jersey auto-routing, and parent-building normalization for apartment/unit/floor inputs. The previous 0.11.0 upload was not confirmed as imported; accessible public `main` source showed the 0.10.0 baseline. Full project typecheck, production build, and live Vercel geocoder/parcel validation remain pending.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.

@@ -1,7 +1,6 @@
 # Ownr Project Bible
 
 ## Product identity
-
 - **Name:** Ownr.
 - **Positioning:** Public building-record lookup for renters in New York City, Yonkers, and New Jersey.
 - **Primary audience:** People considering a rental who want to review reported housing problems and government violations before signing a lease.
@@ -9,7 +8,6 @@
 - **Access policy:** Core searches and public-record results remain free and usable without accounts or paywalls. Do not introduce paid API/data services or visitor billing without explicit approval.
 
 ## Non-negotiable trust principles
-
 - Source provenance is a first-class data model, not a citation added after the fact.
 - Complaints/reports and agency-issued violations must remain distinct.
 - HPD complaint problems are row-based: one complaint can contain multiple problem rows. Count distinct complaint IDs separately from problem rows.
@@ -21,14 +19,15 @@
 - Keep the source agency and link visible for each record category.
 
 ## Address discovery and geographic coverage
-
-- Photon/OpenStreetMap address autocomplete supports NYC, Yonkers, and New Jersey. Yonkers has an on-demand, read-only Westchester County parcel/address lookup; this is parcel verification, not housing-condition history.
-- NYC HPD and DOB are the existing building-condition search connectors. Yonkers has parcel lookup and official City links, but City complaints/violations history is not integrated. New Jersey now has an implemented NJGIN parcel + NJ DCA construction-permit/certificate search; production verification is pending. NJ complaints, municipal code violations, and individual inspection reports are not integrated.
-- Suggestions are best-effort, limited to building-address results, debounced, cancellable, cached, filtered by selected jurisdiction, and attributed to OpenStreetMap. Show loading during debounce/fetch; do not flash a false no-results state before a request completes. Manual entry must remain available.
+- NYC and Yonkers suggestions continue through Photon/OpenStreetMap. New Jersey uses the official NJGIN `NJ_Geocode` Suggest service as a primary provider, with Photon as a secondary source.
+- NJ_Geocode supports statewide address suggestions/autocomplete and address matching enriched with municipality, county, and parcel block/lot data. Its underlying address-point dataset is updated periodically and subaddress completeness is still being expanded.
+- Automatic NJ routing requires a current street-and-locality match from the official NJ suggestion provider. Do not route an NYC/Yonkers query to NJ based solely on a similar street name.
+- Apartment, unit, suite, floor, and `#` subaddress markers are removed from the NJ parcel query while preserving municipality, state, and ZIP text that follows them. Suggestions should present the parent building address.
+- Parcel and DCA permit data are building/tax-lot level, not apartment/floor level. Explain that limitation wherever relevant.
+- Suggestions are best-effort, limited to building-address results, debounced, cancellable, cached, filtered by selected jurisdiction, and attributed to the provider. Show loading during debounce/fetch; do not flash a false no-results state before a request completes. Manual entry must remain available.
 - The public Photon demo server has no availability guarantee and is for occasional use. Evaluate a dedicated geocoding service or self-hosting before high-volume production use.
 
 ## NYC source and matching rules
-
 - HPD search starts with Buildings Subject to HPD Jurisdiction (`kj4p-ruqc`), joins housing-code violations (`wvxf-dwi5`) and complaint problems (`ygpa-z7cr`) by HPD Building ID, and falls back to daily condition datasets by address if the monthly building index misses or is unavailable.
 - HPD's building index is broader than multiple-dwelling registrations but is not a directory of every NYC building. Do not query registration or contact datasets for the renter-search path.
 - DOB complaints (`eabe-havv`), older BIS civil penalties (`3h2n-5cm9`), DOB NOW safety violations (`855j-jady`), and OATH/ECB summonses (`6bgk-3dad`) are distinct record families with different status meanings and possible overlap.
@@ -37,7 +36,6 @@
 - Display NYC boroughs using documented HPD numeric `boroid` first: 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island. Use explicit borough/district/county values next and validated ZIP inference only as fallback. Generic `NEW YORK` is not sufficient to infer Manhattan; display “Borough not confirmed” where appropriate.
 
 ## Yonkers rules
-
 - `src/lib/jurisdictions/yonkers/parcels.mjs` performs a read-only address lookup against Westchester County's Yonkers Tax Parcels feature layer 483.
 - Return parcel identifier, situs address, apartment/unit field, municipality, ZIP, state, and property-class code where published. `OWNERNAME` and `OWNERADDRESS` are excluded from query fields and output.
 - Translate only verified New York property class `411` to “Apartments” using the NYS Department of Taxation and Finance reference. Unknown codes remain untranslated; property class is not unit count, occupancy, inspection, or safety status.
@@ -47,7 +45,6 @@
 - Keep Yonkers as parcel lookup / official portal access only. Do not classify it as a live condition-record jurisdiction until a documented source and live verification support that claim.
 
 ## New Jersey parcel and permit search
-
 - `src/lib/jurisdictions/new-jersey/records.mjs` queries NJGIN statewide parcels using only the property situs (`PROP_LOC`) and municipality (`MUN_NAME`). Never query or display owner mailing fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names. Respect Daniel's Law redactions.
 - `src/app/new-jersey-search/page.tsx` renders tax-parcel matches and DCA construction permit/certificate rows. The shared search form routes New Jersey lookups to `/new-jersey-search`.
 - DCA records are joined using exact `treasurycode + block + lot`, where NJGIN `CD_CODE` is the four-digit MOD-IV municipality code. DCA `comu` is a separate DCA municipality code and is not a join key. Preserve zero-padding and text identifiers.
@@ -59,13 +56,11 @@
 - Keep NJGIN/DCA catalog sources `in_progress` until representative Vercel production searches validate live access, matching, freshness, and failure behavior.
 
 ## Secondary ownership principles
-
 - Registered contacts, agents, deed parties, assessed owners, and beneficial owners are separate concepts.
 - A relationship graph must explain each evidence edge. Address similarity and shared registered-agent details are discovery signals only, never proof of ownership.
 - Historical records retain their effective dates and original status. Ownership, LLC/entity networks, deeds, portfolio maps, and monitoring remain deferred until renter-focused history is dependable.
 
 ## Interface principles
-
 - One primary task on the homepage: search for a building address.
 - Use a compact sans-serif interface, white/neutral surfaces, restrained archival-blue accent, plain separators, fine rules, and record-led layouts.
 - No promotional feature grids, testimonials, repeated “free” claims, redundant help copy, decorative animation, gradients, glowing decorations, or excessive shadows/rounding.
@@ -73,37 +68,24 @@
 - Preserve every route, query parameter, data call, record field, source link, and interactive control when changing presentation. Read `DESIGN.md` before visitor-facing UI work.
 
 ## Technical baseline
-
 - Next.js App Router, TypeScript, React, and Tailwind CSS.
-- Vercel is the selected hosting platform. The owner reports production at `https://own-r.vercel.app`; verify deployment and health after each imported change.
+- Vercel is the selected hosting platform. Production is reported at `https://own-r.vercel.app`; verify deployment and health after each imported change.
 - GitHub Actions only imports ZIP updates and commits to `main`; it does not publish the website. Vercel Git integration handles deployment.
 - Jurisdiction-specific source adapters feed normalized search contracts, but their source record types and UI renderers must remain jurisdiction-specific.
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Prepared release — 0.10.0
-
-- The previous baseline contains the NYC HPD/DOB search and Yonkers parcel verification. The earlier Vercel log for commit `243a496` compiled Next.js but failed TypeScript checks; a separate 0.9.1 correction ZIP was prepared, but its import/deployment status is not assumed here.
-- This release adds a New Jersey search route, shared-form routing, NJGIN parcel matching, NJ DCA construction-permit/certificate lookup, source links, explicit source limitations, a source catalog, jurisdiction documentation, and focused regression tests.
-- The DCA join uses official MOD-IV/Treasury municipality code, tax block, and lot. It does not fabricate address-level detail absent from the DCA dataset.
-- Focused NJ connector tests pass 9/9. TSX syntax and metadata checks are validated separately. The full project typecheck/build and live Vercel source checks remain pending because a complete repository clone/dependency installation was unavailable in the sandbox.
-- Strict TypeScript remains enabled. No type suppression, compiler relaxation, owner data, or unauthorized portal scraping is introduced.
+## Prepared release — 0.12.0
+- Adds official NJGIN `NJ_Geocode` autocomplete alongside existing Photon suggestions.
+- Allows automatic-area search submission to route to New Jersey when a strict street-and-municipality suggestion matches the current input, even when the user omits `NJ`.
+- Normalizes apartment, unit, suite, floor, ordinal-floor, and hash-style unit labels to the main building address for NJ parcel/permit lookup.
+- Keeps municipality text after a unit marker and prevents Leonia or other nearby municipality suggestions from replacing an explicitly requested municipality.
+- Focused address-normalization and NJ suggestion tests pass 13/13. Full app typecheck/build and live NJ service/property verification remain pending because a complete checkout and dependencies were unavailable in the sandbox.
 
 ## Decisions
-
 - Keep core search and results free and usable without an account.
 - Do not require visitor login to view public building history.
 - Prioritize complaints, violations, enforcement, and building-condition history; defer ownership networks, LLC research, deeds, and portfolio tools.
 - Keep source-catalog status separate from actual connector/ingestion health.
 - Never infer safety from missing or incomplete public records.
 - Never merge record types from different jurisdictions merely to simplify rendering; use explicit type guards and jurisdiction-specific components.
-
-## Release 0.11.0 — large history and NJ search reliability
-
-- HPD complaints, HPD violations, and DOB history no longer render every returned row into the DOM at once. History cards start with 25 records and use a deliberate Load more action. DOB complaints and DOB enforcement remain separate cards.
-- Historical view defaults to five years and offers last 12 months, 3 years, 5 years, 7 years, and all returned history. The filter does not delete data. Older records are retained in recent views unless the source status explicitly indicates closed/resolved; unknown statuses and missing/invalid dates stay visible.
-- The history paging in this release is client-render paging over the connector's existing bounded response. It mitigates the observed browser freeze from hidden thousands-row DOM trees, but it is not true source-side cursor pagination. Upstream HPD/DOB caps and the DOB source-ordering audit remain future work and must not be described as solved.
-- New Jersey address parsing accepts common manual input without commas. Municipality matching tolerates official suffix variations in the query but exact-filters every returned parcel. If the primary query misses, a street-only fallback is exact-filtered to the requested municipality; it cannot substitute a Leonia parcel for a Palisades Park request.
-- NJ DCA transient HTTP 429/502/503/504 responses receive one bounded retry. Network/timeouts are not retried repeatedly. Parcel, permit, and condition-source statuses remain independent.
-- NJ DCA lookup is capped at 150 permits, ordered newest permit date first, and its results render 25 at a time. This remains incomplete raw source data and does not provide complaints, code violations, or inspection history.
-- Release marker: `0.11.0-history-paging-nj-reliability`. Import and Vercel deployment are pending; all live source checks remain pending until tested after upload.

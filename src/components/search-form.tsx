@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, MapPin, Search } from "lucide-react";
 import type { AddressSuggestion } from "@/lib/geocoding/photon.mjs";
 import { inferRegionFromAddress } from "@/lib/geocoding/photon.mjs";
+import { hasNewJerseyUnitDetails, matchesNewJerseyAddressSuggestion, stripNewJerseyUnitDetails } from "@/lib/geocoding/new-jersey-address.mjs";
 import type { SearchRegion } from "@/lib/search/service";
 
 type SearchFormProps = {
@@ -38,6 +39,7 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, startTransition] = useTransition();
   const submitLock = useRef(false);
+  const transitionStarted = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const busy = isSubmitting || isPending;
 
@@ -92,11 +94,16 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
   }, [query, suggestionsOpen, region, regionMode]);
 
   useEffect(() => {
-    if (isSubmitting && !isPending) {
+    if (isPending) {
+      transitionStarted.current = true;
+      return;
+    }
+    if (transitionStarted.current) {
+      transitionStarted.current = false;
       setIsSubmitting(false);
       submitLock.current = false;
     }
-  }, [isSubmitting, isPending]);
+  }, [isPending]);
 
   function selectSuggestion(suggestion: AddressSuggestion) {
     setQuery(suggestion.label);
@@ -127,22 +134,56 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitLock.current || busy) return;
-
     const trimmed = query.trim().replace(/\s+/g, " ");
     if (trimmed.length < 5) {
       setError("Enter a building number and street name.");
       inputRef.current?.focus();
       return;
     }
+
     submitLock.current = true;
     setIsSubmitting(true);
     setError("");
     setSuggestionsOpen(false);
-    const targetRegion = regionMode === "auto" ? inferRegionFromAddress(trimmed) : region;
-    const params = new URLSearchParams({ q: trimmed, region: targetRegion });
+
+    let targetRegion = regionMode === "auto" ? inferRegionFromAddress(trimmed) : region;
+    let searchQuery = trimmed;
+
+    // A complete NJ address often omits the state abbreviation. Resolve it
+    // against the official NJ geocoder before falling back to the NYC route.
+    if (regionMode === "auto" && targetRegion === "all") {
+      let njSuggestion = suggestions.find((suggestion) => matchesNewJerseyAddressSuggestion(suggestion, trimmed));
+      if (!njSuggestion) {
+        try {
+          const lookupQuery = stripNewJerseyUnitDetails(trimmed);
+          const params = new URLSearchParams({ q: lookupQuery, region: "all" });
+          const response = await fetch(`/api/address-suggestions?${params.toString()}`, {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(5200),
+          });
+          if (response.ok) {
+            const payload = await response.json() as { suggestions?: AddressSuggestion[] };
+            njSuggestion = Array.isArray(payload.suggestions)
+              ? payload.suggestions.find((suggestion) => matchesNewJerseyAddressSuggestion(suggestion, trimmed))
+              : undefined;
+          }
+        } catch {
+          // Keep manual entry available; a geocoder outage must not block search.
+        }
+      }
+      if (njSuggestion) {
+        targetRegion = "new_jersey";
+        searchQuery = njSuggestion.label;
+      }
+    }
+
+    if (targetRegion === "new_jersey") {
+      searchQuery = stripNewJerseyUnitDetails(searchQuery);
+    }
+    const params = new URLSearchParams({ q: searchQuery, region: targetRegion });
     const destination = targetRegion === "new_jersey" ? "/new-jersey-search" : "/search";
     startTransition(() => router.push(`${destination}?${params.toString()}`));
   }
@@ -165,6 +206,8 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
   }
 
   const showSuggestions = suggestionsOpen && query.trim().length >= 4;
+  const unitDetailsDetected = hasNewJerseyUnitDetails(query);
+
   return (
     <form
       className={`search-form${compact ? " search-form-compact" : ""}`}
@@ -214,6 +257,9 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
           </div>
           {showSuggestions && (suggestionsLoading || suggestions.length > 0 || suggestionsUnavailable || (query.trim().length >= 5 && !suggestionsLoading)) && (
             <div className="address-suggestions" id={`${listId}-options`} role="listbox" aria-label="Address suggestions">
+              {unitDetailsDetected && (region === "all" || region === "new_jersey") && (
+                <p className="suggestion-message" role="status">For New Jersey searches, apartment, unit, suite, and floor details are removed for building-level parcel matching. Suggestions refer to the main building address.</p>
+              )}
               {suggestionsLoading && (
                 <div className="suggestion-message" role="status"><LoaderCircle className="search-spinner" size={15} /> Finding addresses…</div>
               )}
@@ -234,7 +280,7 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
                 </button>
               ))}
               {!suggestionsLoading && suggestionsUnavailable && <p className="suggestion-message">Address suggestions are temporarily unavailable. You can enter the address manually.</p>}
-              {!suggestionsLoading && !suggestionsUnavailable && suggestions.length === 0 && query.trim().length >= 5 && <p className="suggestion-message">No matching address found. Check the spelling or enter the address manually.</p>}
+              {!suggestionsLoading && !suggestionsUnavailable && suggestions.length === 0 && query.trim().length >= 5 && <p className="suggestion-message">No matching address suggestion was returned. Check the spelling or enter the address manually.</p>}
             </div>
           )}
         </div>
@@ -244,6 +290,7 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       </div>
       <div className="search-form-foot">
         {error ? <p className="search-error" id={`${inputId}-help`} role="alert">{error}</p> : <span id={`${inputId}-help`} className="visually-hidden">Address suggestions appear as you type. You can also enter the full address manually.</span>}
+        <a className="geocoder-attribution" href="https://www.nj.gov/njgin/edata/geocoding/" target="_blank" rel="noreferrer">NJGIN geocoder</a>
         <a className="geocoder-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
       </div>
     </form>
