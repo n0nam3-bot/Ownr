@@ -190,3 +190,108 @@ test("reports unavailable parcel lookup without querying permits", async () => {
   assert.equal(result.sources.njginParcels.status, "unavailable");
   assert.equal(calls, 1);
 });
+
+test("parses a free-form NJ address without commas or a unit being supplied", () => {
+  const withoutZip = parseNewJerseyAddress("475 Grand Ave Palisades Park NJ");
+  const withZip = parseNewJerseyAddress("475 Grand Ave Palisades Park NJ 07650");
+  assert.equal(withoutZip.municipality, "PALISADES PARK");
+  assert.equal(withZip.municipality, "PALISADES PARK");
+  assert.equal(withZip.zip, "07650");
+  assert.deepEqual(withZip.streetVariants, ["GRAND AVENUE", "GRAND AVE"]);
+});
+
+test("municipality query tolerates official borough suffixes but post-filters exact town", async () => {
+  const calls = [];
+  const palisades = parcelFeature({
+    OBJECTID: 56,
+    MUN_NAME: "PALISADES PARK BORO",
+    PROP_LOC: "475 GRAND AVE",
+    CD_CODE: "0245",
+    PCLBLOCK: "00110",
+    PCLLOT: "00004",
+    GIS_PIN: "0245001100004",
+  });
+  const leonia = parcelFeature({
+    OBJECTID: 57,
+    MUN_NAME: "LEONIA BORO",
+    PROP_LOC: "475 GRAND AVE",
+    CD_CODE: "0231",
+    PCLBLOCK: "00080",
+    PCLLOT: "00010",
+    GIS_PIN: "0231000800010",
+  });
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    calls.push(url);
+    if (url.origin === new URL(NJ_PARCEL_SOURCE.queryUrl).origin) {
+      if (url.searchParams.get("where").includes("MUN_NAME")) return jsonResponse({ features: [] });
+      return jsonResponse({ features: [leonia, palisades] });
+    }
+    if (url.origin === new URL(NJ_DCA_PERMIT_SOURCE.apiUrl).origin) return jsonResponse([]);
+    throw new Error(`Unexpected source URL: ${url}`);
+  };
+  const result = await searchNewJerseyPropertyAddress("475 Grand Ave Palisades Park NJ 07650", { fetchImpl });
+  assert.equal(result.status, "partial");
+  assert.equal(result.properties.length, 1);
+  assert.equal(result.properties[0].municipality, "PALISADES PARK BORO");
+  assert.equal(result.properties[0].block, "00110");
+  assert.equal(calls.filter((url) => url.origin === new URL(NJ_PARCEL_SOURCE.queryUrl).origin).length, 2);
+  assert.match(calls[0].searchParams.get("where"), /MUN_NAME/);
+  assert.doesNotMatch(calls[0].searchParams.get("where"), /OWNER_NAME|ST_ADDRESS|CITY_STATE/);
+});
+
+test("never substitutes a similarly numbered parcel from another municipality", async () => {
+  const leonia = parcelFeature({
+    MUN_NAME: "LEONIA BORO",
+    PROP_LOC: "475 GRAND AVE",
+    CD_CODE: "0231",
+    GIS_PIN: "0231000800010",
+  });
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    if (url.origin === new URL(NJ_PARCEL_SOURCE.queryUrl).origin) {
+      return jsonResponse({ features: url.searchParams.get("where").includes("MUN_NAME") ? [] : [leonia] });
+    }
+    throw new Error(`Unexpected source URL: ${url}`);
+  };
+  const result = await searchNewJerseyPropertyAddress("475 Grand Ave Palisades Park NJ", { fetchImpl });
+  assert.equal(result.status, "not_found");
+  assert.equal(result.properties.length, 0);
+  assert.equal(result.sources.njginParcels.status, "retrieved");
+});
+
+test("primary fuzzy municipality response is post-filtered before parcels are shown", async () => {
+  const palisades = parcelFeature({ OBJECTID: 71, MUN_NAME: "PALISADES PARK BORO", PROP_LOC: "475 GRAND AVE", CD_CODE: "0245" });
+  const leonia = parcelFeature({ OBJECTID: 72, MUN_NAME: "LEONIA BORO", PROP_LOC: "475 GRAND AVE", CD_CODE: "0231" });
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    if (url.origin === new URL(NJ_PARCEL_SOURCE.queryUrl).origin) return jsonResponse({ features: [leonia, palisades] });
+    if (url.origin === new URL(NJ_DCA_PERMIT_SOURCE.apiUrl).origin) return jsonResponse([]);
+    throw new Error(`Unexpected source URL: ${url}`);
+  };
+  const result = await searchNewJerseyPropertyAddress("475 Grand Ave Palisades Park NJ", { fetchImpl });
+  assert.deepEqual(result.properties.map((property) => property.municipality), ["PALISADES PARK BORO"]);
+});
+
+test("free-form parser handles street names beginning with St without splitting too early", () => {
+  const parsed = parseNewJerseyAddress("123 St Paul Ave Palisades Park NJ");
+  assert.equal(parsed.street, "ST PAUL AVE");
+  assert.equal(parsed.municipality, "PALISADES PARK");
+});
+
+test("retries a single transient DCA HTTP 503 and succeeds on the next request", async () => {
+  let permitCalls = 0;
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    if (url.origin === new URL(NJ_PARCEL_SOURCE.queryUrl).origin) return jsonResponse({ features: [parcelFeature()] });
+    if (url.origin === new URL(NJ_DCA_PERMIT_SOURCE.apiUrl).origin) {
+      permitCalls += 1;
+      return permitCalls === 1 ? jsonResponse({ message: "temporary" }, 503) : jsonResponse([permitRow()]);
+    }
+    throw new Error(`Unexpected source URL: ${url}`);
+  };
+  const result = await searchNewJerseyPropertyAddress("123 Main Street, Fort Lee, NJ 07024", { fetchImpl });
+  assert.equal(permitCalls, 2);
+  assert.equal(result.sources.njDcaPermits.status, "retrieved");
+  assert.equal(result.permits.length, 1);
+});

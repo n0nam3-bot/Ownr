@@ -23,12 +23,14 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Verify deployed DOB source queries and real address/BIN matches against live NYC Open Data.
 - [ ] Add DOB permits and inspection records after source audit.
 - [ ] Add address matching/reconciliation for range buildings, alternate spellings, and records without linked Building IDs.
-- [x] Let visitors expand beyond the first ten violation and complaint records up to the current source response cap.
-- [ ] Build a complete, readable history timeline with source-backed pagination/continuation for buildings with extensive records.
+- [x] Replace hidden thousands-row `<details>` rendering with 25-row incremental rendering for HPD violations, HPD complaints, and DOB history.
+- [x] Add a five-year default history view with 12-month, 3-year, 5-year, 7-year, and all-returned-history options; never hide older open, unresolved, unknown-status, or undated records.
+- [ ] Implement true source-side cursor/offset pagination so later pages are requested only when visitors ask; current paging is client rendering over the existing capped response.
+- [ ] Audit DOB source ordering before limits and add source-supported newest-first ordering/counts where available; current DOB source caps remain a completeness risk.
 - [x] Standardize all public-record dates to MM/DD/YYYY and use the same parser for newest-first sorting.
 - [x] Group all DOB complaints in one full-width card and all DOB penalties, safety violations, and OATH/ECB summonses in one separate enforcement card.
 - [x] Collapse long methodology text separately from record content and remove repeated per-record DOB boilerplate.
-- [ ] Verify mobile accessibility, error states, no-result handling, response caching, source freshness, and rate-limit behavior.
+- [ ] Verify mobile accessibility, large-history responsiveness, all period-filter states, error/no-result handling, response caching, source freshness, and rate-limit behavior in production.
 
 ## Phase 1.5 — Visitor experience and address discovery
 - [x] Replace generic marketing/dashboard patterns with a compact, utility-first public-record search interface.
@@ -56,11 +58,13 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Add Yonkers complaint and violation history as separate cards only after source schema, status semantics, refresh cadence, and matching identifiers are validated.
 
 ### New Jersey
-- [x] Implement server-side NJGIN address-to-parcel matching using the property's situs-address field and municipality, excluding owner names and owner mailing-address fields.
+- [x] Implement NJGIN address-to-parcel matching using the property's situs-address field and municipality, excluding owner names and owner mailing-address fields.
 - [x] Implement NJ DCA monthly construction-permit/certificate retrieval using exact MOD-IV/Treasury municipality code, block, and lot joins.
 - [x] Add a dedicated New Jersey results route, mobile layout, source status, original permit fields, official record links, and explicit completeness limits.
+- [x] Accept common free-form, comma-free manual addresses; exact-filter municipality and property situs after both primary and street-only fallback queries.
+- [x] Add one bounded retry for transient 429/502/503/504 responses and 25-row permit rendering over a 150-row ordered source cap.
 - [x] Add direct manual access to the NJ DCA Bureau of Housing Inspection property search and municipality property-file/OPRA references; do not treat these as automated feeds.
-- [ ] Verify NJGIN and NJ DCA integration against live Vercel searches, representative municipality/tax-lot joins, source freshness, rate limits, and result caps.
+- [ ] Verify NJGIN and NJ DCA integration against live Vercel searches, including `475 Grand Ave Palisades Park NJ 07650`, representative municipality/tax-lot joins, source freshness, rate limits, exact-town fallback, and result caps.
 - [ ] Expand to NJ DCA Bureau of Housing Inspection reports/certificates/judgments only if an officially supported machine-readable interface or authorized feed is identified.
 - [ ] Build NJ municipal complaint, violation, inspection, and enforcement integrations municipality-by-municipality where official public feeds or lawful records access permit.
 - [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports.
@@ -85,6 +89,10 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Saved buildings and private research lists, while keeping public search free.
 - [ ] Change alerts only after ingestion reliability and source refresh schedules are demonstrated.
 - [ ] Shareable property research pages with source citations and clear limitations.
+
+## Current prepared release
+
+- `0.11.0-history-paging-nj-reliability` is prepared but not imported or deployed. It resolves the reported hidden-DOM rendering freeze, adds conservative history windows, improves NJ manual address parsing and exact-town fallback, and pages the NJ permit display. Full app build and live source verification remain pending.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.

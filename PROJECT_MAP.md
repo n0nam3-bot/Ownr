@@ -27,7 +27,7 @@
 │   │       ├── address-suggestions/  # Server-side Photon address autocomplete proxy
 │   │       ├── health/               # Release and coverage status
 │   │       └── search/               # Read-only building-record search
-│   ├── components/                   # Search form, autocomplete, navigation, source UI
+│   ├── components/                   # Search form, autocomplete, navigation, source UI, history paging
 │   └── lib/
 │       ├── data-sources/              # Catalog types and access
 │       ├── geocoding/                 # Photon/OpenStreetMap normalization and borough labels
@@ -37,6 +37,7 @@
 │       │   ├── yonkers/               # County parcel lookup and source constraints
 │       │   └── new-jersey/            # NJGIN parcels, DCA permit join, official source limits
 │       ├── search/                    # Cross-jurisdiction server search service/contract
+│       ├── history-window.mjs          # 1/3/5/7/all history views; retain old unresolved/unknown records
 │       ├── date-format.mjs             # Shared public-record date parsing/formatting/sorting
 │       ├── date-format.d.mts           # Date utility TypeScript declarations
 │       ├── release.ts                 # Application release marker
@@ -96,3 +97,12 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `src/app/search/page.tsx` keeps Yonkers parcel result typing separate from NYC HPD property rendering. HPD renderer rows are guarded by the HPD `buildingId` field.
 - `tests/search-page-types.test.mjs` protects this boundary and the Yonkers connector return-type alias.
 - `scripts/import_zip.py` rejects unsafe archive paths and workflow changes. The importer removes its uploaded ZIP after extraction; preserve `uploads/.gitkeep` and keep ZIP archives out of source deliveries.
+
+## Large-history rendering and historical filters
+
+- `src/components/history-pager.tsx` renders HPD violations, HPD complaints, and DOB rows in 25-record batches, preventing the prior hidden-`details` DOM expansion.
+- `src/components/history-pager.module.css` provides the mobile-safe period selector and load-more control.
+- `src/lib/history-window.mjs` and `.d.mts` implement the five-year default and 1/3/5/7/all options. Only older records explicitly marked closed/resolved are hidden in a recent view; unresolved, unknown-status, and undated records remain visible.
+- `src/app/new-jersey-search/permit-pager.tsx` limits initial permit DOM rendering to 25 and exposes explicit load-more.
+- This is client-render paging over a bounded source response, not server-side cursor pagination. NYC source caps (HPD up to 5,000 per relevant query; DOB per-source caps) remain a known limitation and are prominently disclosed.
+- `tests/history-window.test.mjs`, `tests/search-page-types.test.mjs`, and `tests/new-jersey-records.test.mjs` protect the period rules, paging structure, parser, and exact municipality matching.

@@ -1,2 +1,2 @@
 /** Application release marker. Update when application code or behavior changes. */
-export const APP_RELEASE = "0.10.0-nj-parcel-permit-search";
+export const APP_RELEASE = "0.11.0-history-paging-nj-reliability";

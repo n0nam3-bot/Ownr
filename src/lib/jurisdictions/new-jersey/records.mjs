@@ -49,7 +49,8 @@ const REQUEST_TIMEOUT_MS = 12_000;
 const PARCEL_CACHE_SECONDS = 900;
 const PERMIT_CACHE_SECONDS = 3_600;
 const MAX_PARCELS = 50;
-const MAX_PERMITS = 500;
+const MAX_FALLBACK_PARCELS = 250;
+const MAX_PERMITS = 150;
 
 // Do not add OWNER_NAME, ST_ADDRESS, CITY_STATE, or owner mailing fields.
 const PARCEL_OUT_FIELDS = [
@@ -110,19 +111,50 @@ function streetSearchVariants(street) {
  */
 export function parseNewJerseyAddress(query) {
   if (typeof query !== "string") return null;
-  const fragments = query.split(/[,;]/).map((part) => part.trim()).filter(Boolean);
-  if (fragments.length < 2) return null;
+  const raw = query.trim();
+  if (!raw) return null;
+  const fragments = raw.split(/[,;]/).map((part) => part.trim()).filter(Boolean);
+  let firstLine = "";
+  let municipalityFragment = "";
 
-  const firstLine = fragments[0].replace(/\s+(?:APT|APARTMENT|UNIT|STE|SUITE|FL|FLOOR|#)\s*[A-Z0-9-]+$/i, "").trim();
+  if (fragments.length >= 2) {
+    firstLine = fragments[0];
+    municipalityFragment = fragments.slice(1).join(" ");
+  } else {
+    // Accept mobile/manual entry without commas, e.g. "475 Grand Ave Palisades Park NJ".
+    let withoutState = raw.replace(/\s+(?:NJ|NEW JERSEY)\s*$/i, " ").trim();
+    const zipMatch = withoutState.match(/\b(\d{5})(?:-\d{4})?\s*$/);
+    const zip = zipMatch?.[1] ?? null;
+    if (zipMatch) withoutState = withoutState.slice(0, zipMatch.index).trim();
+    withoutState = withoutState.replace(/\s+(?:NJ|NEW JERSEY)\s*$/i, " ").trim();
+    const tokens = withoutState.split(/\s+/).filter(Boolean);
+    const suffixTokens = new Set([...STREET_SUFFIXES.keys(), ...STREET_EXPANSIONS.keys()]);
+    let suffixIndex = -1;
+    for (let index = tokens.length - 2; index >= 2; index -= 1) {
+      if (suffixTokens.has(normalizeText(tokens[index]))) {
+        suffixIndex = index;
+        break;
+      }
+    }
+    if (suffixIndex < 2 || suffixIndex >= tokens.length - 1) return null;
+    firstLine = tokens.slice(0, suffixIndex + 1).join(" ");
+    municipalityFragment = tokens.slice(suffixIndex + 1).join(" ");
+    if (zip) municipalityFragment += ` ${zip}`;
+  }
+
+  firstLine = firstLine.replace(/\s+(?:APT|APARTMENT|UNIT|STE|SUITE|FL|FLOOR|#)\s*[A-Z0-9-]+$/i, "").trim();
   const addressMatch = firstLine.match(/^(\d+[A-Z]?(?:-\d+[A-Z]?)?)\s+(.+)$/i);
   if (!addressMatch) return null;
 
-  const municipalityFragment = fragments[1].replace(/\b(?:NJ|NEW JERSEY)\b/ig, " ").replace(/\b\d{5}(?:-\d{4})?\b/g, " ").trim();
-  const municipality = normalizeMunicipality(municipalityFragment);
+  const municipalityText = municipalityFragment
+    .replace(/\b(?:NJ|NEW JERSEY)\b/ig, " ")
+    .replace(/\b\d{5}(?:-\d{4})?\b/g, " ")
+    .trim();
+  const municipality = normalizeMunicipality(municipalityText);
   if (!municipality || municipality.length < 2) return null;
   if (/^(?:BERGEN|HUDSON|ESSEX|PASSAIC|MIDDLESEX|MORRIS|UNION|SOMERSET|MONMOUTH|OCEAN|ATLANTIC|CAMDEN|BURLINGTON|GLOUCESTER|SALEM|CUMBERLAND|CAPE MAY|WARREN|SUSSEX|HUNTERDON|MERCER) COUNTY$/.test(municipality)) return null;
 
-  const zip = (query.match(/\b(\d{5})(?:-\d{4})?\b/) ?? [])[1] ?? null;
+  const zip = (raw.match(/\b(\d{5})(?:-\d{4})?\b/) ?? [])[1] ?? null;
   const houseNumber = addressMatch[1].toUpperCase();
   const street = normalizeText(addressMatch[2]);
   if (!street || street.length < 2) return null;
@@ -142,7 +174,7 @@ export function buildNewJerseyParcelWhere(parsed) {
   if (!parsed?.houseNumber || !parsed?.municipality || !Array.isArray(parsed.streetVariants) || !parsed.streetVariants.length) {
     throw new TypeError("A parsed New Jersey street address and municipality are required.");
   }
-  const municipality = `UPPER(MUN_NAME) LIKE ${sqlString(`${parsed.municipality}%`)}`;
+  const municipality = `UPPER(MUN_NAME) LIKE ${sqlString(`%${parsed.municipality}%`)}`;
   const street = parsed.streetVariants.map((variant) =>
     `UPPER(PROP_LOC) LIKE ${sqlString(`${parsed.houseNumber} ${variant}%`)}`,
   );
@@ -183,6 +215,12 @@ function mapParcel(attributes) {
     parcelUpdatedAt: attributes.PCLLASTUPD ?? null,
     sourceObjectId: clean(attributes.OBJECTID) || null,
   };
+}
+
+function parcelMatchesAddressAndMunicipality(parcel, parsed) {
+  if (!parcel || normalizeMunicipality(parcel.municipality) !== parsed.municipality) return false;
+  const situs = normalizeText(parcel.address);
+  return parsed.streetVariants.some((variant) => situs.startsWith(`${parsed.houseNumber} ${normalizeText(variant)}`));
 }
 
 function buildPermitGroups(parcels) {
@@ -243,39 +281,67 @@ function buildPermitRecordUrl(comu, recordId) {
 }
 
 async function fetchJson(url, options, fetchImpl, label) {
-  let response;
-  try {
-    response = await fetchImpl(url, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "force-cache",
-      ...options,
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-  } catch (error) {
-    const timeout = error?.name === "TimeoutError" || error?.name === "AbortError";
-    throw new Error(timeout ? `${label} request timed out.` : `Could not reach ${label}.`);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "force-cache",
+        ...options,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (error) {
+      const timeout = error?.name === "TimeoutError" || error?.name === "AbortError";
+      throw new Error(timeout ? `${label} request timed out.` : `Could not reach ${label}.`);
+    }
+    if ([429, 502, 503, 504].includes(response.status) && attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      continue;
+    }
+    if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}.`);
+    const payload = await response.json();
+    if (payload?.error) throw new Error(clean(payload.error.message) || `${label} returned an error.`);
+    return payload;
   }
-  if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}.`);
-  const payload = await response.json();
-  if (payload?.error) throw new Error(clean(payload.error.message) || `${label} returned an error.`);
-  return payload;
+  throw new Error(`${label} is temporarily unavailable.`);
 }
 
 async function fetchParcelFeatures(parsed, fetchImpl) {
-  const url = new URL(NJ_PARCEL_SOURCE.queryUrl);
-  const params = {
-    f: "json",
-    where: buildNewJerseyParcelWhere(parsed),
-    outFields: PARCEL_OUT_FIELDS,
-    returnGeometry: "false",
-    orderByFields: "PROP_LOC ASC",
-    resultRecordCount: String(MAX_PARCELS),
+  async function runQuery(where, limit) {
+    const url = new URL(NJ_PARCEL_SOURCE.queryUrl);
+    const params = {
+      f: "json",
+      where,
+      outFields: PARCEL_OUT_FIELDS,
+      returnGeometry: "false",
+      orderByFields: "PROP_LOC ASC",
+      resultRecordCount: String(limit),
+    };
+    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    const payload = await fetchJson(url, { next: { revalidate: PARCEL_CACHE_SECONDS } }, fetchImpl, "NJGIN parcel service");
+    if (!Array.isArray(payload?.features)) throw new Error("NJGIN returned an unexpected parcel response.");
+    return payload.features;
+  }
+
+  const primary = await runQuery(buildNewJerseyParcelWhere(parsed), MAX_PARCELS);
+  const primaryMatches = primary.filter((feature) => parcelMatchesAddressAndMunicipality(mapParcel(feature?.attributes ?? {}), parsed));
+  if (primaryMatches.length) return { features: primaryMatches, strategy: "municipality_and_address", truncated: primary.length >= MAX_PARCELS };
+
+  // Some NJGIN municipality names contain prefixes/suffixes that defeat the first
+  // LIKE predicate. Retry by situs street only, then enforce exact municipality
+  // equality in application code. Never fall back to a different town's match.
+  const streetOnly = parsed.streetVariants.map((variant) =>
+    `UPPER(PROP_LOC) LIKE ${sqlString(`${parsed.houseNumber} ${variant}%`)}`,
+  ).join(" OR ");
+  const fallback = await runQuery(`(${streetOnly})`, MAX_FALLBACK_PARCELS);
+  const fallbackParcels = fallback.map((feature) => ({ feature, parcel: mapParcel(feature?.attributes ?? {}) }))
+    .filter(({ parcel }) => parcelMatchesAddressAndMunicipality(parcel, parsed));
+  return {
+    features: fallbackParcels.map(({ feature }) => feature),
+    strategy: "street_fallback_exact_municipality",
+    truncated: fallback.length >= MAX_FALLBACK_PARCELS,
   };
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-  const payload = await fetchJson(url, { next: { revalidate: PARCEL_CACHE_SECONDS } }, fetchImpl, "NJGIN parcel service");
-  if (!Array.isArray(payload?.features)) throw new Error("NJGIN returned an unexpected parcel response.");
-  return payload.features;
 }
 
 async function fetchDcaPermits(parcels, fetchImpl) {
@@ -303,6 +369,7 @@ const LIMITATIONS = [
   "Construction permits and certificates are not building complaints, confirmed code violations, inspection reports, or proof of current property conditions.",
   "NJ DCA says its raw monthly permit data is not guaranteed complete or accurate, comes from most but not all municipalities, has not been reviewed for the most recent two months, and is purged after 60 months.",
   "The DCA records do not contain work descriptions, owner names, or street addresses. Condo/unit qualifiers are not present in the DCA join key; a matched permit may describe the overall tax lot and is not attributed to a specific unit.",
+  "Ownr limits each NJ parcel response to 50 municipality-scoped matches, uses a street-only fallback capped at 250 rows when needed, and requests at most 150 DCA permits per lookup. A source cap is disclosed as partial; it is not a complete-history guarantee.",
   "A missing DCA match does not establish that no permit, complaint, inspection, or violation exists. Municipality-held files may contain additional permit applications, inspection reports, correspondence, and enforcement records.",
 ];
 
@@ -327,8 +394,11 @@ export async function searchNewJerseyPropertyAddress(query, options = {}) {
   const fetchImpl = options.fetchImpl ?? fetch;
   const observedAt = new Date().toISOString();
   let features;
+  let parcelTruncated = false;
   try {
-    features = await fetchParcelFeatures(parsed, fetchImpl);
+    const parcelLookup = await fetchParcelFeatures(parsed, fetchImpl);
+    features = parcelLookup.features;
+    parcelTruncated = parcelLookup.truncated;
   } catch (error) {
     return {
       status: "source_unavailable",
@@ -354,7 +424,7 @@ export async function searchNewJerseyPropertyAddress(query, options = {}) {
     "retrieved",
     uniqueParcels.length,
     null,
-    features.length >= MAX_PARCELS,
+    parcelTruncated,
   );
 
   if (!uniqueParcels.length) {

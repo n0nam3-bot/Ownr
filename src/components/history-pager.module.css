@@ -1,0 +1,75 @@
+.wrapper {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid #e4e8ed;
+}
+.filterLabel {
+  display: grid;
+  gap: 5px;
+  color: #4a5563;
+  font-size: 12px;
+  font-weight: 650;
+}
+.filterLabel select {
+  min-height: 44px;
+  min-width: 190px;
+  padding: 8px 34px 8px 11px;
+  border: 1px solid #cbd3dc;
+  border-radius: 7px;
+  background: #fff;
+  color: #1e2935;
+  font: inherit;
+  font-size: 14px;
+}
+.count {
+  margin: 0;
+  color: #5d6875;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.conditionList {
+  display: grid;
+  gap: 0;
+}
+.moreButton {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #b9c8d8;
+  border-radius: 7px;
+  background: #f7f9fb;
+  color: #173a59;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.moreButton:focus-visible,
+.filterLabel select:focus-visible {
+  outline: 3px solid #8bb9e3;
+  outline-offset: 2px;
+}
+.empty,
+.archiveNote {
+  margin: 0;
+  color: #596574;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.archiveNote {
+  padding: 9px 11px;
+  border-left: 3px solid #9db4cb;
+  background: #f6f8fa;
+}
+@media (max-width: 540px) {
+  .toolbar { align-items: stretch; }
+  .filterLabel, .filterLabel select { width: 100%; }
+}

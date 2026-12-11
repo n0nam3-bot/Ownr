@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.9.1",
+  "version": "0.11.0",
   "private": true,
-  "description": "Free renter-focused building records for NYC, Yonkers parcel verification, and New Jersey parcel plus construction-permit history.",
+  "description": "Free renter-focused building records for NYC, Yonkers parcel verification, and New Jersey parcel plus construction-permit history with large-history paging.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

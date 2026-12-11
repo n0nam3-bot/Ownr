@@ -13,7 +13,8 @@
       "DCA states that the raw dataset is not guaranteed complete or accurate, has not been reviewed for the most recent two months, and is purged after 60 months.",
       "The DCA `comu` field is a DCA municipality code, not the Treasury property-tax municipality code. Use `treasurycode` for the MOD-IV parcel join.",
       "NJGIN parcel qualifiers are not present in the DCA join key. A permit row may describe an overall tax lot and cannot be assigned to a specific condominium or apartment unit.",
-      "Permits and certificates are not complaints, confirmed code violations, or inspection reports. Absence of a matching row does not establish that no record exists."
+      "Permits and certificates are not complaints, confirmed code violations, or inspection reports. Absence of a matching row does not establish that no record exists.",
+      "Ownr currently requests up to 150 permit rows per parcel lookup, newest permit date first. A capped response is partial; use official sources for additional records."
     ],
     "integrationStatus": "in_progress"
   },
@@ -30,7 +31,8 @@
       "This is not a statewide record for every one- or two-family building or every municipal code-enforcement action.",
       "The portal is not currently integrated into Ownr. No documented public address-query API or bulk data feed suitable for direct ingestion has been verified.",
       "Some housing inspections are conducted through State Local Cooperative Housing Inspection Program municipalities; source scope and local responsibility must be checked before claiming full coverage.",
-      "Do not infer that a property outside the BHI scope or absent from the portal has no complaints, violations, or inspection history."
+      "Do not infer that a property outside the BHI scope or absent from the portal has no complaints, violations, or inspection history.",
+      "Ownr does not scrape or reverse-engineer the portal. The service is currently linked for manual visitor research only."
     ],
     "integrationStatus": "catalogued"
   }

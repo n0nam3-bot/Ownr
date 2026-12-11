@@ -19,3 +19,19 @@ test("NYC property renderer receives only HPD rows", () => {
   assert.match(searchPage, /\(property\): property is NycHpdProperty => "buildingId" in property/);
   assert.match(searchPage, /<PropertyResult key=\{property\.id\} property=\{property\}/);
 });
+
+test("large HPD and DOB histories render through the paged client component", () => {
+  assert.match(searchPage, /<HistoryPager records=\{violationHistory\}/);
+  assert.match(searchPage, /<HistoryPager records=\{complaintHistory\}/);
+  assert.match(searchPage, /<HistoryPager records=\{records\.map\(\(record\) => \(\{ \.\.\.record, variant: "dob" as const \}\)\)\}/);
+  assert.doesNotMatch(searchPage, /<details className="remaining-records">/);
+});
+
+test("NJ manual query page is explicitly bounded and uses permit pagination", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const njPage = await readFile(new URL("../src/app/new-jersey-search/page.tsx", import.meta.url), "utf8");
+  const njPager = await readFile(new URL("../src/app/new-jersey-search/permit-pager.tsx", import.meta.url), "utf8");
+  assert.match(njPage, /export const maxDuration = 30;/);
+  assert.match(njPage, /<NewJerseyPermitPager permits=\{result\.permits\} \/>/);
+  assert.match(njPager, /const PAGE_SIZE = 25;/);
+});

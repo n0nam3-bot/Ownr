@@ -284,3 +284,19 @@
   .referenceLinks { grid-template-columns: 1fr; gap: 8px; }
   .sourceStateRow { grid-template-columns: 8px minmax(0, 1fr) auto; }
 }
+
+.loadMore {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 13px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 7px;
+  background: var(--paper-muted);
+  color: var(--blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loadMore:focus-visible { outline: 3px solid #8bb9e3; outline-offset: 2px; }

@@ -97,3 +97,13 @@
 - Keep source-catalog status separate from actual connector/ingestion health.
 - Never infer safety from missing or incomplete public records.
 - Never merge record types from different jurisdictions merely to simplify rendering; use explicit type guards and jurisdiction-specific components.
+
+## Release 0.11.0 — large history and NJ search reliability
+
+- HPD complaints, HPD violations, and DOB history no longer render every returned row into the DOM at once. History cards start with 25 records and use a deliberate Load more action. DOB complaints and DOB enforcement remain separate cards.
+- Historical view defaults to five years and offers last 12 months, 3 years, 5 years, 7 years, and all returned history. The filter does not delete data. Older records are retained in recent views unless the source status explicitly indicates closed/resolved; unknown statuses and missing/invalid dates stay visible.
+- The history paging in this release is client-render paging over the connector's existing bounded response. It mitigates the observed browser freeze from hidden thousands-row DOM trees, but it is not true source-side cursor pagination. Upstream HPD/DOB caps and the DOB source-ordering audit remain future work and must not be described as solved.
+- New Jersey address parsing accepts common manual input without commas. Municipality matching tolerates official suffix variations in the query but exact-filters every returned parcel. If the primary query misses, a street-only fallback is exact-filtered to the requested municipality; it cannot substitute a Leonia parcel for a Palisades Park request.
+- NJ DCA transient HTTP 429/502/503/504 responses receive one bounded retry. Network/timeouts are not retried repeatedly. Parcel, permit, and condition-source statuses remain independent.
+- NJ DCA lookup is capped at 150 permits, ordered newest permit date first, and its results render 25 at a time. This remains incomplete raw source data and does not provide complaints, code violations, or inspection history.
+- Release marker: `0.11.0-history-paging-nj-reliability`. Import and Vercel deployment are pending; all live source checks remain pending until tested after upload.

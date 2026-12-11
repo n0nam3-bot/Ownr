@@ -70,3 +70,9 @@ Core visitor searches and public-record results remain free, with no account req
 Host Ownr on Vercel, not GitHub Pages. GitHub Actions `import-zip.yml` only validates, extracts, and commits source ZIPs to `main`; Vercel Git integration deploys successful `main` commits. Upload ordinary delta ZIPs to `uploads/`. Do not include workflow files in ordinary updates.
 
 Read `HANDOFF.md`, `DESIGN.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DELIVERY.json` before continuing development.
+
+## Large building histories
+
+NYC HPD and DOB history cards display 25 records at a time, with explicit load-more controls. A five-year view is selected by default, with 12-month, 3-year, 7-year, and all-available-history alternatives. Older rows that are not clearly resolved remain visible in recent views. This is presentation paging over the current bounded source response; it does not replace future source-side cursor pagination or remove upstream query caps.
+
+New Jersey address parsing accepts common free-form mobile entries. Parcel matching verifies the exact municipality even when a street-only fallback is needed. DCA permits are ordered newest first and displayed in batches of 25.

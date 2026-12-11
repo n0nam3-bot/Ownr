@@ -21,7 +21,8 @@ The route is exposed at `/new-jersey-search`. The shared search form sends addre
 
 ## Address and parcel matching
 
-- The user query must contain a building number, street, and municipality. A ZIP is optional and is not used for parcel matching.
+- The user query must contain a building number, street, and municipality. A ZIP is optional and is not used for parcel matching. Both comma-separated and common free-form mobile entries are accepted, including `475 Grand Ave Palisades Park NJ`.
+- The first ArcGIS query uses the municipality and situs address. If it does not return a verified match, the connector retries by situs street only and exact-filters the returned parcel municipality in application code. A match from another town is never substituted. The fallback is capped at 250 rows; municipality-scoped results are capped at 50.
 - Address search uses `PROP_LOC`, the parcel's property-location field, and `MUN_NAME`. The NJGIN metadata identifies `PROP_LOC` as the parcel street address.
 - Do not request or use `ST_ADDRESS`, `CITY_STATE`, or `ZIP5`: those fields describe owner mailing information, not the situs address. `OWNER_NAME` is omitted entirely in compliance with Daniel's Law redaction principles.
 - The connector retains parcel identity and tax components (`CD_CODE`, `PCLBLOCK`, `PCLLOT`, `PCLQCODE`) needed for source traceability. `GIS_PIN` is preferred as the identifier because `PIN_NODUP` can contain the `XXXNLL` duplicate-PAMS-PIN marker.
@@ -52,7 +53,9 @@ New Jersey's Uniform Construction Code requires municipal enforcing agencies to 
 ## Runtime and verification
 
 - Parcel responses are cached for 15 minutes; DCA permit responses are cached for one hour.
-- Both sources use a 12-second request timeout.
+- Both sources use a 12-second request timeout. A single retry is made for HTTP 429/502/503/504 responses; network failures and request timeouts are not blindly retried.
+- The DCA query requests at most 150 permit rows ordered by permit date descending. A cap is reported as partial.
+- The NJ result page renders 25 permits initially and adds 25 more on request. This is browser-render paging, not source-side cursor pagination.
 - The API is read-only and does not persist source rows to Neon.
 - Unit tests use fixture responses. They validate parsing, escaping, the official join keys, source field minimization, status preservation, and failure/no-match semantics.
 - Live production verification is pending the GitHub ZIP import and Vercel deployment. Keep NJGIN and DCA marked `in_progress` until real deployed searches validate representative addresses, source values, join coverage, cache behavior, and error handling.

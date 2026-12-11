@@ -131,3 +131,12 @@ The machine-readable inventory lives in `data/sources/catalog.json` plus `data/s
 - HPD current-status translations are limited to known published codes. Examples include `NOT COMPLIED WITH` (a follow-up inspection found the issue still present at that inspection), `FALSE CERTIFICATION` (a reinspection found that the condition was not properly corrected), and `NO ACCESS` (the inspector could not verify the condition).
 - HPD Class I is used for information/order notices, including Orders to Repair and Orders to Repair/Vacate. It is not a hazard class equivalent to A/B/C.
 - `catalogued` means official source and limitations recorded, with no ingestion claim. `in_progress` means connector work exists but has not passed full verification. `connected` requires tested automated retrieval and freshness telemetry. `blocked` means source/legal/technical constraints currently prevent integration.
+
+
+## Large-history presentation and retrieval boundaries
+
+- `src/components/history-pager.tsx` presents HPD violations, HPD complaints, and DOB rows in initial batches of 25. The date selector defaults to five years and can show 12 months, 3 years, 5 years, 7 years, or all returned history. Older open/unresolved/unknown/undated rows stay visible.
+- `src/lib/history-window.mjs` is a display-window rule only. It does not mutate source data or implement a storage retention cutoff.
+- `src/app/new-jersey-search/permit-pager.tsx` renders NJ DCA permit rows in batches of 25. The connector requests up to 150 permit rows ordered by `permitdate DESC`.
+- Client-side display paging avoids mounting thousands of hidden record cards but still receives the current capped arrays in the server/client payload. True source-side cursor pagination and a DOB newest-first limit audit remain open technical debt.
+- NJ free-form address parsing and exact municipality verification are fixture-tested, including a Leonia/Palisades Park same-street safeguard. Live Vercel verification is still required; no live parcel match is asserted from the fixture test.

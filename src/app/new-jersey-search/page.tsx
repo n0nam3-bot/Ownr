@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, ArrowUpRight, ExternalLink, MapPin } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ExternalLink, MapPin } from "lucide-react";
 import { SearchForm } from "@/components/search-form";
 import { SiteHeader } from "@/components/site-header";
 import { formatPublicDate } from "@/lib/date-format.mjs";
 import { searchNewJerseyPropertyAddress } from "@/lib/jurisdictions/new-jersey/records.mjs";
 import type { NjPropertySearchResult } from "@/lib/jurisdictions/new-jersey/records.mjs";
+import { NewJerseyPermitPager } from "./permit-pager";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 type PageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -92,29 +94,7 @@ function PermitSection({ result }: { result: NjPropertySearchResult }) {
       ) : result.permits.length === 0 ? (
         <p className={styles.emptyText}>No matching permit rows were returned from the dataset’s currently published window. This does not establish that no permit or other property record exists.</p>
       ) : (
-        <div className={styles.records}>
-          {result.permits.map((permit) => (
-            <article className={styles.permit} key={permit.id}>
-              <div className={styles.permitTopline}>
-                <span className={styles.permitStatus}>
-                  {permit.statusDescription ?? `Source status ${permit.sourceStatus ?? "not supplied"}`}
-                  {permit.sourceStatus ? ` · code ${permit.sourceStatus}` : ""}
-                </span>
-                <span className={styles.permitDate}>{displayDate(permit.certificateDate || permit.permitDate)}</span>
-              </div>
-              <h3>{permit.permitTypeDescription ?? "Construction permit"}</h3>
-              <dl className={styles.detailGrid}>
-                <div><dt>Permit number</dt><dd>{permit.permitNumber ?? "Not supplied"}</dd></div>
-                <div><dt>Permit date</dt><dd>{displayDate(permit.permitDate)}</dd></div>
-                <div><dt>Certificate date</dt><dd>{displayDate(permit.certificateDate)}</dd></div>
-                <div><dt>Original permit type</dt><dd>{permit.permitType ?? "Not supplied"}</dd></div>
-                <div><dt>Tax block / lot</dt><dd>{permit.block ?? "—"} / {permit.lot ?? "—"}</dd></div>
-                <div><dt>Source record ID</dt><dd>{permit.recordId}</dd></div>
-              </dl>
-              <a className={styles.recordLink} href={permit.sourceUrl} target="_blank" rel="noreferrer">Open source record <ArrowUpRight size={14} aria-hidden="true" /></a>
-            </article>
-          ))}
-        </div>
+<NewJerseyPermitPager permits={result.permits} />
       )}
       <p className={styles.sourceNote}>NJ DCA describes this as raw, unaudited monthly data. It covers most, but not all, municipalities and removes records after 60 months. The most recent two months may not yet be reviewed.</p>
     </section>
@@ -181,7 +161,7 @@ export default async function NewJerseySearchPage({ searchParams }: PageProps) {
         <header className={styles.intro}>
           <p className={styles.eyebrow}>NEW JERSEY · STATEWIDE PARCEL AND PERMIT SEARCH</p>
           <h1>New Jersey property records</h1>
-          <p>Match an address to NJGIN tax parcels and check the NJ DCA’s published construction-permit and certificate records.</p>
+          <p>Match an address to NJGIN tax parcels and check the NJ DCA’s published construction-permit and certificate records. Large histories are paged in batches so the browser does not render every row at once.</p>
         </header>
         <div className={styles.searchWrap}>
           <SearchForm initialQuery={query} initialRegion="new_jersey" compact />

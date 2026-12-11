@@ -17,6 +17,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import { HistoryPager, type HistoryPagerRecord } from "@/components/history-pager";
 import { SearchForm } from "@/components/search-form";
 import { runPropertySearch, getSearchErrorMessage, type SearchRegion } from "@/lib/search/service";
 import { formatPublicDate, formatPublicDateTime, publicDateTimestamp } from "@/lib/date-format.mjs";
@@ -136,50 +137,6 @@ function groupComplaintProblems(problems: NycHpdProperty["complaints"]) {
     publicDateTimestamp(right.receivedDate) - publicDateTimestamp(left.receivedDate),
   );
 }
-function ConditionRow({
-  title,
-  status,
-  description,
-  context,
-  officialText,
-  dateLabel,
-  apartment,
-  severity,
-  tag,
-}: {
-  title: string;
-  status: string;
-  description?: string | null;
-  context?: string | null;
-  officialText?: string | null;
-  dateLabel: string;
-  apartment?: string | null;
-  severity?: "open" | "closed" | "hazard";
-  tag?: string | null;
-}) {
-  const showOfficialText = Boolean(officialText?.trim() && officialText.trim() !== description?.trim());
-  return (
-    <div className="condition-row">
-      <div className="condition-row-top">
-        <div className="condition-row-labels"><strong>{title}</strong>{tag && <span className="condition-record-tag">{tag}</span>}</div>
-        <span className={`condition-status${severity === "open" || severity === "hazard" ? " is-open" : ""}${severity === "hazard" ? " is-hazard" : ""}`}>
-          {status}
-        </span>
-      </div>
-      {(description || context) && (
-        <div className="condition-row-explanation">
-          <p className="condition-row-summary">{[description, context].filter((part): part is string => Boolean(part?.trim())).join(" ")}</p>
-        </div>
-      )}
-      {showOfficialText && (
-        <p className="condition-row-source-details">Agency record: {officialText}</p>
-      )}
-      <span className="condition-date">{dateLabel}{apartment ? ` · Apartment ${apartment}` : ""}</span>
-    </div>
-  );
-}
-type HpdComplaintGroup = ReturnType<typeof groupComplaintProblems>[number];
-
 // The Yonkers connector returns one result shape with a union-valued status field.
 // Do not Extract on that shape: Extract<..., { status: "partial" }> resolves to never.
 type YonkersParcelResult = Awaited<ReturnType<typeof searchYonkersParcelAddress>>;
@@ -238,38 +195,6 @@ function YonkersParcelResults({ result }: { result: YonkersParcelResult }) {
     </div>
   );
 }
-function HpdViolationRow({ violation }: { violation: NycHpdProperty["violations"][number] }) {
-  const title = violation.classCode ? `Housing-code violation — Class ${violation.classCode}` : "Housing-code violation";
-  const status = violation.status === "Open"
-    ? "HPD still lists this as open"
-    : violation.status === "Closed" ? "HPD marked this closed" : "Status not provided";
-  return (
-    <ConditionRow
-      title={title}
-      status={status}
-      severity={violation.status === "Open" && ["B", "C"].includes(violation.classCode ?? "") ? "hazard" : violation.status === "Open" ? "open" : "closed"}
-      description={summarizeHpdViolation(violation.description)}
-      context={[explainHpdViolationClass(violation.classCode, violation.description === "HPD violation record" ? "" : violation.description), explainHpdCurrentStatus(violation.currentStatus), violation.rentImpairing ? explainHpdRentImpairing() : null].filter(Boolean).join(" ")}
-      officialText={[violation.id ? `HPD violation ID: ${violation.id}` : null, violation.description].filter(Boolean).join(" · ")}
-      dateLabel={`Inspection date: ${displayDate(violation.inspectionDate)}`}
-      apartment={violation.apartment}
-      tag={violation.rentImpairing ? "Serious safety flag" : null}
-    />
-  );
-}
-function HpdComplaintRow({ complaint }: { complaint: HpdComplaintGroup }) {
-  const outcome = explainHpdComplaintStatus([...complaint.statuses], [...complaint.descriptions]);
-  return (
-    <ConditionRow
-      title={[...complaint.categories].map(summarizeHpdComplaintCategory).join("; ") || "Reported housing problem"}
-      status={outcome.status}
-      description={outcome.summary}
-      officialText={[complaint.complaintId ? `HPD complaint ID: ${complaint.complaintId}` : null, ...complaint.categories, ...complaint.statuses, ...complaint.descriptions].filter(Boolean).join(" · ")}
-      dateLabel={`Reported to HPD: ${displayDate(complaint.receivedDate)}`}
-      apartment={[...complaint.apartments].join(", ") || null}
-    />
-  );
-}
 function PropertyResult({
   property,
   observedAt,
@@ -289,8 +214,34 @@ function PropertyResult({
   const violationDataAvailable = violationSource?.status === "retrieved";
   const complaintDataAvailable = complaintSource?.status === "retrieved";
   const openHighHazardCount = counts.openClassBViolations + counts.openClassCViolations;
-  const visibleViolations = violations.slice(0, 10);
-  const visibleComplaints = complaintGroups.slice(0, 10);
+  const violationHistory: HistoryPagerRecord[] = violations.map((violation) => ({
+    key: `hpd-violation-${violation.id ?? `${violation.description}-${violation.inspectionDate}`}`,
+    variant: "condition",
+    title: violation.classCode ? `Housing-code violation — Class ${violation.classCode}` : "Housing-code violation",
+    status: violation.status === "Open" ? "HPD still lists this as open" : violation.status === "Closed" ? "HPD marked this closed" : "Status not provided",
+    severity: violation.status === "Open" && ["B", "C"].includes(violation.classCode ?? "") ? "hazard" : violation.status === "Open" ? "open" : violation.status === "Closed" ? "closed" : undefined,
+    summary: summarizeHpdViolation(violation.description),
+    context: [explainHpdViolationClass(violation.classCode, violation.description === "HPD violation record" ? "" : violation.description), explainHpdCurrentStatus(violation.currentStatus), violation.rentImpairing ? explainHpdRentImpairing() : null].filter(Boolean).join(" "),
+    officialText: [violation.id ? `HPD violation ID: ${violation.id}` : null, violation.description].filter(Boolean).join(" · "),
+    date: violation.inspectionDate,
+    dateLabel: "Inspection date",
+    apartment: violation.apartment,
+    tag: violation.rentImpairing ? "Serious safety flag" : null,
+  }));
+  const complaintHistory: HistoryPagerRecord[] = complaintGroups.map((complaint) => {
+    const outcome = explainHpdComplaintStatus([...complaint.statuses], [...complaint.descriptions]);
+    return {
+      key: `hpd-complaint-${complaint.key}`,
+      variant: "condition",
+      title: [...complaint.categories].map(summarizeHpdComplaintCategory).join("; ") || "Reported housing problem",
+      status: outcome.status,
+      summary: outcome.summary,
+      officialText: [complaint.complaintId ? `HPD complaint ID: ${complaint.complaintId}` : null, ...complaint.categories, ...complaint.statuses, ...complaint.descriptions].filter(Boolean).join(" · "),
+      date: complaint.receivedDate,
+      dateLabel: "Reported to HPD",
+      apartment: [...complaint.apartments].join(", ") || null,
+    };
+  });
   return (
     <article className="property-result-card">
       <div className="property-result-topline">
@@ -321,7 +272,7 @@ function PropertyResult({
           <div><strong>{complaintDataAvailable ? counts.complaints.toLocaleString() : "—"}</strong><span>Complaint reports</span></div>
           <div><strong>{complaintDataAvailable ? counts.complaintProblems.toLocaleString() : "—"}</strong><span>Problems reported</span></div>
         </div>
-        <p className="plain-record-explainer">A complaint is something a person reported to NYC’s housing agency (HPD). A violation is a formal notice HPD issued after an inspection. One report can include several problems. “Open” or “closed” describes the agency’s record, not a new inspection today.</p>
+        <p className="plain-record-explainer">A complaint is something a person reported to NYC’s housing agency (HPD). A violation is a formal notice HPD issued after an inspection. One report can include several problems. “Open” or “closed” describes the agency’s record, not a new inspection today. The five-year view is a starting point, not a deletion rule: older records without a clearly resolved status remain visible, and all returned history remains available.</p>
         {violationDataAvailable && openHighHazardCount > 0 && (
           <div className="hazard-notice" role="note">
             <AlertTriangle size={17} />
@@ -339,21 +290,8 @@ function PropertyResult({
               <p className="empty-subsection">HPD's violations dataset could not be retrieved. This is unknown, not zero. Check the source status below.</p>
             ) : violations.length > 0 ? (
               <>
-                {visibleViolations.map((violation) => (
-                  <HpdViolationRow key={violation.id ?? `${violation.description}-${violation.inspectionDate}`} violation={violation} />
-                ))}
-                {violations.length > visibleViolations.length && (
-                  <details className="remaining-records">
-                    <summary>View { (violations.length - visibleViolations.length).toLocaleString() } more violation records</summary>
-                    {violations.slice(visibleViolations.length).map((violation) => (
-                      <HpdViolationRow key={violation.id ?? `${violation.description}-${violation.inspectionDate}`} violation={violation} />
-                    ))}
-                  </details>
-                )}
-                <p className="more-records-note">
-                  Showing {visibleViolations.length} of {violations.length.toLocaleString()} returned violation records.
-                  {violationSource.truncated ? " The 5,000-record query cap was reached; more records may exist." : ""}
-                </p>
+                <HistoryPager records={violationHistory} label="violation records" />
+                {violationSource.truncated && <p className="more-records-note">The 5,000-record query cap was reached; more violations may exist beyond the records returned by HPD.</p>}
               </>
             ) : (
               <p className="empty-subsection">No HPD violation rows were returned for this building in the connected dataset. This does not rule out violations held by other agencies or records not captured by this search.</p>
@@ -366,21 +304,8 @@ function PropertyResult({
               <p className="empty-subsection">HPD's complaints dataset could not be retrieved. This is unknown, not zero. Check the source status below.</p>
             ) : complaintGroups.length > 0 ? (
               <>
-                {visibleComplaints.map((complaint) => (
-                  <HpdComplaintRow key={complaint.key} complaint={complaint} />
-                ))}
-                {complaintGroups.length > visibleComplaints.length && (
-                  <details className="remaining-records">
-                    <summary>View {(complaintGroups.length - visibleComplaints.length).toLocaleString()} more complaints</summary>
-                    {complaintGroups.slice(visibleComplaints.length).map((complaint) => (
-                      <HpdComplaintRow key={complaint.key} complaint={complaint} />
-                    ))}
-                  </details>
-                )}
-                <p className="more-records-note">
-                  Showing {visibleComplaints.length} of {complaintGroups.length.toLocaleString()} reports, covering {counts.complaintProblems.toLocaleString()} reported problems.
-                  {complaintSource.truncated ? " The 5,000-record query cap was reached; more records may exist." : ""}
-                </p>
+                <HistoryPager records={complaintHistory} label="complaints" />
+                <p className="more-records-note">The complaint count above reflects HPD's returned distinct complaints and reported problem rows.{complaintSource.truncated ? " The 5,000-record query cap was reached; additional complaint problems may exist." : ""}</p>
               </>
             ) : (
               <p className="empty-subsection">No HPD complaint problem rows were returned for this building in the connected dataset. This does not rule out complaints held by other agencies or records not captured by this search.</p>
@@ -473,7 +398,7 @@ function DobRecordCard({
       <header className="dob-record-card-header">
         <div>
           <h4>{title}</h4>
-          <p>{note}</p>
+          <p>{note} The five-year view is the default; older records that are not clearly resolved remain included.</p>
         </div>
         <span className="dob-record-count" aria-label={countKnown ? `${count} records returned` : "Record count unavailable"}>{countKnown ? count.toLocaleString() : "—"}</span>
       </header>
@@ -482,30 +407,7 @@ function DobRecordCard({
       ) : records.length ? (
         <>
           {incomplete && <p className="dob-card-incomplete">Some DOB sources could not be reached. The records shown here are partial.</p>}
-          <div className="dob-record-list">
-            {records.map((record) => (
-              <article className="dob-record-row" key={record.key}>
-                <div className="dob-record-row-header">
-                  <span className="dob-record-kind">{record.kind}</span>
-                  <strong>{record.title}</strong>
-                  {record.status && <span className="dob-record-status">{record.status}</span>}
-                </div>
-                {record.summary && <p className="dob-record-summary">{record.summary}</p>}
-                <p className="dob-record-date">{record.dateLabel}: {displayDate(record.date)}</p>
-                {record.description && <p className="dob-record-description">{record.description}</p>}
-                {record.details.length > 0 && (
-                  <dl className="dob-record-details">
-                    {record.details.map((detail) => (
-                      <div key={`${record.key}-${detail.label}`}>
-                        <dt>{detail.label}</dt>
-                        <dd>{detail.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </article>
-            ))}
-          </div>
+          <HistoryPager records={records.map((record) => ({ ...record, variant: "dob" as const }))} label="DOB records" />
         </>
       ) : (
         <p className="dob-card-empty">{emptyMessage}</p>
@@ -765,7 +667,7 @@ export default async function SearchPage({
                 ? "Review NYC housing complaints, code violations, and Department of Buildings records."
                 : region === "yonkers"
                   ? "Verify a Westchester County parcel and open the official Yonkers building-record system."
-                  : "Address suggestions are available; New Jersey building-condition records are not connected yet."}</p>
+                  : "New Jersey parcel and construction-permit history is available on the dedicated NJ search page; complaints and code violations are not yet connected statewide."}</p>
             </div>
             <span className={`coverage-stamp${region === "nyc" || region === "all" ? " is-live" : " is-pending"}`}>
               {region === "nyc" || region === "all" ? "NYC records connected" : region === "yonkers" ? "Yonkers parcel lookup" : "Address located · records pending"}
@@ -781,7 +683,7 @@ export default async function SearchPage({
               <p>{region === "yonkers"
               ? "Enter a Yonkers street address to verify its Westchester County parcel and open the City's building-record sources."
               : region === "new_jersey"
-                ? "Enter a New Jersey address to locate it. Building-condition record connections are still being developed."
+                ? "Enter a New Jersey address to review parcel matches and available construction permits. Complaints and confirmed code violations are not yet connected statewide."
                 : "Enter a street address. NYC searches check HPD housing conditions and DOB building records; Yonkers checks county parcels and links to City records."}</p>
             </section>
           )}
