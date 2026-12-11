@@ -16,7 +16,7 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Count distinct complaint IDs separately from complaint problem rows.
 - [x] Show HPD Class A/B/C/I labels, open/closed status, dates, source links, and conservative interpretation notes.
 - [x] Surface HPD's `RentImpairing` flag and count open rent-impairing violations separately.
-- [x] Increase condition-record retrieval to 5,000 rows per dataset query and flag when the cap is reached.
+- [x] Replace oversized initial condition-record fetches with 25-row source-side pages and separate aggregate counts; retain an explicit 50,000-row offset safety ceiling.
 - [x] Cache repeated NYC Open Data requests for ten minutes to reduce API traffic.
 - [ ] Verify live deployed queries and real field values against active HPD datasets, including `rentimpairing`.
 - [x] Add supplemental NYC DOB complaints, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as separate read-only source families; keep status semantics and duplicate caveats intact.
@@ -25,8 +25,9 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Add address matching/reconciliation for range buildings, alternate spellings, and records without linked Building IDs.
 - [x] Replace hidden thousands-row `<details>` rendering with 25-row incremental rendering for HPD violations, HPD complaints, and DOB history.
 - [x] Add a five-year default history view with 12-month, 3-year, 5-year, 7-year, and all-returned-history options; never hide older open, unresolved, unknown-status, or undated records.
-- [ ] Implement true source-side cursor/offset pagination so later pages are requested only when visitors ask; current paging is client rendering over the existing capped response.
-- [ ] Audit DOB source ordering before limits and add source-supported newest-first ordering/counts where available; current DOB source caps remain a completeness risk.
+- [x] Implement source-side offset pagination: load the 25 newest rows initially and request later 25-row pages only when visitors ask. HPD page queries are constrained to the verified Building ID; DOB complaints and enforcement datasets retain distinct source queries.
+- [x] Apply stable newest-first `$order` and identifier tie-breakers before source `$limit`/`$offset`, and calculate all-time source totals separately from first-page results.
+- [ ] Evaluate a durable keyset/cursor strategy if Socrata offset depth, data churn, or agency query limits make the 50,000-row offset safety ceiling insufficient.
 - [x] Standardize all public-record dates to MM/DD/YYYY and use the same parser for newest-first sorting.
 - [x] Group all DOB complaints in one full-width card and all DOB penalties, safety violations, and OATH/ECB summonses in one separate enforcement card.
 - [x] Collapse long methodology text separately from record content and remove repeated per-record DOB boilerplate.
@@ -95,7 +96,7 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current prepared release
 
-- `0.12.1-global-subaddress-normalization` consolidates the previously unconfirmed 0.11.0 and 0.12.0 deliveries over the publicly observed 0.10.0 `main` baseline. It applies apartment/unit/suite/room/floor normalization globally before suggestions and searches for NYC, Yonkers, and NJ. Full project typecheck, production build, and live Vercel geocoder/parcel validation remain pending.
+- `0.13.0-socrata-history-pagination` builds on the owner-confirmed `0.12.1-global-subaddress-normalization` base. NYC HPD and DOB history now use 25-row source-side pages with stable newest-first ordering, verified HPD Building ID scoping, and separate aggregate counts. Each source/building has a 50,000-row offset safety ceiling. Full project typecheck, Next.js build, and live Vercel/agency verification remain pending.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.

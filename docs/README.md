@@ -27,3 +27,5 @@
 - `operations/LAST_DELIVERY.json` — latest delivery manifest and verification evidence.
 
 Product priority: focused building-address lookup and renter housing history. Address suggestions use NJGIN as the primary New Jersey source and Photon for NYC/Yonkers and as a secondary NJ source; live condition records cover NYC HPD/DOB, while Yonkers has a read-only Westchester County parcel lookup and official City record links. New Jersey condition records are not connected. Keep complaints, violations, dates and source provenance ahead of ownership networks. See `DESIGN.md` and `docs/product/ROADMAP.md`.
+
+- [NYC history pagination](architecture/NYC_HISTORY_PAGINATION.md) — source-side 25-row HPD/DOB page requests, count semantics, and safety limits.

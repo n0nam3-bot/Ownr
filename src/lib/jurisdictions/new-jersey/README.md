@@ -55,7 +55,7 @@ New Jersey's Uniform Construction Code requires municipal enforcing agencies to 
 - Parcel responses are cached for 15 minutes; DCA permit responses are cached for one hour.
 - Both sources use a 12-second request timeout. A single retry is made for HTTP 429/502/503/504 responses; network failures and request timeouts are not blindly retried.
 - The DCA query requests at most 150 permit rows ordered by permit date descending. A cap is reported as partial.
-- The NJ result page renders 25 permits initially and adds 25 more on request. This is browser-render paging, not source-side cursor pagination.
+- The NJ result page renders 25 permits initially and adds 25 more on request. This is browser-render paging over the NJ DCA source response. The NYC HPD/DOB source-side pagination endpoint does not currently change NJ DCA retrieval semantics.
 - The API is read-only and does not persist source rows to Neon.
 - Unit tests use fixture responses. They validate parsing, escaping, the official join keys, source field minimization, status preservation, and failure/no-match semantics.
 - Live production verification is pending the GitHub ZIP import and Vercel deployment. Keep NJGIN and DCA marked `in_progress` until real deployed searches validate representative addresses, source values, join coverage, cache behavior, and error handling.

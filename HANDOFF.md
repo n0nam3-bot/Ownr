@@ -3,8 +3,9 @@
 **Product:** Ownr
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Branch:** `main`
-**Prepared release:** `0.12.1-global-subaddress-normalization`
-**Observed baseline:** Public raw `main` still identifies release `0.10.0-nj-parcel-permit-search`; a full current commit SHA could not be independently verified because GitHub Git transport was unavailable in the sandbox. This delivery consolidates the unconfirmed 0.11.0 and 0.12.0 changes plus the global normalization correction. It must be imported as one archive unless the owner confirms those prior releases were already imported.
+**Current base release:** `0.12.1-global-subaddress-normalization` (owner-confirmed current release)
+**Prepared release:** `0.13.0-socrata-history-pagination`
+**Base commit SHA:** Not independently verified in this sandbox; SHA is informational only and never an import gate.
 
 ## Product rules
 
@@ -14,53 +15,63 @@
 
 ## Current jurisdiction state
 
-- **NYC:** Read-only HPD housing-condition and DOB complaint/enforcement searches. HPD complaints remain distinct from formal violations; DOB complaints remain separate from DOB enforcement. Public dates use `MM/DD/YYYY`; original agency status and descriptions are preserved.
+- **NYC:** Read-only HPD housing-condition and DOB complaint/enforcement searches. HPD complaints remain distinct from formal violations; DOB complaints remain separate from DOB enforcement. NYC history now uses source-side pages and separate aggregate counts. Public dates use `MM/DD/YYYY`; original agency status and descriptions are preserved.
 - **Yonkers:** Read-only Westchester County GIS parcel lookup plus official City/assessment links. City complaints and violations are not integrated inline. Do not scrape or reverse-engineer CitySquared.
 - **New Jersey:** NJGIN parcel lookup and NJ DCA construction-permit/certificate history. Complaints, municipal code violations, and individual inspection reports are not connected statewide. Do not represent permit history as condition history.
 
-## Prepared release 0.12.1 — global parent-building normalization
+## Prepared release 0.13.0 — source-side NYC history pagination
 
-- The shared normalizer in `src/lib/geocoding/subaddress-normalize.mjs` removes explicit apartment, apt, unit, suite, ste, room, rm, floor, fl, level, ordinal-floor, named-floor, and hash-unit suffixes.
-- This is **global behavior** for NYC, Yonkers, and New Jersey. It is not an NJ-only rule.
-- The shared search form normalizes before jurisdiction detection, autocomplete requests, NJ suggestion matching, and final navigation.
-- The address-suggestions API normalizes every provider query before calling NJGIN or Photon.
-- The cross-jurisdiction search service normalizes again before NYC HPD/DOB or Yonkers parcel lookup. The NJ parcel connector normalizes direct search requests before parsing them.
-- The visitor's typed value remains visible while typing. When an explicit subaddress is detected, Ownr explains that the lookup is building-level. Returned suggestions display the parent building address; selecting one replaces the input with that normalized address.
-- Locality, municipality, state, and ZIP text following the subaddress marker are retained. A Palisades Park query must not be redirected to Leonia.
-- Search input is building-level, but original apartment fields supplied by source records remain intact where relevant. The normalizer must not delete apartment values from agency record rows.
-- NYC history presentation retains 25-row incremental rendering and the five-year default. Older open, unresolved, unknown-status, and undated records remain visible; 12-month, 3-year, 7-year, and all-returned-history views remain available.
-- NJGIN's live response and the target Palisades Park parcel result remain pending production verification. A suggestion is not proof of parcel or condition-record coverage.
+- HPD violations and complaint-problem searches initially request the 25 newest rows **per matched HPD Building ID**. Per-building fan-out prevents a high-volume building from consuming another matched building's first-page allowance.
+- HPD subsequent-page requests require the exact verified numeric HPD Building ID and apply it as an additional source-side predicate. A page cannot silently mix rows from a neighboring or separately matched building.
+- DOB complaints and each of the three DOB enforcement datasets initially request their 25 newest matching rows. DOB enforcement pages request 25 rows from each of the three separate datasets, merge by record family, and retain source-type labels and duplicate caveats.
+- Source queries apply stable newest-first `$order` before `$limit` and `$offset`. Stable identifier tie-breakers are added for repeatable page boundaries.
+- Later pages are fetched from NYC Open Data only when a visitor requests them through `POST /api/search/history-page`; the browser does not download all history at initial search time.
+- All-time totals are calculated separately: HPD grouped aggregates provide per-building violation/complaint counts and known status/class summaries; DOB datasets use separate `count(*)` queries. If an aggregate fails or reaches its group safety limit, the relevant total is unknown—not estimated from the first page. Page-level source outages are checked independently: HPD and DOB complaint failures are retryable, and partial DOB enforcement pages keep successful source rows while disclosing unavailable datasets and preserving official source links.
+- Each source uses 25-row source pages and an offset safety boundary of 49,975 (up to 50,000 rows per source/building including the initial page). Older agency rows beyond this ceiling remain available from the official source and are disclosed as a limit. This is offset pagination, not a durable cursor or permanent archive.
+- Existing five-year history presentation remains a display filter only. Older open, unresolved, unknown-status, and undated records stay visible. Older explicitly closed/resolved items remain reachable through “All available history.”
+- ECB/OATH summonses remain associated with the searched subject building only through HPD-verified BINs. Respondent addresses are never used as property matches.
+- Jurisdiction adapters remain separate. Yonkers and New Jersey are not passed through NYC's Socrata pagination layer.
+
+## Previous address and jurisdiction invariants retained
+
+- The shared normalizer in `src/lib/geocoding/subaddress-normalize.mjs` removes explicit apartment, apt, unit, suite, room, floor, level, ordinal-floor, named-floor, and hash-unit suffixes globally for NYC, Yonkers, and New Jersey.
+- Preserve locality, municipality, borough, state, and ZIP text after the removed subaddress. Do not delete agency-provided apartment values from source records.
+- A Palisades Park query must not be redirected to Leonia. NJGIN suggestions are address candidates, not proof of parcel or condition-record coverage.
+- NJ parcel lookup uses situs address and municipality fields only. Owner names and owner mailing-address fields remain excluded; preserve Daniel's Law redactions.
+- NJ DCA permit history is joined by exact Treasury/MOD-IV municipality code plus block and lot. It is not a complaints, violations, or inspection feed.
 
 ## NJ source boundaries
 
-- `PROP_LOC` is the NJ parcel situs-address field; `MUN_NAME` is the municipality. Never query or display owner mailing-address fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names. Respect Daniel's Law redactions.
-- The DCA construction-permit dataset has no property street address. Join rows only by NJGIN four-digit MOD-IV/Treasury municipality code (`CD_CODE` / `treasurycode`) plus exact text block and lot. DCA's separate `comu` field is not a parcel join key.
+- `PROP_LOC` is the NJ parcel situs-address field; `MUN_NAME` is the municipality. Never query or display owner mailing-address fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names.
+- DCA construction-permit records have no property street address. Join rows only by NJGIN four-digit MOD-IV/Treasury municipality code (`CD_CODE` / `treasurycode`) plus exact text block and lot. DCA's `comu` field is not a parcel join key.
 - `GIS_PIN` is preferred for parcel identity. `PIN_NODUP` may contain `XXXNLL` for a non-unique PAMS PIN and must not be presented as a unique parcel ID.
 - DCA rows are tax-lot context; they have no unit qualifier. Do not attribute a permit to a particular apartment or condo unit.
-- DCA describes its monthly dataset as raw/unaudited, covering most but not all municipalities, subject to a review lag, and purged after 60 months. A capped, empty, or unavailable response is not a clean-history finding.
+- DCA's monthly dataset is raw/unaudited, covers most but not all municipalities, has a review lag, and is purged after 60 months. A capped, empty, or unavailable response is not a clean-history finding.
 - The NJ DCA Bureau of Housing Inspection portal and municipal property-file/OPRA paths are manual sources only. Do not scrape them or claim automated coverage.
 
-## Address-discovery and normalization invariants
+## Data-integrity and trust invariants
 
-- Apply shared subaddress normalization before geocoding, region inference, manual search routing, and jurisdiction-specific address parsing for **all supported jurisdictions**.
-- Strip only explicit subaddress markers and their values; do not strip ordinary street/locality words or infer a unit from an unmarked number.
-- Preserve locality, municipality, borough, state, and ZIP text after the removed segment. `475 Grand Ave Apt 2A Palisades Park NJ 07650` becomes a building search for `475 Grand Ave Palisades Park NJ 07650`.
-- If a user enters an apartment, unit, suite, room, or floor, suggestions should display the main building address. Building/parcel-level public records are not proof of conditions in a specific unit.
-- Do not erase apartment values that the public agency itself supplies on individual HPD complaint/violation records.
-- Keep the selected jurisdiction in every address suggestion. Automatic NJ routing requires an NJ suggestion whose street and locality match the current query.
-- For `region=all`, NJ results must not hijack a query containing an explicit NYC borough, New York, or Yonkers locality.
-- Do not automatically substitute a different municipality. In particular, a Palisades Park query must not be redirected to Leonia.
-- Keep manual entry available when a geocoder is unavailable. A geocoder suggestion is an address match, not proof that every records source covers the property.
+- Keep jurisdiction-specific source adapters, result models, and renderers separate.
+- Never invent records, dates, statuses, property details, coverage, or zero-history/safe conclusions. Missing, capped, stale, inaccessible, or unavailable source data is disclosed as incomplete/unknown.
+- Keep complaints/reports separate from agency-issued violations, inspections, permits, and enforcement. Preserve source wording, source IDs, links, dates, and statuses.
+- HPD complaint rows are problem-level; distinct complaint IDs and problem-row totals are different measures.
+- DOB BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses remain distinct datasets and are not a homogeneous violation total. Similar records can overlap across datasets.
+- HPD paging is scoped by exact verified Building ID. DOB ECB matching remains BIN-only through an HPD-linked subject building.
+- All-time agency counts are separate from loaded page counts and from the five-year visible period. If counts cannot be verified, show unknown.
+- A 50,000-row per-source offset safety limit is a retrieval boundary, not a claim that the agency has no older records.
+- Do not create safe/unsafe, pass/fail, landlord, or property scores.
+- Do not scrape or reverse-engineer CitySquared or the NJ DCA BHI portal. Ownership research remains deferred.
 
-## Immediate verification
+## Immediate verification for this delivery
 
-1. Upload this consolidated ZIP to `uploads/` using GitHub's web UI. Upload the ZIP without extracting it.
-2. Confirm the importer succeeds and inspect the commit it creates. Vercel Git integration handles deployment.
+1. Upload the **new 0.13.0 ZIP** to `uploads/` using GitHub's web UI. Do not re-upload 0.12.1; it is the confirmed base release. Upload the ZIP without extracting it.
+2. Confirm the importer succeeds and inspect its new commit. Vercel Git integration handles deployment.
 3. Require `npm run typecheck`, `npm test`, and `npm run build` to pass before calling this release deployed.
-4. Test unit/floor normalization through autocomplete and submit for a Bronx address, a different NYC borough, a Yonkers address, and New Jersey. Include `Apt 2A`, `Unit 3B`, `Suite 200`, `#3B`, `2nd Floor`, `Floor 3`, and `Ground Floor` variants.
-5. Confirm the result/suggestion is the parent building while locality/state/ZIP remain unchanged. Confirm NYC/NYC borough, Yonkers, and NJ routes remain isolated.
-6. Test `475 Grand Ave, Palisades Park, NJ 07650` and its unit/floor variants. Confirm the municipality is Palisades Park, not Leonia. Do not claim a live Palisades Park parcel match until NJGIN parcel results actually return it.
-7. Verify large Bronx history stays responsive, 25-row paging works, the five-year default preserves old unresolved items, and DOB source caps are disclosed.
+4. Test a high-volume Bronx building: confirm only 25 newest rows per HPD card load initially, totals are separate, and subsequent pages append newest-first without duplicates or cross-building rows.
+5. Test a multiple-building HPD address: each matched building must have its own first 25 rows and its own Building ID-scoped pages.
+6. Test HPD complaint pages and all four DOB dataset queries. Confirm the DOB enforcement card keeps civil penalties, safety violations, and OATH/ECB record types distinct.
+7. Verify page offsets 25, 50, and the 49,975 ceiling, plus source outage/count-unknown behavior. Verify no false zero or clean-history result appears when a page or aggregate is unavailable.
+8. Confirm live Vercel queries, source ordering, cache behavior, and production health. This sandbox could not run the complete Next.js build or live agency requests.
 
 ## Repository and owner workflow
 
@@ -68,14 +79,3 @@
 - Do not include `.github/workflows/`, `.git/`, `node_modules/`, `.next/`, another ZIP, or files under `uploads/` in an ordinary delivery. Preserve the installed importer workflow and `uploads/.gitkeep`.
 - GitHub Actions imports and commits the ZIP; it does not host the site. Vercel Git integration handles deployment from `main`.
 - Always use the latest available `main` state. If Git transport is unavailable, use verified raw/commit source where possible and disclose checks that could not be run. Never ask for a repository ZIP. A base SHA is informational and never an import gate.
-
-## Data-integrity and trust invariants
-
-- Keep jurisdiction-specific source adapters, result models, and renderers separate.
-- Never invent records, dates, statuses, property details, coverage, or zero-history/safe conclusions. Missing, capped, stale, inaccessible, or unavailable source data is disclosed as incomplete/unknown.
-- Keep complaints/reports separate from agency-issued violations, inspections, permits, and enforcement. Preserve source wording, source IDs, links, dates, and statuses.
-- For NYC, retain official HPD class meanings and source-provided rent-impairing designations without presenting them as current inspections or legal advice.
-- Do not create safe/unsafe, pass/fail, landlord, or property scores.
-- NJ parcel query fields exclude `OWNER_NAME`, `ST_ADDRESS`, `CITY_STATE`, and `ZIP5`. Preserve Daniel's Law redactions.
-- NJ DCA permit matching uses `treasurycode + block + lot`, not `comu`. Preserve text identifiers and leading zeros. Never assign a tax-lot permit to an apartment unit when the source has no qualifier.
-- Do not scrape or reverse-engineer CitySquared or the DCA BHI portal. Do not query HPD registration/contact data for renter history. Ownership research is deferred.

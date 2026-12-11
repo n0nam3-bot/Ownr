@@ -80,6 +80,15 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `tests/new-jersey-records.test.mjs` covers address parsing, source-field minimization, official join keys, source statuses, duplicates, and failure/no-match cases.
 - `src/lib/jurisdictions/new-jersey/README.md` documents provenance, join logic, and source limitations. Complaints, municipal violations, and individual inspections are not yet integrated.
 
+## NYC source-side history pagination
+- `src/lib/search/socrata-paging.mjs` applies 25-row newest-first initial/source-page requests, per-building HPD fan-out, stable source ordering, separate aggregate totals, the 50,000-row offset boundary, and per-source availability checks.
+- `src/lib/search/history-pagination.mjs` re-runs validated address/BIN matching and maps a single requested history source page into the existing history-card record shape.
+- `src/app/api/search/history-page/route.ts` validates page source, query, offset, and optional HPD Building ID before requesting records server-side.
+- `src/components/history-pager.tsx` holds only loaded rows, fetches additional records after an explicit visitor action, and renders at most 25 visible records at once.
+- `src/lib/jurisdictions/nyc/hpd.d.mts` and `dob.d.mts` describe the existing JS connector contracts used by the typed search service and page endpoint.
+- `tests/socrata-paging.test.mjs` covers initial limits, stable ordering, source selection, HPD building scoping, DOB enforcement datasets, aggregate totals, and safety boundaries.
+- `docs/architecture/NYC_HISTORY_PAGINATION.md` records query semantics, limits, and remaining verification requirements.
+
 ## Yonkers parcel lookup
 - `src/lib/jurisdictions/yonkers/parcels.mjs` queries Westchester County GIS Yonkers Tax Parcels layer 483 with renter-relevant fields only.
 - `src/lib/jurisdictions/yonkers/parcels.d.mts` provides TypeScript declarations for the read-only connector.

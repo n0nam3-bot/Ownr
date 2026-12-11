@@ -28,6 +28,8 @@ type SourceStatus = {
   title: string;
   status: string;
   recordCount: number;
+  loadedCount?: number;
+  countKnown?: boolean;
   truncated?: boolean;
   error: string | null;
 };
@@ -199,10 +201,12 @@ function PropertyResult({
   property,
   observedAt,
   sourceStatuses,
+  searchQuery,
 }: {
   property: NycHpdProperty;
   observedAt: string;
   sourceStatuses: Record<string, SourceStatus>;
+  searchQuery: string;
 }) {
   const violations = [...property.violations].sort((left, right) =>
     publicDateTimestamp(right.inspectionDate) - publicDateTimestamp(left.inspectionDate),
@@ -213,6 +217,8 @@ function PropertyResult({
   const complaintSource = sourceStatuses.complaints;
   const violationDataAvailable = violationSource?.status === "retrieved";
   const complaintDataAvailable = complaintSource?.status === "retrieved";
+  const violationCountsKnown = violationDataAvailable && violationSource?.countKnown !== false;
+  const complaintCountsKnown = complaintDataAvailable && complaintSource?.countKnown !== false;
   const openHighHazardCount = counts.openClassBViolations + counts.openClassCViolations;
   const violationHistory: HistoryPagerRecord[] = violations.map((violation) => ({
     key: `hpd-violation-${violation.id ?? `${violation.description}-${violation.inspectionDate}`}`,
@@ -259,21 +265,21 @@ function PropertyResult({
           <h3>Complaints &amp; violations</h3>
         </div>
         <div className="condition-counts renter-condition-counts">
-          <div><strong>{violationDataAvailable ? counts.openViolations.toLocaleString() : "—"}</strong><span>Violations still open</span></div>
-          <div className={violationDataAvailable && counts.openClassBViolations > 0 ? "condition-count-warning" : ""}>
-            <strong>{violationDataAvailable ? counts.openClassBViolations.toLocaleString() : "—"}</strong><span>Hazardous (Class B)</span>
+          <div><strong>{violationCountsKnown ? counts.openViolations.toLocaleString() : "—"}</strong><span>Violations still open</span></div>
+          <div className={violationCountsKnown && counts.openClassBViolations > 0 ? "condition-count-warning" : ""}>
+            <strong>{violationCountsKnown ? counts.openClassBViolations.toLocaleString() : "—"}</strong><span>Hazardous (Class B)</span>
           </div>
-          <div className={violationDataAvailable && counts.openClassCViolations > 0 ? "condition-count-warning" : ""}>
-            <strong>{violationDataAvailable ? counts.openClassCViolations.toLocaleString() : "—"}</strong><span>Immediately hazardous (Class C)</span>
+          <div className={violationCountsKnown && counts.openClassCViolations > 0 ? "condition-count-warning" : ""}>
+            <strong>{violationCountsKnown ? counts.openClassCViolations.toLocaleString() : "—"}</strong><span>Immediately hazardous (Class C)</span>
           </div>
-          <div className={violationDataAvailable && counts.openRentImpairingViolations > 0 ? "condition-count-warning" : ""}>
-            <strong>{violationDataAvailable ? counts.openRentImpairingViolations.toLocaleString() : "—"}</strong><span>Serious safety flags</span>
+          <div className={violationCountsKnown && counts.openRentImpairingViolations > 0 ? "condition-count-warning" : ""}>
+            <strong>{violationCountsKnown ? counts.openRentImpairingViolations.toLocaleString() : "—"}</strong><span>Serious safety flags</span>
           </div>
-          <div><strong>{complaintDataAvailable ? counts.complaints.toLocaleString() : "—"}</strong><span>Complaint reports</span></div>
-          <div><strong>{complaintDataAvailable ? counts.complaintProblems.toLocaleString() : "—"}</strong><span>Problems reported</span></div>
+          <div><strong>{complaintCountsKnown ? counts.complaints.toLocaleString() : "—"}</strong><span>Complaint reports</span></div>
+          <div><strong>{complaintCountsKnown ? counts.complaintProblems.toLocaleString() : "—"}</strong><span>Problems reported</span></div>
         </div>
         <p className="plain-record-explainer">A complaint is something a person reported to NYC’s housing agency (HPD). A violation is a formal notice HPD issued after an inspection. One report can include several problems. “Open” or “closed” describes the agency’s record, not a new inspection today. The five-year view is a starting point, not a deletion rule: older records without a clearly resolved status remain visible, and all returned history remains available.</p>
-        {violationDataAvailable && openHighHazardCount > 0 && (
+        {violationCountsKnown && openHighHazardCount > 0 && (
           <div className="hazard-notice" role="note">
             <AlertTriangle size={17} />
             <p>
@@ -290,8 +296,7 @@ function PropertyResult({
               <p className="empty-subsection">HPD's violations dataset could not be retrieved. This is unknown, not zero. Check the source status below.</p>
             ) : violations.length > 0 ? (
               <>
-                <HistoryPager records={violationHistory} label="violation records" />
-                {violationSource.truncated && <p className="more-records-note">The 5,000-record query cap was reached; more violations may exist beyond the records returned by HPD.</p>}
+                <HistoryPager records={violationHistory} label="violation records" query={searchQuery} buildingId={property.buildingId} paginationSource="hpd_violations" hasMore={violationCountsKnown && counts.totalViolations !== undefined ? counts.totalViolations > violations.length : violations.length === 25} />
               </>
             ) : (
               <p className="empty-subsection">No HPD violation rows were returned for this building in the connected dataset. This does not rule out violations held by other agencies or records not captured by this search.</p>
@@ -304,8 +309,8 @@ function PropertyResult({
               <p className="empty-subsection">HPD's complaints dataset could not be retrieved. This is unknown, not zero. Check the source status below.</p>
             ) : complaintGroups.length > 0 ? (
               <>
-                <HistoryPager records={complaintHistory} label="complaints" />
-                <p className="more-records-note">The complaint count above reflects HPD's returned distinct complaints and reported problem rows.{complaintSource.truncated ? " The 5,000-record query cap was reached; additional complaint problems may exist." : ""}</p>
+                <HistoryPager records={complaintHistory} label="complaints" query={searchQuery} buildingId={property.buildingId} paginationSource="hpd_complaints" hasMore={complaintCountsKnown ? counts.complaintProblems > property.complaints.length : property.complaints.length === 25} />
+                {!complaintCountsKnown && <p className="more-records-note">The all-time complaint count could not be confirmed. The first page is available; more records can still be requested.</p>}
               </>
             ) : (
               <p className="empty-subsection">No HPD complaint problem rows were returned for this building in the connected dataset. This does not rule out complaints held by other agencies or records not captured by this search.</p>
@@ -382,6 +387,9 @@ function DobRecordCard({
   unavailableMessage,
   sourceLinks,
   incomplete,
+  query,
+  paginationSource,
+  hasMore,
 }: {
   title: string;
   count: number;
@@ -392,6 +400,9 @@ function DobRecordCard({
   unavailableMessage?: string;
   sourceLinks: { label: string; href: string }[];
   incomplete?: boolean;
+  query: string;
+  paginationSource: "dob_complaints" | "dob_enforcement";
+  hasMore: boolean;
 }) {
   return (
     <section className="dob-record-card" aria-label={title}>
@@ -407,7 +418,7 @@ function DobRecordCard({
       ) : records.length ? (
         <>
           {incomplete && <p className="dob-card-incomplete">Some DOB sources could not be reached. The records shown here are partial.</p>}
-          <HistoryPager records={records.map((record) => ({ ...record, variant: "dob" as const }))} label="DOB records" />
+          <HistoryPager records={records.map((record) => ({ ...record, variant: "dob" as const }))} label="DOB records" query={query} paginationSource={paginationSource} hasMore={hasMore} />
         </>
       ) : (
         <p className="dob-card-empty">{emptyMessage}</p>
@@ -422,7 +433,7 @@ function compactDetail(label: string, value: string | null | undefined): DobDeta
   return value ? { label, value } : null;
 }
 
-function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | undefined }) {
+function DobAgencyHistory({ records, query }: { records: NycDobSearchResult | null | undefined; query: string }) {
   if (!records || records.status !== "success") return null;
   const complaintRows: DobDisplayRecord[] = records.complaints.map((row) => {
     const categoryLabels: Record<string, string> = {
@@ -522,7 +533,6 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       ].filter((item): item is DobDetail => Boolean(item)),
     })),
   ].sort((left, right) => publicDateTimestamp(right.date) - publicDateTimestamp(left.date));
-  const sourceStatuses = Object.values(records.sources);
   const complaintsSource = records.sources.dobComplaints;
   const complaintUnavailable = complaintsSource?.status === "unavailable";
   const enforcementSources = [records.sources.dobLegacyViolations, records.sources.dobSafetyViolations, records.sources.dobEcbViolations]
@@ -530,8 +540,10 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
   const enforcementUnavailable = enforcementSources.length > 0 && enforcementSources.every((source) => source.status === "unavailable" || source.status === "not_searched");
   const complaintIncomplete = complaintUnavailable;
   const enforcementIncomplete = enforcementSources.some((source) => source.status === "unavailable" || source.status === "not_searched");
-  const complaintCountKnown = complaintsSource?.status === "retrieved";
-  const enforcementCountKnown = enforcementSources.some((source) => source.status === "retrieved");
+  const complaintCountKnown = complaintsSource?.status === "retrieved" && (complaintsSource as SourceStatus).countKnown !== false;
+  const enforcementCountKnown = enforcementSources.length === 3 && enforcementSources.every((source) => source.status === "retrieved" && (source as SourceStatus).countKnown !== false);
+  const complaintCount = complaintsSource?.recordCount ?? complaintRows.length;
+  const enforcementCount = enforcementSources.reduce((sum, source) => sum + (source.recordCount ?? 0), 0);
   const complaintSources = [{ label: "DOB complaints dataset", href: records.sourceLinks.complaints }];
   const enforcementLinks = [
     { label: "Older DOB penalties", href: records.sourceLinks.legacyViolations },
@@ -547,7 +559,7 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
       <div className="dob-record-card-grid">
         <DobRecordCard
           title="DOB complaints"
-          count={complaintRows.length}
+          count={complaintCount}
           note="Reports sent to DOB. A report does not mean the department found a violation."
           countKnown={complaintCountKnown}
           records={complaintRows}
@@ -555,10 +567,13 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
           unavailableMessage={complaintUnavailable && complaintRows.length === 0 ? "DOB complaint records could not be retrieved. This is unknown, not zero." : undefined}
           sourceLinks={complaintSources}
           incomplete={complaintIncomplete}
+          query={query}
+          paginationSource="dob_complaints"
+          hasMore={Boolean(complaintsSource?.truncated)}
         />
         <DobRecordCard
           title="DOB violations, penalties & summonses"
-          count={violationRows.length}
+          count={enforcementCount}
           note="Includes civil penalties, safety violations and OATH/ECB summonses. Similar records can appear in more than one DOB system."
           countKnown={enforcementCountKnown}
           records={violationRows}
@@ -566,10 +581,13 @@ function DobAgencyHistory({ records }: { records: NycDobSearchResult | null | un
           unavailableMessage={enforcementUnavailable && violationRows.length === 0 ? "DOB enforcement sources could not be retrieved or were not searchable for this address. This is unknown, not zero." : undefined}
           sourceLinks={enforcementLinks}
           incomplete={enforcementIncomplete}
+          query={query}
+          paginationSource="dob_enforcement"
+          hasMore={enforcementSources.some((source) => source.truncated)}
         />
       </div>
-      {sourceStatuses.some((source) => source.truncated) && (
-        <p className="dob-results-limit-note">At least one DOB source reached its 750-record search limit. Additional records may exist.</p>
+      {enforcementSources.some((source) => source.truncated) && (
+        <p className="dob-results-limit-note">More DOB enforcement history is available from the agency and is loaded in 25-row requests. Counts can include duplicate records across separate agency datasets.</p>
       )}
     </section>
   );
@@ -590,8 +608,11 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
             complaints: "HPD complaint reports",
           };
           const visitorTitle = sourceNames[key] ?? source.title;
+          const loaded = source.loadedCount ?? source.recordCount;
           const description = isOk
-            ? `${source.recordCount.toLocaleString()} records checked${source.truncated ? ". The source limit was reached, so more records may exist." : "."}`
+            ? source.countKnown === false
+              ? `${loaded.toLocaleString()} records loaded so far; the all-time source count could not be confirmed. More records may exist.`
+              : `${source.recordCount.toLocaleString()} total source records; ${loaded.toLocaleString()} loaded initially${source.truncated ? ". Additional records are available in pages." : "."}`
             : isError
               ? "The public agency data service could not be reached for this check."
               : "This source was not needed for this particular address match.";
@@ -608,7 +629,7 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
                 )}
               </div>
               <span className={`source-status-state${isOk ? " is-ok" : isError ? " is-error" : ""}`}>
-                {isOk ? "Checked" : isError ? "Not available" : "Not checked"}
+                {isOk ? source.countKnown === false ? "Partial count" : "Checked" : isError ? "Not available" : "Not checked"}
               </span>
             </div>
           );
@@ -725,7 +746,7 @@ export default async function SearchPage({
               {properties.length > 0 ? (
                 <div className="property-results-list">
                   {properties.map((property) => (
-                    <PropertyResult key={property.id} property={property} observedAt={result.observedAt} sourceStatuses={sources} />
+                    <PropertyResult key={property.id} property={property} observedAt={result.observedAt} sourceStatuses={sources} searchQuery={query} />
                   ))}
                 </div>
               ) : (
@@ -749,7 +770,7 @@ export default async function SearchPage({
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>
                 </section>
               )}
-              <DobAgencyHistory records={result.dob} />
+              <DobAgencyHistory records={result.dob} query={query} />
 
               <SourceStatusPanel sources={sources} />
               {limitations.length > 0 && (

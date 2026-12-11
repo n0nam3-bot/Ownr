@@ -73,6 +73,10 @@ Read `HANDOFF.md`, `DESIGN.md`, `PROJECT_BIBLE.md`, and `docs/operations/LAST_DE
 
 ## Large building histories
 
-NYC HPD and DOB history cards display 25 records at a time, with explicit load-more controls. A five-year view is selected by default, with 12-month, 3-year, 7-year, and all-available-history alternatives. Older rows that are not clearly resolved remain visible in recent views. This is presentation paging over the current bounded source response; it does not replace future source-side cursor pagination or remove upstream query caps.
+NYC HPD and DOB history cards initially display 25 newest source rows and request later pages directly from NYC Open Data only when visitors select Load more. HPD pages are scoped to the exact verified HPD Building ID; DOB pages preserve separate complaint, civil-penalty, safety-violation, and OATH/ECB datasets. Stable date/identifier ordering is applied before source limits. All-time counts are queried separately from visible pages; unavailable or capped aggregates are labeled unknown. Offset retrieval is conservatively bounded at 50,000 rows per source/building, so older source rows beyond that boundary remain available from the agency. The five-year view is a display filter, not a deletion or retention rule; older open, unresolved, unknown-status, and undated records remain visible.
 
 New Jersey address parsing accepts common free-form mobile entries. Shared subaddress normalization is applied to all supported jurisdictions before geocoding and record search. Parcel matching verifies the exact municipality even when a street-only fallback is needed. DCA permits are ordered newest first and displayed in batches of 25.
+
+## Architecture notes
+
+- [NYC history pagination](docs/architecture/NYC_HISTORY_PAGINATION.md) documents source-side HPD/DOB pages, independent totals, ordering, and safety limits.

@@ -75,12 +75,14 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Prepared release — 0.12.1
-- Adds official NJGIN `NJ_Geocode` autocomplete alongside existing Photon suggestions.
-- Allows automatic-area search submission to route to New Jersey when a strict street-and-municipality suggestion matches the current input, even when the user omits `NJ`.
-- Normalizes apartment, unit, suite, room, floor, level, ordinal-floor, named-floor, and hash-style subaddress labels to the main building address across NYC, Yonkers, and New Jersey. The shared rule is applied in the form, suggestions API, search service, and NJ parcel adapter.
-- Keeps municipality text after a unit marker and prevents Leonia or other nearby municipality suggestions from replacing an explicitly requested municipality.
-- Focused global address-normalization and NJ suggestion tests are included in the release. Full app typecheck/build and live NJ service/property verification remain pending because a complete checkout and dependencies were unavailable in the sandbox.
+## Prepared release — 0.13.0
+- Builds on owner-confirmed release `0.12.1-global-subaddress-normalization`; shared apartment/unit/suite/room/floor normalization remains global across NYC, Yonkers, and NJ.
+- NYC HPD and DOB searches request the 25 newest source rows initially, not 5,000/750 rows that are then hidden in the interface.
+- Subsequent pages are queried from the original Socrata datasets only when the visitor asks. HPD requests are constrained to one verified HPD Building ID; DOB requests retain their separate dataset filters and ECB remains BIN-only.
+- Stable date-descending and source-identifier ordering is applied before each `$limit`/`$offset` request. All-time HPD grouped counts and DOB `count(*)` totals are separate from loaded pages.
+- Source paging has a 50,000-row per-source/per-building offset safety ceiling. It does not claim records beyond that limit are absent; official source links remain available. Unavailable page sources are reported as retryable errors; partial DOB enforcement responses retain successful datasets and disclose unavailable ones without advancing past their page offset.
+- `src/app/api/search/history-page/route.ts`, `src/lib/search/history-pagination.mjs`, and `src/lib/search/socrata-paging.mjs` implement the server-side paging flow. The client continues to render 25 visible rows at a time.
+- Focused source-pagination regression tests cover stable order, HPD per-building isolation, DOB dataset pages, aggregate counts, and offset caps. The complete Next.js production build and live Vercel/agency tests remain pending because the full repository checkout and dependencies are unavailable in the sandbox.
 
 ## Decisions
 - Keep core search and results free and usable without an account.
