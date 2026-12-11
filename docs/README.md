@@ -14,6 +14,7 @@
 - `architecture/SOURCE_INVENTORY.md` — official sources, access limits, and integration state.
 - `architecture/NEW_JERSEY_GEOCODING.md` — NJGIN official address suggestions, exact municipality matching, and verification boundaries.
 - `architecture/PROPERTY_TYPE_COVERAGE.md` — house, multifamily, mixed-use, commercial, and industrial property classification coverage and limits.
+- `architecture/NYC_DOB_PROPERTY_RECORDS.md` — NYC DOB NOW/BIS permit and Certificate of Occupancy sources, field matching rules, and coverage limits.
 - `architecture/SUBADDRESS_NORMALIZATION.md` — shared apartment/unit/suite/room/floor normalization for NYC, Yonkers, and New Jersey.
 - `../database/seeds/001_source_catalog.sql` — initial official source catalog seed.
 - `../src/lib/jurisdictions/nyc/README.md` — NYC HPD and DOB read-only lookups, joins, field semantics, result limits, and verification state.

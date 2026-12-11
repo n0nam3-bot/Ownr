@@ -1,6 +1,7 @@
 import type { JurisdictionId } from "@/lib/data-sources/catalog";
 import { HpdSourceError, searchNycHpdAddress } from "@/lib/jurisdictions/nyc/hpd.mjs";
 import { searchNycDobAddress } from "@/lib/jurisdictions/nyc/dob.mjs";
+import { searchNycDobPropertyRecords } from "@/lib/jurisdictions/nyc/dob-property-records.mjs";
 import { searchNycPlutoAddress } from "@/lib/jurisdictions/nyc/pluto.mjs";
 import { searchYonkersParcelAddress } from "@/lib/jurisdictions/yonkers/parcels.mjs";
 import { stripSubaddressDetails } from "@/lib/geocoding/subaddress-normalize.mjs";
@@ -114,9 +115,12 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
     }
 
     const dobPaging = createNycSocrataFetch({ mode: "initial" });
+    const verifiedBuildingBins = result.status === "success"
+      ? result.results.map((property) => property.bin).filter((value): value is string => Boolean(value))
+      : [];
     const dob = result.status === "success"
       ? await searchNycDobAddress(buildingQuery, {
-          buildingBins: result.results.map((property) => property.bin).filter((value): value is string => Boolean(value)),
+          buildingBins: verifiedBuildingBins,
           fetchImpl: dobPaging.fetchImpl,
         })
       : null;
@@ -124,19 +128,29 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
       const dobTotals = await readDobSourceTotals(dobPaging);
       applyDobTotals(dob, dobTotals);
     }
+    const dobPropertyRecords = result.status === "success"
+      ? await searchNycDobPropertyRecords(buildingQuery, {
+          // Only the matched HPD building index is accepted as an external BIN seed.
+          // The permit/C/O connector can discover additional BINs from its own exact
+          // borough + house-number + street address matches. DOB enforcement rows,
+          // especially respondent-address records, must never establish property identity.
+          buildingBins: verifiedBuildingBins,
+          fetchImpl: dobPaging.fetchImpl,
+        })
+      : null;
 
     const coverage = {
       searched: ["nyc"],
       notConnected: region === "all" ? ["new_jersey"] : [],
     };
     const message = region === "all"
-      ? "NYC HPD and Department of Buildings records were checked. New Jersey building-condition records are not connected yet. Yonkers has a separate county parcel lookup and City portal links."
+      ? "NYC HPD and Department of Buildings records were checked, including address-matched complaints/enforcement and available permit/Certificate of Occupancy history. New Jersey building-condition records are not connected in this shared search. Yonkers has a separate county parcel lookup and City portal links."
       : undefined;
 
     // HPD has a discriminated success/invalid-query result. Keep the invalid
     // query shape intact instead of reading success-only source metadata from it.
     if (result.status !== "success") {
-      return { ...result, dob: null, propertyContext, sources: propertyContext ? { nycPluto: propertyContext.source } : {}, limitations: propertyContext?.limitations ?? [], region, coverage, message };
+      return { ...result, dob: null, dobPropertyRecords: null, propertyContext, sources: propertyContext ? { nycPluto: propertyContext.source } : {}, limitations: propertyContext?.limitations ?? [], region, coverage, message };
     }
 
     return {
@@ -146,9 +160,11 @@ export async function runPropertySearch(query: string, region: SearchRegion) {
       sources: {
         ...result.sources,
         ...(dob?.sources ?? {}),
+        ...(dobPropertyRecords?.sources ?? {}),
         ...(propertyContext ? { nycPluto: propertyContext.source } : {}),
       },
-      limitations: [...(result.limitations ?? []), ...(dob?.limitations ?? []), ...(propertyContext?.limitations ?? [])],
+      dobPropertyRecords,
+      limitations: [...(result.limitations ?? []), ...(dob?.limitations ?? []), ...(dobPropertyRecords?.limitations ?? []), ...(propertyContext?.limitations ?? [])],
       region,
       coverage,
       message,

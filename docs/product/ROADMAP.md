@@ -21,7 +21,8 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Verify live deployed queries and real field values against active HPD datasets, including `rentimpairing`.
 - [x] Add supplemental NYC DOB complaints, older BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as separate read-only source families; keep status semantics and duplicate caveats intact.
 - [ ] Verify deployed DOB source queries and real address/BIN matches against live NYC Open Data.
-- [ ] Add DOB permits and inspection records after source audit.
+- [x] Add DOB NOW/BIS construction-permit issuance and legacy/current Certificates of Occupancy as separate source families after source and field audit.
+- [ ] Add a comprehensive standalone DOB inspection-history feed after source audit; current DOB complaint rows only show inspection dates where published.
 - [ ] Add address matching/reconciliation for range buildings, alternate spellings, and records without linked Building IDs.
 - [x] Replace hidden thousands-row `<details>` rendering with 25-row incremental rendering for HPD violations, HPD complaints, and DOB history.
 - [x] Add a five-year default history view with 12-month, 3-year, 5-year, 7-year, and all-returned-history options; never hide older open, unresolved, unknown-status, or undated records.
@@ -83,7 +84,9 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Display NYC property-use context alongside separate DOB/HPD condition history; show NJ and Yonkers parcel class descriptions where published.
 - [ ] Verify live NYC PLUTO matching, response fields, cache behavior, and quarterly dataset freshness in Vercel for all five boroughs and representative house/business premises.
 - [ ] Verify NJ and Yonkers class code examples against live parcel results; preserve municipal/local unknown codes without guessing.
-- [ ] Add NYC DOB permits and inspection records after source audit.
+- [x] Add NYC DOB NOW/BIS permit issuance and legacy/current Certificates of Occupancy with per-source matching/count semantics and documented exclusions.
+- [ ] Add source-side next-page retrieval for DOB permit and Certificate of Occupancy feeds; current release loads the newest 25 per source and links to the full agency datasets.
+- [ ] Add comprehensive DOB inspection-history records after source audit; do not infer an inspection result from a permit or C/O.
 - [ ] Add municipal complaints, code violations, inspections and enforcement for NJ and Yonkers only when documented public feeds or lawful supported record access are verified.
 - [ ] Add reliable property maps using public/free parcel and GIS sources.
 
@@ -101,9 +104,11 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current prepared release
 
-- `0.13.1-search-service-typescript-fix` is the current source/package baseline observed in `main`; the 0.13.0 Vercel failure exposed optional HPD/DOB limitation and HPD union narrowing errors, addressed by 0.13.1. A successful production build for 0.13.1 has not been independently confirmed in this handoff.
-- `0.14.0-property-type-coverage` adds NYC DCP PLUTO tax-lot context and verified NJ MOD-IV / NYS assessment code descriptions. The focused Node suite passes 76/76; full repository typecheck, Next.js build, and live source verification remain pending the import.
-- This release classifies properties and premises; it does not add a business directory, tenant/operator identity, or new municipality condition-record feed.
+- `0.14.0-property-type-coverage` is the current `main` base used for this incremental delivery; it adds NYC DCP PLUTO tax-lot context and verified NJ MOD-IV / NYS assessment-class descriptions.
+- `0.15.0-nyc-dob-permit-co-history` adds separate read-only DOB NOW/BIS construction permit and legacy/current Certificate of Occupancy histories. It is called for valid borough-qualified NYC addresses even when HPD has no matching building profile, so houses and commercial premises can receive independent DOB property-record context where the datasets match.
+- Source counts and records remain separate. Current DOB NOW C/O uses verified BINs only; filer-address fields are never used for subject-building matching, and DOB enforcement respondent records never seed BIN identity.
+- Focused tests are included. Full project typecheck, Next.js production build, and live Vercel source verification remain pending import.
 
 ## Release policy
+
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.

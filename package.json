@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
-  "description": "Free renter-first public property records for NYC, Yonkers, and New Jersey, including property-use context for houses, multifamily, mixed-use, commercial, and industrial parcels.",
+  "description": "Free renter-first property-address research for NYC, Yonkers, and New Jersey, including property-use context and NYC DOB permit and occupancy history for houses, multifamily, mixed-use, and commercial premises.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

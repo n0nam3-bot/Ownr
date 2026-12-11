@@ -1,126 +1,144 @@
 {
   "product": "Ownr",
-  "delivery_type": "property_type_coverage_expansion",
+  "delivery_type": "nyc_dob_permit_certificate_history",
   "created_on": "2026-12-11",
-  "release": "0.14.0-property-type-coverage",
+  "release": "0.15.0-nyc-dob-permit-co-history",
   "repository": "https://github.com/n0nam3-bot/Ownr",
   "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_release_owner_confirmed": "0.13.1-search-service-typescript-fix",
+  "base_release_owner_confirmed": "0.14.0-property-type-coverage",
   "base_sha": null,
-  "base_source": "Current main package.json and src/lib/release.ts identify 0.13.1. A full base SHA was not independently resolved in this workspace and is intentionally not fabricated.",
-  "base_sha_policy": "The importer applies complete changed files at their repository-relative paths. SHA is informational and never an import gate; do not re-upload previous releases.",
+  "base_source": "Current main package.json, release marker, and handoff identify 0.14.0. A complete base SHA was not independently resolved in this workspace and is intentionally not fabricated.",
+  "base_sha_policy": "The importer applies complete changed files at their repository-relative paths. SHA is informational and never an import gate; do not re-upload prior releases.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
-    "deployment_this_delivery": "Pending upload/import and Vercel verification. The prior 0.13.0 Vercel build failed TypeScript checks; 0.13.1 is the current source/package baseline, but a successful 0.13.1 production build was not independently confirmed in this workspace."
+    "deployment_this_delivery": "Pending upload/import and Vercel verification. Do not mark deployed until npm run typecheck, npm test, and npm run build pass in the imported repository."
   },
-  "product_focus": "Free, accountless property-address research. Complaints, violations, inspections, and enforcement remain the primary purpose. This release adds assessment/land-use context for houses, multifamily, mixed-use, commercial/office, retail/restaurant, and industrial premises where official sources support it. Business-directory, tenant, legal-entity, and ownership research remain deferred.",
+  "product_focus": "Free, accountless property-address public-record research. Complaints, violations, inspections, and enforcement remain primary. This release adds supporting NYC DOB construction-permit and Certificate of Occupancy history that may surface for houses and commercial premises even when HPD has no matched housing profile. It does not add business directory, tenant, owner, or legal-entity research.",
   "coverage": {
+    "base_property_context": "NYC DCP PLUTO, NJ MOD-IV, and Yonkers NYS assessment classifications remain supporting parcel/tax-lot context only.",
     "nyc_condition_sources": [
-      "HPD",
-      "DOB"
+      "HPD housing complaints and violations",
+      "DOB complaints",
+      "DOB civil penalties",
+      "DOB NOW safety violations",
+      "OATH/ECB summonses"
     ],
-    "nyc_property_use_source": "NYC DCP PLUTO dataset 64uk-42ks, tax-lot-level, quarterly, supplemental to separate HPD/DOB condition results",
-    "nyc_pluto_locality_requirement": "Borough or five-digit ZIP required; otherwise locality_required and no source query",
-    "nyc_pluto_owner_fields_requested": false,
-    "nys_property_class_reference": "Verified NYS assessment classes mapped for common residential, lodging, apartments, and commercial uses; unknown/local codes are not guessed",
-    "nj_property_classes": "NJGIN MOD-IV PROP_CLASS translated for residential, apartment, commercial, industrial, vacant, farm, railroad, utility, and mapped exempt classes",
-    "yonkers_property_classes": "Existing Westchester PROPERTYCLASS translated through NYS assessment codes where mapped",
+    "new_nyc_property_record_sources": [
+      {
+        "dataset_id": "rbx6-tga4",
+        "source": "DOB NOW: Build Approved Permits",
+        "matching": "Exact borough + house number + street variants, or verified seven-digit subject BIN"
+      },
+      {
+        "dataset_id": "ipu4-2q9a",
+        "source": "DOB BIS Permit Issuance",
+        "matching": "Exact borough + house number + street variants, or verified seven-digit subject BIN"
+      },
+      {
+        "dataset_id": "bs8b-p36w",
+        "source": "DOB BIS Certificates of Occupancy",
+        "matching": "Exact borough + house number + street variants, or verified seven-digit subject BIN; published coverage July 12, 2012 through March 2021"
+      },
+      {
+        "dataset_id": "pkdm-hqz6",
+        "source": "DOB NOW Certificates of Occupancy",
+        "matching": "Verified seven-digit subject BIN only; owner/filer address fields are not requested"
+      }
+    ],
+    "no_hpd_match_behavior": "A valid borough-qualified NYC address can still be searched in the three DOB address-bearing sources when HPD returns no matched building. This supports houses and commercial premises beyond HPD's housing directory.",
+    "current_dob_now_co_bin_provenance": "Only HPD matched-building BINs or BINs discovered in this connector's own exact borough/house/street matches from DOB NOW permits, BIS permits, or legacy BIS C/Os are accepted. DOB complaint, violation, civil penalty, safety enforcement, and OATH/ECB respondent rows never seed property identity.",
+    "dob_now_co_filer_address_fields_requested": false,
+    "counts": "Each of the four source counts is independent. Do not sum counts as unique events or deduplicate related BIS/DOB NOW records without evidence.",
+    "initial_rows_per_dataset": 25,
+    "coverage_exclusions": [
+      "DOB NOW Build Approved Permits does not include Electrical, Elevator, or Limited Alteration Application permit datasets.",
+      "The four permit/C/O datasets do not form a comprehensive inspection-history feed.",
+      "Permit and C/O records are supporting property history, not complaints, confirmed violations, inspection outcomes, proof of completed work, current occupancy, or a current safety certification."
+    ],
     "business_entity_or_tenant_lookup_added": false,
-    "new_condition_record_connectors_added": false,
-    "existing_condition_record_connectors": [
-      "nyc_hpd",
-      "nyc_dob"
-    ],
-    "municipal_condition_record_connectors_pending": [
-      "yonkers_city",
-      "new_jersey_municipal",
-      "new_jersey_bhi_automated"
-    ]
+    "new_yonkers_or_nj_condition_connectors_added": false
   },
   "changelog": [
-    "Adds NYC DCP PLUTO read-only address-to-tax-lot property-context connector using dataset 64uk-42ks.",
-    "PLUTO adds assessed land-use and selected building/tax-lot attributes to help identify one/two-family houses, multifamily, mixed-use, commercial/office, industrial, and other published property types.",
-    "PLUTO selects only needed property-context columns and excludes owner-name and owner-address fields.",
-    "Requires NYC borough or five-digit ZIP before PLUTO lookup; ambiguous citywide same-address queries return locality_required instead of cross-borough candidates.",
-    "Adds common NJ MOD-IV, NYS assessment, and NYC PLUTO classification translations through a shared property-classification module.",
-    "Expands Yonkers and New Jersey parcel-result labels while preserving assessment-only limitations.",
-    "Keeps property classification separate from complaints, violations, permits, inspections, occupant identity, business directory, and ownership data.",
-    "Does not add municipal complaints/violations or business-entity/tenant research for NJ or Yonkers."
+    "Adds four separate read-only NYC DOB datasets for DOB NOW approved permits, legacy BIS permit issuance, legacy BIS Certificates of Occupancy, and current DOB NOW Certificates of Occupancy.",
+    "Runs DOB property-record lookup for valid borough-qualified NYC addresses even when HPD returns no matched housing-building profile, allowing address-matched DOB permit and legacy C/O records to provide supporting history for houses and commercial premises.",
+    "Uses exact borough, house number, and street-variant matching for address-bearing datasets; supports spelled-out and numeric ordinal street variants while retaining exact borough checks.",
+    "Current DOB NOW C/O (`pkdm-hqz6`) is queried only by verified seven-digit BIN. Its filer/owner house, street, and ZIP fields are not selected or used.",
+    "Restricts BIN seeds for current DOB NOW C/O to HPD matched-building rows and this connector's own exact address-matched permit/legacy-C/O rows. DOB complaint/enforcement/OATH respondent addresses are not used as property identity evidence.",
+    "Keeps permit records, occupancy documents, complaints, violations, and inspections in separate categories; source counts remain independent.",
+    "Displays permit/C/O records and source counts using existing responsive DOB history-card styling, including on no-HPD-match property reports.",
+    "Retains source exclusions and interpretation limits: permits do not prove completed or inspected work; C/Os are not current safety certificates; comprehensive DOB inspection history remains future work."
   ],
   "files": {
-    "file_count": 23,
+    "file_count": 20,
     "updated": [
       "HANDOFF.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
       "README.md",
-      "data/sources/nyc-pluto.json",
+      "data/sources/nyc-dob-property-records.json",
       "docs/README.md",
       "docs/architecture/INVARIANTS.md",
       "docs/architecture/SOURCE_INVENTORY.md",
       "docs/architecture/PROPERTY_TYPE_COVERAGE.md",
+      "docs/architecture/NYC_DOB_PROPERTY_RECORDS.md",
       "docs/operations/LAST_DELIVERY.json",
       "docs/product/ROADMAP.md",
       "package.json",
       "src/app/search/page.tsx",
-      "src/app/new-jersey-search/page.tsx",
-      "src/lib/jurisdictions/nyc/pluto.mjs",
-      "src/lib/jurisdictions/nyc/pluto.d.mts",
-      "src/lib/property-classification.mjs",
-      "src/lib/property-classification.d.mts",
+      "src/lib/jurisdictions/nyc/dob-property-records.d.mts",
+      "src/lib/jurisdictions/nyc/dob-property-records.mjs",
       "src/lib/release.ts",
       "src/lib/search/service.ts",
-      "tests/nyc-pluto.test.mjs",
-      "tests/property-classification.test.mjs",
+      "tests/nyc-dob-property-records.test.mjs",
       "tests/search-page-types.test.mjs"
     ],
     "new": [
-      "data/sources/nyc-pluto.json",
-      "docs/architecture/PROPERTY_TYPE_COVERAGE.md",
-      "src/lib/jurisdictions/nyc/pluto.mjs",
-      "src/lib/jurisdictions/nyc/pluto.d.mts",
-      "src/lib/property-classification.mjs",
-      "src/lib/property-classification.d.mts",
-      "tests/nyc-pluto.test.mjs",
-      "tests/property-classification.test.mjs"
+      "data/sources/nyc-dob-property-records.json",
+      "docs/architecture/NYC_DOB_PROPERTY_RECORDS.md",
+      "src/lib/jurisdictions/nyc/dob-property-records.d.mts",
+      "src/lib/jurisdictions/nyc/dob-property-records.mjs",
+      "tests/nyc-dob-property-records.test.mjs"
     ],
     "deleted": []
   },
   "checks": {
-    "node_test_suite": "Passed: 78/78 tests across tests/*.test.mjs.",
-    "tsx_syntax": "Passed: TypeScript transpile/syntax diagnostics for src/lib/search/service.ts, src/app/search/page.tsx, and src/app/new-jersey-search/page.tsx.",
-    "strict_service_typecheck": "Passed: strict isolated TypeScript check of src/lib/search/service.ts and NYC PLUTO declaration using temporary declarations for unchanged dependencies missing from the partial workspace.",
-    "full_project_typecheck": "Not run; the full repository and installed dependencies are not available in this partial workspace. Vercel must run npm run typecheck after import.",
-    "nextjs_build": "Not run locally; full Next.js dependencies/source checkout are not available. Vercel must run npm run build after import.",
-    "live_source_verification": "Not run from this environment. Representative NYC PLUTO address matches and live NJ/Yonkers parcel classifications must be verified after deployment.",
-    "json_validation": "package.json, docs/operations/LAST_DELIVERY.json, and data/sources/nyc-pluto.json parse successfully.",
-    "whitespace_scan": "All delivered files scanned; no trailing spaces or tabs.",
-    "workflow_exclusion": "No workflow files, uploads folder, nested archive, node_modules, or build output included.",
-    "archive_integrity": "Passed: ZIP central directory and all member CRCs verified with ZipFile.testzip().",
-    "deployment": "Pending import and Vercel production verification.",
-    "import_simulation": "Passed: all 23 archive paths match docs/operations/LAST_DELIVERY.json; no wrapper directory, workflow files, uploads folder, nested archives, dependencies, or build output."
+    "available_node_tests": "Passed: 31/31 tests across the test files present in this partial delivery workspace, including 11 NYC DOB property connector tests and new search/UI guard tests. The 0.14.0 baseline delivery recorded 78 passing tests; the complete base test directory is not present in this partial workspace, so the combined full suite must be rerun after import.",
+    "tsx_syntax": "Passed: TypeScript transpileModule reported zero syntax diagnostics for src/lib/search/service.ts and src/app/search/page.tsx.",
+    "declaration_typecheck": "Passed: strict isolated tsc --noEmit --strict check for src/lib/jurisdictions/nyc/dob-property-records.d.mts.",
+    "full_project_typecheck": "Not run; this workspace contains the 0.14.0 delta snapshot and not the full repository/dependency tree. Vercel must run npm run typecheck after import.",
+    "nextjs_build": "Not run locally; full Next.js source/dependencies are unavailable in this partial workspace. Vercel must run npm run build after import.",
+    "live_source_verification": "Not run from this environment. Representative house, multifamily, mixed-use, and commercial addresses across all five boroughs must be checked through Vercel against the four official DOB datasets.",
+    "json_validation": "Passed: package.json, docs/operations/LAST_DELIVERY.json, and data/sources/nyc-dob-property-records.json parse successfully.",
+    "whitespace_scan": "Passed: all 20 intended delivery files scanned; no trailing spaces or tabs.",
+    "workflow_exclusion": "Passed: no workflow files are in the release; the existing ZIP importer workflow is not modified.",
+    "archive_integrity": "Passed: final ZIP central directory and all member CRCs verified with ZipFile.testzip().",
+    "import_simulation": "Passed: 20 unique repository-relative paths match the manifest; no wrapper directory, workflow files, uploads folder, nested archives, dependencies, or build output.",
+    "deployment": "Pending upload/import and successful Vercel production build."
   },
   "outstanding_verification": [
-    "Upload the 0.14.0 delta ZIP to uploads/; do not re-upload 0.12.1, 0.13.0, or 0.13.1.",
-    "Confirm importer success and Vercel npm run typecheck, npm test, and npm run build.",
-    "Test PLUTO for representative NYC houses, multifamily, mixed-use, commercial, and industrial premises across all five boroughs.",
-    "Confirm ambiguous NYC PLUTO searches without borough/ZIP return locality_required and no cross-borough matches.",
-    "Verify owner-name and owner-address fields are absent from PLUTO select queries.",
-    "Test NJ MOD-IV and Yonkers NYS assessment class labels against representative live parcel responses.",
-    "Confirm DOB/HPD condition results remain independent of PLUTO lookup failures and missing matches.",
-    "Confirm no business-tenant, business-operator, entity, or ownership inference is introduced."
+    "Run the complete combined repository npm test suite after import; this partial workspace could rerun only the 30 tests present here.",
+    "Require Vercel npm run typecheck, npm test, and npm run build to pass.",
+    "Test one/two-family houses, multifamily, mixed-use, and commercial/industrial premises in all five NYC boroughs, including properties with no HPD profile.",
+    "Confirm exact borough + house + street matching and numeric/spelled-out ordinal street matching without cross-borough results.",
+    "Confirm current DOB NOW C/O queries use seven-digit BINs only and never select/filter filer-address fields.",
+    "Confirm current C/O BIN seeds never come from complaint, violation, civil penalty, safety enforcement, or OATH/ECB respondent records.",
+    "Verify source counts remain separate and that partial outages/count failures are not shown as zero history.",
+    "Evaluate source-side pagination for permit and C/O history; this release loads up to 25 initial rows per source and links to full agency datasets.",
+    "Add Electrical, Elevator, and Limited Alteration Application feeds only after separate schema/source verification.",
+    "Continue DOB inspection-history source audit; permits and C/Os are not inspection records.",
+    "Verify cache behavior, ten-minute freshness, optional server-only app token, retry-once behavior for transient HTTP failures, and timeout handling."
   ],
   "delivery_archive": {
-    "filename": "Ownr-0.14.0-Property-Type-Coverage-2026-12-11.zip",
-    "entry_count": 23,
+    "filename": "Ownr-0.15.0-NYC-DOB-Permits-Certificates-2026-12-11.zip",
+    "entry_count": 20,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
-    "paths": "Complete changed repository files at exact repository-relative paths; no wrapper directory.",
+    "paths": "Complete changed repository files at exact repository-relative paths; no wrapper folder.",
     "crc_validation": "Passed: ZipFile.testzip() returned None for the completed archive.",
-    "import_simulation": "Passed: 23 unique repository-relative paths match the manifest; all files exist; no workflow files or prohibited generated content."
+    "import_simulation": "Passed: 20 unique repository-relative paths exactly match the manifest; no wrapper directory or prohibited workflow/upload/build content."
   }
 }

@@ -85,7 +85,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 
 ## Search service type safety
 - `src/lib/search/service.ts` safely handles optional HPD/DOB `limitations` metadata and narrows the HPD success/invalid-query union before reading success-only fields. Invalid queries preserve their own response shape.
-- `tests/*.test.mjs` covers the current 78-test regression suite; Vercel must still run the complete project `typecheck` and production build.
+- The 0.14.0 base delivery recorded 78 passing regression tests. The available 0.15.0 delta workspace reruns 30 tests across its present test files, including 11 new DOB permit/C/O connector tests and three new search/UI guards. The complete combined test suite must still run in the full repository/import workflow; Vercel must run the full project `typecheck` and production build.
 
 ## NYC source-side history pagination
 - `src/lib/search/socrata-paging.mjs` applies 25-row newest-first initial/source-page requests, per-building HPD fan-out, stable source ordering, separate aggregate totals, the 50,000-row offset boundary, and per-source availability checks.
@@ -102,6 +102,17 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `src/lib/jurisdictions/yonkers/README.md` documents source limitations, class translation, and official portal links.
 - `src/app/search/page.tsx` displays parcel matches and official record links while disclosing that City complaints/violations are not integrated inline.
 - `tests/yonkers-parcels.test.mjs` covers parsing, safe ArcGIS filters, field minimization, class translation, failures, and portal-only disclosures.
+
+## NYC DOB permit and Certificate of Occupancy history (0.15.0)
+- `src/lib/jurisdictions/nyc/dob-property-records.mjs` queries four separate read-only NYC DOB source datasets, 25 newest rows per source, and independent aggregate counts.
+- `src/lib/jurisdictions/nyc/dob-property-records.d.mts` provides typed result, record, and source-status contracts.
+- `src/lib/search/service.ts` merges property-record source statuses and caveats into the NYC search result while preserving distinct HPD/DOB complaints/enforcement families.
+- `src/app/search/page.tsx` renders separate construction-permit and Certificate of Occupancy cards with per-source counts and official links.
+- `data/sources/nyc-dob-property-records.json` records dataset IDs, field/matching restrictions, excluded coverage, and interpretation limits.
+- `docs/architecture/NYC_DOB_PROPERTY_RECORDS.md` documents source fields, filters, and limitations; `tests/nyc-dob-property-records.test.mjs` covers matching, source status, counts, timeouts, rate-limits, and field minimization.
+- The current DOB NOW C/O source is queried only by a verified seven-digit BIN. Its house/street/ZIP fields refer to a filer/owner address and must not be used for subject-property matching. BIN seeds come only from HPD matched-building records or this connector's own exact address-matched permit/legacy-C/O rows—not DOB complaint/enforcement/OATH respondent records.
+- The connector runs for valid borough-qualified NYC addresses even if HPD has no matched housing profile; the independent DOB permit/legacy-C/O address sources can therefore provide supporting history for houses and commercial premises where matched.
+- DOB NOW approved permits excludes Electrical, Elevator, and LAA permit datasets. Permit/C/O records are not a comprehensive inspection history or condition verdict.
 
 ## Source and product documentation
 - `docs/architecture/SOURCE_INVENTORY.md` records official sources, source semantics, access limits, connector locations, and verification states.

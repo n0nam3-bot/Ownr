@@ -1,0 +1,77 @@
+{
+  "jurisdiction": "NYC",
+  "source_owner": "NYC Department of Buildings",
+  "release_added": "0.15.0-nyc-dob-permit-co-history",
+  "access": "read_only_on_demand",
+  "refresh_cache_seconds": 600,
+  "initial_rows_per_dataset": 25,
+  "datasets": [
+    {
+      "key": "dobNowPermits",
+      "id": "rbx6-tga4",
+      "title": "DOB NOW: Build Approved Permits",
+      "url": "https://data.cityofnewyork.us/d/rbx6-tga4",
+      "record_family": "construction_permits",
+      "matching": "exact borough + house number + street variants, or verified seven-digit BIN",
+      "sort": "issued_date DESC, job_filing_number ASC, sequence_number ASC",
+      "excluded_coverage": [
+        "Electrical permits",
+        "Elevator permits",
+        "Limited Alteration Application permits"
+      ]
+    },
+    {
+      "key": "dobBisPermits",
+      "id": "ipu4-2q9a",
+      "title": "DOB BIS Permit Issuance",
+      "url": "https://data.cityofnewyork.us/d/ipu4-2q9a",
+      "record_family": "construction_permits",
+      "matching": "exact borough + house number + street variants, or verified seven-digit BIN",
+      "sort": "issuance_date DESC, permit_si_no ASC"
+    },
+    {
+      "key": "dobLegacyCertificates",
+      "id": "bs8b-p36w",
+      "title": "DOB BIS Certificates of Occupancy",
+      "url": "https://data.cityofnewyork.us/d/bs8b-p36w",
+      "record_family": "certificates_of_occupancy",
+      "matching": "exact borough + house number + street variants, or verified seven-digit BIN",
+      "sort": "c_o_issue_date DESC, job_number ASC, bin_number ASC",
+      "coverage_note": "Legacy BIS dataset; do not assume it contains all current DOB NOW certificates."
+    },
+    {
+      "key": "dobNowCertificates",
+      "id": "pkdm-hqz6",
+      "title": "DOB NOW Certificates of Occupancy",
+      "url": "https://data.cityofnewyork.us/d/pkdm-hqz6",
+      "record_family": "certificates_of_occupancy",
+      "matching": "verified seven-digit BIN only",
+      "sort": "c_of_o_issuance_date DESC, job_filing_name ASC, c_of_o_sequence ASC",
+      "privacy_and_matching_note": "Do not select or query house_no, street_name, or zip_code: these fields describe the owner or filing representative address, not the subject property."
+    }
+  ],
+  "interpretation_limits": [
+    "Permits are not proof that work was completed, passed inspection, or is free of defects.",
+    "Certificates of Occupancy are agency occupancy documents, not current safety certifications or proof of present occupancy.",
+    "DOB NOW and BIS records may describe related work; records remain source-specific and are not automatically deduplicated.",
+    "The DOB NOW Build Approved Permits feed excludes Electrical, Elevator, and Limited Alteration Application permit datasets.",
+    "These datasets do not constitute a comprehensive standalone inspection-history feed.",
+    "Source totals are separate and must not be summed as a unique cross-dataset event count.",
+    "An unavailable source or an unsearched BIN-only source is unknown, not zero."
+  ],
+  "matching_integrity": {
+    "verified_bin_seeds_for_current_dob_now_certificates": [
+      "HPD matched-building index records",
+      "Exact borough + house number + street matches from DOB NOW approved permits",
+      "Exact borough + house number + street matches from legacy BIS permit issuance",
+      "Exact borough + house number + street matches from legacy BIS Certificates of Occupancy"
+    ],
+    "prohibited_bin_seeds": [
+      "DOB complaint records",
+      "DOB civil penalty or violation records",
+      "DOB safety enforcement records",
+      "OATH/ECB summons respondent addresses"
+    ],
+    "current_certificate_filer_address_fields_used": false
+  }
+}

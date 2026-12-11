@@ -49,3 +49,14 @@
 45. NYC PLUTO queries must select only needed property-context fields and must not request owner-name or owner-address columns.
 46. Business-property coverage in this release means property-use classification of premises such as retail, restaurant, office, hotel, or industrial parcels where published. It does not mean business directory lookup, company-tenant matching, legal-entity research, or ownership attribution.
 47. HPD coverage remains bounded by HPD's housing jurisdiction. DOB address-based complaints/enforcement and PLUTO property context supplement it; a property class or a no-HPD-match state is not proof of no condition history.
+
+48. NYC DOB permits, Certificates of Occupancy, complaints, violations, and inspections are separate record families. Never merge them into one condition count or present a permit/C/O as an inspection or violation.
+49. DOB NOW/BIS permit and C/O source counts remain separate. Do not sum them as a unique event count; related applications or work can appear in more than one dataset.
+50. Match DOB NOW approved permits, BIS permits, and legacy BIS C/Os by exact subject borough + house number + street (with normalized street suffix variants), or a verified seven-digit subject BIN. Keep exact borough matching; never use a same-number/same-street record from another borough.
+51. Query current DOB NOW Certificates of Occupancy (`pkdm-hqz6`) by verified seven-digit BIN only. Its `house_no`, `street_name`, and `zip_code` describe the owner/filing representative address, not the subject building; do not select or filter these fields.
+52. DOB NOW: Build Approved Permits (`rbx6-tga4`) excludes Electrical, Elevator, and Limited Alteration Application permit datasets. Disclose these coverage exclusions; do not label the result as a complete permit inventory.
+53. A permit record does not prove work was completed, passed inspection, or is defect-free. A Certificate of Occupancy is an agency occupancy document, not a current safety certification or a standalone inspection record.
+54. Each new DOB property-record feed initially returns at most 25 rows and its own count. If the count query fails, count is unknown; if row retrieval fails, keep the source unavailable even if its count succeeds. Preserve successful partial records from other feeds.
+
+55. Current DOB NOW Certificate of Occupancy subject-building BINs may be seeded only by the HPD matched-building index or the NYC DOB property-record connector's own exact borough + house number + street match from DOB NOW permits, BIS permits, or legacy BIS C/Os. Never seed from DOB complaint, violation, civil-penalty, or OATH/ECB respondent records.
+56. NYC DOB permits and Certificates of Occupancy may be searched when a borough-qualified address is valid even if HPD returns no building profile. These records remain separate supporting property history and do not imply a complaint, violation, inspection, current occupancy, or safety result.

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { NycHpdProperty } from "@/lib/jurisdictions/nyc/hpd.mjs";
 import { explainHpdComplaintStatus, explainHpdCurrentStatus, explainHpdRentImpairing, explainHpdViolationClass, humanizeAgencyText, simplifyDobRecordStatus, summarizeHpdComplaintCategory, summarizeHpdViolation } from "@/lib/jurisdictions/nyc/plain-language.mjs";
 import type { NycDobSearchResult } from "@/lib/jurisdictions/nyc/dob.mjs";
+import type { NycDobPropertyRecordsResult, NycDobPropertySourceStatus } from "@/lib/jurisdictions/nyc/dob-property-records.mjs";
 import type { NycPlutoSearchResult } from "@/lib/jurisdictions/nyc/pluto.mjs";
 import { describeNysPropertyClass } from "@/lib/property-classification.mjs";
 import type { searchYonkersParcelAddress } from "@/lib/jurisdictions/yonkers/parcels.mjs";
@@ -663,6 +664,107 @@ function DobAgencyHistory({ records, query }: { records: NycDobSearchResult | nu
     </section>
   );
 }
+function sourceCountText(source: NycDobPropertySourceStatus) {
+  if (source.status === "unavailable") return "Source unavailable";
+  if (source.status === "not_searched") return "Not searched";
+  if (source.countKnown) return `${source.recordCount.toLocaleString()} source records`;
+  return `${source.loadedCount.toLocaleString()} loaded; total unknown`;
+}
+
+function DobPropertyHistory({ records, query }: { records: NycDobPropertyRecordsResult | null | undefined; query: string }) {
+  if (!records || records.status !== "success") return null;
+  const permitSources = [records.sources.dobNowPermits, records.sources.dobBisPermits].filter(Boolean);
+  const certificateSources = [records.sources.dobLegacyCertificates, records.sources.dobNowCertificates].filter(Boolean);
+  const permitRows: HistoryPagerRecord[] = records.permits.map((record) => ({
+    key: record.key,
+    variant: "dob",
+    kind: record.kind,
+    title: record.title,
+    status: record.status ?? undefined,
+    date: record.date,
+    dateLabel: record.dateLabel,
+    summary: record.summary ?? undefined,
+    description: record.description ?? undefined,
+    details: record.details,
+  }));
+  const certificateRows: HistoryPagerRecord[] = records.certificates.map((record) => ({
+    key: record.key,
+    variant: "dob",
+    kind: record.kind,
+    title: record.title,
+    status: record.status ?? undefined,
+    date: record.date,
+    dateLabel: record.dateLabel,
+    summary: record.summary ?? undefined,
+    description: record.description ?? undefined,
+    details: record.details,
+  }));
+  const hasPermitFailure = permitSources.some((source) => source.status !== "retrieved");
+  const hasCertificateFailure = certificateSources.some((source) => source.status !== "retrieved");
+  const allPermitCountsKnownZero = permitSources.length === 2 && permitSources.every((source) => source.status === "retrieved" && source.countKnown && source.recordCount === 0);
+  const allCertificateCountsKnownZero = certificateSources.length === 2 && certificateSources.every((source) => source.status === "retrieved" && source.countKnown && source.recordCount === 0);
+  const renderSourceCounts = (sources: NycDobPropertySourceStatus[]) => (
+    <dl className="dob-record-details">
+      {sources.map((source) => <div key={source.id}><dt>{source.title}</dt><dd>{sourceCountText(source)}</dd></div>)}
+    </dl>
+  );
+  return (
+    <section className="result-subsection dob-history-section">
+      <div className="result-subsection-heading">
+        <h3>DOB construction permits & Certificates of Occupancy</h3>
+        <span>Additional building history, including properties without an HPD profile · newest first</span>
+      </div>
+      <div className="dob-record-card-grid">
+        <section className="dob-record-card" aria-label="DOB construction permit history">
+          <header className="dob-record-card-header">
+            <div>
+              <h4>Construction permits</h4>
+              <p>Issued permit records from DOB NOW and legacy BIS. These can apply to houses, apartments, mixed-use, and commercial premises. A permit does not establish that work was completed or passed inspection.</p>
+            </div>
+          </header>
+          {renderSourceCounts(permitSources)}
+          {permitRows.length ? (
+            <HistoryPager records={permitRows} label="construction permits" query={query} />
+          ) : allPermitCountsKnownZero ? (
+            <p className="dob-card-empty">No permit records matched this property in the two connected issuance datasets.</p>
+          ) : (
+            <p className="dob-card-empty">No permit rows were returned. At least one source was unavailable, not searched, or could not confirm its all-time count. This is not proof that no permits exist.</p>
+          )}
+          {hasPermitFailure && <p className="dob-card-incomplete">Permit-source coverage is partial for this search. Check source status below.</p>}
+          {permitSources.some((source) => source.truncated) && <p className="dob-results-limit-note">Each permit source initially returns up to 25 newest rows. Open the official datasets for their full records.</p>}
+          <footer className="dob-record-card-footer">
+            <SourceLink href={records.sourceLinks.dobNowPermits}>DOB NOW approved permits</SourceLink>
+            <SourceLink href={records.sourceLinks.dobBisPermits}>BIS permit issuance</SourceLink>
+          </footer>
+        </section>
+        <section className="dob-record-card" aria-label="DOB Certificates of Occupancy history">
+          <header className="dob-record-card-header">
+            <div>
+              <h4>Certificates of Occupancy</h4>
+              <p>Legacy BIS and DOB NOW C/O records. These can help identify the occupancy approvals recorded for a house or business premises; a certificate record is not a current safety certification or proof of present occupancy.</p>
+            </div>
+          </header>
+          {renderSourceCounts(certificateSources)}
+          {certificateRows.length ? (
+            <HistoryPager records={certificateRows} label="Certificates of Occupancy" query={query} />
+          ) : allCertificateCountsKnownZero ? (
+            <p className="dob-card-empty">No Certificate of Occupancy records matched this property in the two connected datasets.</p>
+          ) : (
+            <p className="dob-card-empty">No certificate rows were returned. Current DOB NOW C/O records require a verified building BIN; source failures and unsearched records remain unknown.</p>
+          )}
+          {hasCertificateFailure && <p className="dob-card-incomplete">Certificate coverage is partial. The current DOB NOW C/O source is only searched by verified BIN; its filer-address fields are never used to match a property.</p>}
+          {certificateSources.some((source) => source.truncated) && <p className="dob-results-limit-note">Each certificate source initially returns up to 25 newest rows. Open the official datasets for their full records.</p>}
+          <footer className="dob-record-card-footer">
+            <SourceLink href={records.sourceLinks.dobLegacyCertificates}>Legacy BIS Certificates of Occupancy</SourceLink>
+            <SourceLink href={records.sourceLinks.dobNowCertificates}>DOB NOW Certificates of Occupancy</SourceLink>
+          </footer>
+        </section>
+      </div>
+      <p className="more-records-note">Coverage limits: DOB NOW: Build Approved Permits excludes certain Electrical, Elevator, and Limited Alteration Application permit datasets. These permit and certificate feeds do not provide a comprehensive standalone inspection history. DOB complaint records may show inspection dates where published.</p>
+    </section>
+  );
+}
+
 function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> }) {
   const entries = Object.entries(sources);
   if (!entries.length) return null;
@@ -678,6 +780,10 @@ function SourceStatusPanel({ sources }: { sources: Record<string, SourceStatus> 
             violations: "HPD violation records",
             complaints: "HPD complaint reports",
             nycPluto: "NYC property-type and tax-lot data",
+            dobNowPermits: "DOB NOW approved construction permits",
+            dobBisPermits: "Legacy BIS permit issuance",
+            dobLegacyCertificates: "Legacy BIS Certificates of Occupancy",
+            dobNowCertificates: "DOB NOW Certificates of Occupancy",
           };
           const visitorTitle = sourceNames[key] ?? source.title;
           const loaded = source.loadedCount ?? source.recordCount;
@@ -839,13 +945,14 @@ export default async function SearchPage({
                   ) : (
                     <>
                       <h2>No HPD building record was matched to this address.</h2>
-                      <p>This does not mean the property has no history. The HPD index does not include every NYC building or every property type; many one- and two-family houses and commercial premises will not have an HPD building profile. DOB complaints and enforcement datasets are searched separately by address, and the PLUTO tax-lot profile above may help identify the property's assessed use.</p>
+                      <p>This does not mean the property has no history. The HPD index does not include every NYC building or every property type; many one- and two-family houses and commercial premises will not have an HPD building profile. DOB complaints and enforcement datasets, construction-permit records, and Certificates of Occupancy are searched separately where the address or a verified building BIN can be matched. The PLUTO tax-lot profile above may help identify the property's assessed use. Permits and occupancy documents are not inspection results or proof of current safety.</p>
                     </>
                   )}
                   <SourceLink href="https://hpdonline.nyc.gov/hpdonline/">Open HPD Online</SourceLink>
                 </section>
               )}
               <DobAgencyHistory records={result.dob} query={query} />
+              <DobPropertyHistory records={result.dobPropertyRecords} query={query} />
 
               <SourceStatusPanel sources={sources} />
               {limitations.length > 0 && (

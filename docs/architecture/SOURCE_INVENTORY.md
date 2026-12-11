@@ -150,3 +150,15 @@ Yonkers has an on-demand Westchester County parcel lookup in code, also `in_prog
 - NYC PLUTO is tax-lot level and is refreshed quarterly. It can classify one/two-family, multifamily, mixed-use, commercial/office, industrial, and other land-use lots, but does not identify business tenants, occupants, current use, complaints, violations, inspections, or ownership.
 - NJ and Yonkers use their existing parcel-class fields to label houses/residential, apartments, commercial, and industrial classes where the official codes are mapped. Those labels are assessment context only.
 - No additional municipal complaints/violation feed is added for NJ or Yonkers in this release. NJ BHI remains limited to its statutory/program scope and manual access path.
+
+
+## NYC DOB permits and Certificates of Occupancy (0.15.0)
+
+| Source | Dataset | Data family | Matching and limitation |
+|---|---|---|---|
+| NYC DOB NOW: Build | `rbx6-tga4` | Approved construction permits | Exact subject borough + house number + street variants, or verified seven-digit BIN. Excludes Electrical, Elevator, and Limited Alteration Application permit datasets. |
+| NYC DOB BIS | `ipu4-2q9a` | Legacy permit issuance | Exact subject borough + house number + street variants, or verified seven-digit BIN. Dataset covers BIS-issued permits; most current permits are issued through DOB NOW. |
+| NYC DOB BIS | `bs8b-p36w` | Legacy Certificates of Occupancy | Exact subject borough + house number + street variants, or verified seven-digit BIN. Published dataset states it contains C/Os issued from July 12, 2012 through March 2021; it is not the current C/O source. |
+| NYC DOB NOW | `pkdm-hqz6` | Current Certificates of Occupancy | Verified seven-digit subject-building BIN only. Its `house_no`, `street_name`, and `zip_code` columns describe the building owner's or filing representative's address and are not queried or used for matching. A seed BIN comes from HPD matched-building identity or the connector's own exact address-matched DOB permit/legacy-C/O rows; enforcement respondents never seed it. |
+
+All four datasets are queried read-only on demand, with up to 25 newest rows and an independent aggregate count per source. Source counts are not summed because DOB NOW/BIS rows may describe related permit/C/O work. Permit records do not prove that work was completed or passed inspection. C/Os are not current safety certifications. These datasets do not create a comprehensive standalone inspection-history connector. The connector remains `in_progress` pending Vercel production queries, field validation, response freshness, and representative address/BIN matching.

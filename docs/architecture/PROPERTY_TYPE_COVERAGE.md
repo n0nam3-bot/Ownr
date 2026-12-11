@@ -52,3 +52,17 @@ A property-use classification is supporting context. It is not a current occupan
 - NYC DCP PLUTO: https://data.cityofnewyork.us/d/64uk-42ks
 - NYS property type classification codes: https://www.tax.ny.gov/research/property/assess/manuals/prclas.htm
 - NJGIN parcels/MOD-IV: https://www.nj.gov/njgin/edata/parcels/
+
+
+## NYC DOB work and occupancy history — 0.15.0
+
+DOB permits and Certificates of Occupancy can provide useful property-record context for one/two-family houses, multifamily buildings, mixed-use properties, and commercial premises that are not represented in HPD's housing jurisdiction. The new connector adds four separate DOB Open Data sources:
+
+- DOB NOW: Build Approved Permits (`rbx6-tga4`).
+- Legacy DOB BIS Permit Issuance (`ipu4-2q9a`).
+- Legacy DOB BIS Certificates of Occupancy (`bs8b-p36w`), whose published coverage is July 12, 2012 through March 2021.
+- Current DOB NOW Certificates of Occupancy (`pkdm-hqz6`), used for records since the DOB NOW C/O module began in March 2021.
+
+Permit and C/O records are supporting history, not proof of current use, legal occupancy today, completed work, inspection pass, condition, or safety. They are displayed separately from complaints and violations. The approved-permits dataset excludes Electrical, Elevator, and Limited Alteration Application feeds. Current DOB NOW C/O matching uses a verified building BIN only; its street/house/ZIP fields describe a filer/owner address. These four datasets do not provide a comprehensive standalone inspection history.
+
+The search invokes these permit/C/O checks for a valid borough-qualified NYC address even when no HPD building profile is matched, which extends supporting property-record coverage to one/two-family houses and business premises within DOB's published datasets. Current DOB NOW C/O matching still requires a trusted seven-digit BIN from HPD or this connector's own exact address-matched permit/legacy-C/O records; enforcement respondent addresses are not trusted BIN seeds. Production verification remains pending; a source catalog entry and automated test do not establish a live deployed connector.

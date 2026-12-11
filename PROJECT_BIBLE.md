@@ -85,13 +85,21 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Prepared release — 0.14.0 property-type coverage
-- Builds on the 0.13.1 search-service TypeScript correction identified in current `main` package/release metadata; no full base SHA is asserted.
+## Current base — 0.14.0 property-type coverage
+- 0.14.0 is the live `main` baseline confirmed by package/release markers.
+
+## Prepared release — 0.15.0 NYC DOB permit and Certificate of Occupancy history
+- Builds incrementally on current `main` release 0.14.0; no full base SHA is asserted.
+- Queries DOB NOW approved permits, legacy BIS permits, legacy BIS Certificates of Occupancy, and current DOB NOW Certificates of Occupancy as separate source families. This supports property-record context for houses and business premises even where HPD has no housing-building profile.
+- Current DOB NOW C/O uses a verified seven-digit subject BIN only. BINs may be seeded by HPD matched-building records or this connector's own exact-address-matched permit/legacy-C/O rows; no DOB complaint, enforcement, civil penalty, or OATH/ECB respondent record may seed subject property identity.
+- Permits and C/Os remain separate from complaints, violations, and inspections. This release has not yet added the separately excluded electrical, elevator, or limited alteration permit feeds, nor comprehensive DOB inspection history.
 - Adds the NYC DCP PLUTO address-to-tax-lot context connector for land-use categories, NYC building class, tax class, BBL/block/lot, and selected unit/building facts. PLUTO queries exclude owner fields and require borough or ZIP.
 - Adds shared NJ MOD-IV, NYS assessment, and NYC PLUTO code descriptions for residential houses, apartments, mixed-use, commercial/office, retail/restaurant, industrial, and other mapped categories.
 - Adds separate property-context UI for NYC and clearer NJ parcel class labels; Yonkers parcel results use expanded NYS classification descriptions.
-- Does not add business directory, tenant, legal-entity, ownership, or new municipal condition-history sources. NYC HPD/DOB, NJ permit/BHI, and Yonkers source boundaries remain explicit.
-- Focused Node suite passes 78/78. Full repository typecheck, Next.js build, live NYC PLUTO requests, and production verification remain pending.
+- Adds NYC DOB NOW and BIS construction-permit and Certificate of Occupancy source families for addresses matched by exact borough/house/street or verified BIN. Current DOB NOW C/O uses verified BIN only; filer/owner address fields are excluded.
+- Keeps permit and C/O counts separate by source. Permits are not evidence of completed work or inspection; C/Os are not current safety certifications. The four feeds do not provide comprehensive inspection history.
+- Does not add business-directory, tenant, legal-entity, ownership, or new municipal condition-history sources. NJ permit/BHI and Yonkers source boundaries remain explicit.
+- Focused Node regression suite includes the new connector tests. Full repository typecheck, Next.js build, live NYC DOB property-record queries, and production verification remain pending.
 
 ## Decisions
 - Keep core search and results free and usable without an account.
