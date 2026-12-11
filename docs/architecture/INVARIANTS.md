@@ -15,22 +15,22 @@
 13. `catalogued` is not `connected`; `connected` requires a successful tested ingestion and freshness telemetry.
 14. Empty search results are not proof that a property, owner, violation, or relationship does not exist.
 15. A source outage or failed ingestion must never be masked by stale data presented as current.
-
 16. Never use a DOB OATH/ECB respondent address as the subject property address. Associate ECB summonses to the searched property only through a verified building BIN.
 17. Do not merge or sum DOB BIS civil penalties, DOB NOW safety violations, and OATH/ECB summonses as though they are one homogeneous violation type.
-
 18. Every visitor-facing record summary must be plain language and traceable to its source fields. Show the original agency description and all returned record details inline; never require an expansion to understand what the source says. A translation must not change the source classification or status.
 19. Unknown agency codes must remain unknown; never invent a meaning from an unverified code.
 20. Complaints remain reports, not confirmed violations. Mixed statuses within one complaint must not be simplified to a single open/closed outcome.
 21. Bronx addresses must not inherit “New York, NY” as the borough label from a generic postal locality. For HPD buildings, prefer numeric `boroid` (1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island); use explicit borough/county and ZIP fallback only where needed. A generic text value `NEW YORK` does not override a Bronx ID or ZIP.
-
-- Generic locality text “New York” is not normalized as Manhattan; require numeric `boroid`, explicit borough/county, or validated ZIP evidence.
-
 22. Display every visitor-facing date as MM/DD/YYYY. Parse source date formats explicitly and use the same calendar date for display and newest-first sorting; invalid or missing dates must be labeled rather than guessed.
 23. Display DOB complaints in one dedicated card and DOB civil penalties, DOB NOW safety violations, and OATH/ECB summonses in one enforcement card. Each card is sorted newest to oldest; do not merge distinct source events or hide descriptions behind a record-details click.
-
-
 24. A Yonkers parcel match verifies only the parcel/address association. It is not a housing complaint, violation, inspection, occupancy count, deed/title determination, or safety assessment.
 25. Do not request or display Westchester GIS `OWNERNAME` or `OWNERADDRESS` in the renter-first Yonkers lookup; ownership research is deferred.
 26. Translate only verified NYS property class codes; code `411` may be displayed as “Apartments.” An unknown code must not be guessed, and a property class must not be used as a unit count.
 27. Yonkers CitySquared records remain external until a documented public address-query API or complete supported export is verified. The complaint intake form is not a historical complaint dataset.
+28. NJGIN parcel searches must match against the property situs field `PROP_LOC` and municipality `MUN_NAME`. Never query or display owner mailing-address fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names.
+29. NJ parcel identity must use a jurisdiction-specific parcel identifier. Prefer `GIS_PIN`; do not treat `PIN_NODUP = XXXNLL` as a unique parcel ID. Preserve block, lot, qualifier, and MOD-IV code as strings.
+30. NJ DCA construction permits may be joined to NJGIN only by exact Treasury/MOD-IV municipality code (`treasurycode` / `CD_CODE`), block, and lot. DCA `comu` is not the MOD-IV join key. Preserve leading zeros and do not coerce tax identifiers to numbers.
+31. NJ DCA construction permits/certificates are not complaints, confirmed code violations, or inspection records. Tax-lot-level permit matching without a qualifier must not be attributed to a particular apartment or condo unit.
+32. NJ DCA dataset incompleteness, monthly update cadence, two-month review lag, and 60-month retention must be disclosed. Empty, capped, or unavailable results are not proof of a clean property history.
+33. Do not scrape or reverse-engineer NJ DCA BHI or municipal portals. Link to official manual access paths until a documented supported feed or authorized data export is verified.
+34. Keep NJGIN, NJ DCA, NYC, and Yonkers source status `in_progress` until representative production verification establishes live retrieval, correct field semantics, freshness, and failure handling.

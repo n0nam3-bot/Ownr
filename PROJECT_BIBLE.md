@@ -22,8 +22,8 @@
 
 ## Address discovery and geographic coverage
 
-- Photon/OpenStreetMap address autocomplete supports NYC, Yonkers, and New Jersey. Yonkers additionally has an on-demand, read-only Westchester County parcel/address lookup; this is parcel verification, not housing-condition history.
-- NYC HPD and DOB are the current live building-condition search connectors. Yonkers has a Westchester County parcel lookup and links to official City records, but its City complaints/violations history is not integrated into Ownr. New Jersey remains address-lookup-only until condition-record connectors are verified.
+- Photon/OpenStreetMap address autocomplete supports NYC, Yonkers, and New Jersey. Yonkers has an on-demand, read-only Westchester County parcel/address lookup; this is parcel verification, not housing-condition history.
+- NYC HPD and DOB are the existing building-condition search connectors. Yonkers has parcel lookup and official City links, but City complaints/violations history is not integrated. New Jersey now has an implemented NJGIN parcel + NJ DCA construction-permit/certificate search; production verification is pending. NJ complaints, municipal code violations, and individual inspection reports are not integrated.
 - Suggestions are best-effort, limited to building-address results, debounced, cancellable, cached, filtered by selected jurisdiction, and attributed to OpenStreetMap. Show loading during debounce/fetch; do not flash a false no-results state before a request completes. Manual entry must remain available.
 - The public Photon demo server has no availability guarantee and is for occasional use. Evaluate a dedicated geocoding service or self-hosting before high-volume production use.
 
@@ -46,9 +46,17 @@
 - No documented public address-query API or complete supported export for CitySquared building complaints/violations has been verified. Do not scrape or reverse-engineer its portal. The registry is usually updated weekly; inspection information may take up to 21 business days.
 - Keep Yonkers as parcel lookup / official portal access only. Do not classify it as a live condition-record jurisdiction until a documented source and live verification support that claim.
 
-## New Jersey boundary
+## New Jersey parcel and permit search
 
-- New Jersey currently supports address discovery only. Do not show invented condition records or imply that the building has no history. Add a condition connector only after official source access, coverage, update cadence, and record semantics are verified.
+- `src/lib/jurisdictions/new-jersey/records.mjs` queries NJGIN statewide parcels using only the property situs (`PROP_LOC`) and municipality (`MUN_NAME`). Never query or display owner mailing fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names. Respect Daniel's Law redactions.
+- `src/app/new-jersey-search/page.tsx` renders tax-parcel matches and DCA construction permit/certificate rows. The shared search form routes New Jersey lookups to `/new-jersey-search`.
+- DCA records are joined using exact `treasurycode + block + lot`, where NJGIN `CD_CODE` is the four-digit MOD-IV municipality code. DCA `comu` is a separate DCA municipality code and is not a join key. Preserve zero-padding and text identifiers.
+- Prefer `GIS_PIN` for parcel identity. `PIN_NODUP` can contain `XXXNLL` for a duplicated PAMS PIN and must not be treated as a unique parcel ID in that case.
+- DCA has no situs address, owner name, work description, or unit qualifier. A joined permit is tax-lot context, not proof of work in a particular apartment/condo unit. The dataset is raw/unaudited, covers most but not all municipalities, may lag two months before review, and purges rows after 60 months. Display source and limitations.
+- Construction permits/certificates are not complaints, code violations, or inspection reports. An empty or unavailable result is not a clean-record finding.
+- Link the DCA Bureau of Housing Inspection property-search portal as a manual path for hotels and multiple dwellings generally containing three or more units, subject to statutory exclusions and local cooperative arrangements. Some portal actions are for registered owners/authorized agents. Do not scrape or claim that this portal is an automated connector.
+- NJ construction-code rules require municipal property files by block/lot that may contain permit applications, inspection reports, and correspondence. Municipality-specific complaints, violations, and inspection connectors remain future work until a documented public feed or lawful record-access process is verified.
+- Keep NJGIN/DCA catalog sources `in_progress` until representative Vercel production searches validate live access, matching, freshness, and failure behavior.
 
 ## Secondary ownership principles
 
@@ -73,12 +81,13 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Current release — 0.9.1
+## Prepared release — 0.10.0
 
-- The 0.9.0 baseline introduced the Yonkers parcel lookup, property-class translation, official City-record links, plain-language NYC HPD/DOB explanations, borough-ID correction, and normalized DOB record cards/dates.
-- The 0.9.1 patch fixes strict TypeScript result typing in `src/app/search/page.tsx`: the Yonkers connector's whole return type is used instead of an invalid `Extract` that became `never`, and NYC HPD records are structurally narrowed before being passed to the NYC-only result renderer.
-- A focused regression test protects the Yonkers result alias, mixed-jurisdiction heading, and HPD-only renderer boundary. Strict TypeScript stays enabled; no type suppression or compiler relaxation is permitted.
-- The Vercel build for base commit `243a496` compiled successfully but failed at TypeScript checking. The correction is prepared for ZIP import; a full application typecheck/build and production deployment remain unverified until Vercel processes the imported commit.
+- The previous baseline contains the NYC HPD/DOB search and Yonkers parcel verification. The earlier Vercel log for commit `243a496` compiled Next.js but failed TypeScript checks; a separate 0.9.1 correction ZIP was prepared, but its import/deployment status is not assumed here.
+- This release adds a New Jersey search route, shared-form routing, NJGIN parcel matching, NJ DCA construction-permit/certificate lookup, source links, explicit source limitations, a source catalog, jurisdiction documentation, and focused regression tests.
+- The DCA join uses official MOD-IV/Treasury municipality code, tax block, and lot. It does not fabricate address-level detail absent from the DCA dataset.
+- Focused NJ connector tests pass 9/9. TSX syntax and metadata checks are validated separately. The full project typecheck/build and live Vercel source checks remain pending because a complete repository clone/dependency installation was unavailable in the sandbox.
+- Strict TypeScript remains enabled. No type suppression, compiler relaxation, owner data, or unauthorized portal scraping is introduced.
 
 ## Decisions
 

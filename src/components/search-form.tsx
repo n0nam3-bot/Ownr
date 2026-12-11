@@ -18,7 +18,7 @@ const regionOptions: { value: SearchRegion; label: string }[] = [
   { value: "all", label: "Automatic area detection" },
   { value: "nyc", label: "New York City · HPD/DOB records" },
   { value: "yonkers", label: "Yonkers · parcel lookup + city portal" },
-  { value: "new_jersey", label: "New Jersey · address lookup only" },
+  { value: "new_jersey", label: "New Jersey · parcel + permit history" },
 ];
 
 export function SearchForm({ initialQuery = "", initialRegion = "all", compact = false }: SearchFormProps) {
@@ -58,7 +58,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       setSuggestionsUnavailable(false);
       return;
     }
-
     const controller = new AbortController();
     const suggestedRegion = regionMode === "auto" ? inferRegionFromAddress(value) : region;
     setSuggestionsLoading(true);
@@ -86,7 +85,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
         if (!controller.signal.aborted) setSuggestionsLoading(false);
       }
     }, 420);
-
     return () => {
       window.clearTimeout(timeout);
       controller.abort();
@@ -139,14 +137,14 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       inputRef.current?.focus();
       return;
     }
-
     submitLock.current = true;
     setIsSubmitting(true);
     setError("");
     setSuggestionsOpen(false);
     const targetRegion = regionMode === "auto" ? inferRegionFromAddress(trimmed) : region;
     const params = new URLSearchParams({ q: trimmed, region: targetRegion });
-    startTransition(() => router.push(`/search?${params.toString()}`));
+    const destination = targetRegion === "new_jersey" ? "/new-jersey-search" : "/search";
+    startTransition(() => router.push(`${destination}?${params.toString()}`));
   }
 
   function handleQueryChange(value: string) {
@@ -167,7 +165,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
   }
 
   const showSuggestions = suggestionsOpen && query.trim().length >= 4;
-
   return (
     <form
       className={`search-form${compact ? " search-form-compact" : ""}`}
@@ -186,7 +183,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
           </select>
         </div>
       </div>
-
       <div className="search-entry-row">
         <div className="search-address-area">
           <div className="search-input-wrap">
@@ -216,7 +212,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
               aria-activedescendant={activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined}
             />
           </div>
-
           {showSuggestions && (suggestionsLoading || suggestions.length > 0 || suggestionsUnavailable || (query.trim().length >= 5 && !suggestionsLoading)) && (
             <div className="address-suggestions" id={`${listId}-options`} role="listbox" aria-label="Address suggestions">
               {suggestionsLoading && (
@@ -243,12 +238,10 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
             </div>
           )}
         </div>
-
         <button className="search-submit" type="submit" disabled={busy} aria-live="polite">
           {busy ? <><LoaderCircle className="search-spinner" size={17} aria-hidden="true" /><span>Searching…</span></> : <><span>Search records</span><ArrowRight size={17} aria-hidden="true" /></>}
         </button>
       </div>
-
       <div className="search-form-foot">
         {error ? <p className="search-error" id={`${inputId}-help`} role="alert">{error}</p> : <span id={`${inputId}-help`} className="visually-hidden">Address suggestions appear as you type. You can also enter the full address manually.</span>}
         <a className="geocoder-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>

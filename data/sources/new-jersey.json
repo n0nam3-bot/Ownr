@@ -1,0 +1,37 @@
+[
+  {
+    "id": "nj-dca-construction-permits",
+    "jurisdiction": "new_jersey",
+    "name": "NJ Department of Community Affairs Construction Permit Data",
+    "category": "construction_permits",
+    "officialUrl": "https://data.nj.gov/Reference-Data/NJ-Construction-Permit-Data/w9se-dmra",
+    "access": "socrata_public_api",
+    "refreshCadence": "Monthly publication. Source data is received from municipalities monthly; rows are automatically purged after 60 months.",
+    "coverage": "Statewide raw permit and certificate rows, joined to NJGIN parcel tax lots through four-digit Treasury/MOD-IV municipality code, block, and lot. The dataset reports most, but not all, municipalities. It is not an address-indexed dataset.",
+    "limitations": [
+      "The DCA dataset does not contain property street addresses, geocoding, owner names, or work descriptions. Address matching is performed through NJGIN parcel attributes and a tax-lot join.",
+      "DCA states that the raw dataset is not guaranteed complete or accurate, has not been reviewed for the most recent two months, and is purged after 60 months.",
+      "The DCA `comu` field is a DCA municipality code, not the Treasury property-tax municipality code. Use `treasurycode` for the MOD-IV parcel join.",
+      "NJGIN parcel qualifiers are not present in the DCA join key. A permit row may describe an overall tax lot and cannot be assigned to a specific condominium or apartment unit.",
+      "Permits and certificates are not complaints, confirmed code violations, or inspection reports. Absence of a matching row does not establish that no record exists."
+    ],
+    "integrationStatus": "in_progress"
+  },
+  {
+    "id": "nj-dca-bhi",
+    "jurisdiction": "new_jersey",
+    "name": "NJ Department of Community Affairs Bureau of Housing Inspection",
+    "category": "housing_inspection_and_enforcement",
+    "officialUrl": "https://www.nj.gov/dca/codes/offices/housinginspection.shtml",
+    "access": "official_service_portal_and_opra_property_list",
+    "refreshCadence": "Program-specific inspection and compliance cadence; no public machine-readable refresh schedule verified.",
+    "coverage": "Hotels and multiple dwellings generally containing three or more dwelling units, subject to statutory scope and exemptions. The DCA portal provides access to properties on file and may provide inspection reports, registration/inspection certificates, and judgments.",
+    "limitations": [
+      "This is not a statewide record for every one- or two-family building or every municipal code-enforcement action.",
+      "The portal is not currently integrated into Ownr. No documented public address-query API or bulk data feed suitable for direct ingestion has been verified.",
+      "Some housing inspections are conducted through State Local Cooperative Housing Inspection Program municipalities; source scope and local responsibility must be checked before claiming full coverage.",
+      "Do not infer that a property outside the BHI scope or absent from the portal has no complaints, violations, or inspection history."
+    ],
+    "integrationStatus": "catalogued"
+  }
+]

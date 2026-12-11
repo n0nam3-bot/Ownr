@@ -1,4 +1,5 @@
 import catalog from "../../../data/sources/catalog.json";
+import newJerseyCatalog from "../../../data/sources/new-jersey.json";
 
 export type JurisdictionId = "nyc" | "yonkers" | "new_jersey";
 
@@ -17,7 +18,16 @@ export type SourceRecord = {
   integrationStatus: "catalogued" | "in_progress" | "connected" | "blocked";
 };
 
-export const sourceCatalog = catalog as SourceRecord[];
+const existingSources = (catalog as SourceRecord[]).map((source) =>
+  source.id === "njgin-parcels-modiv"
+    ? { ...source, integrationStatus: "in_progress" as const }
+    : source,
+);
+
+export const sourceCatalog: SourceRecord[] = [
+  ...existingSources,
+  ...(newJerseyCatalog as SourceRecord[]),
+];
 
 export const jurisdictionLabels: Record<JurisdictionId, string> = {
   nyc: "New York City",

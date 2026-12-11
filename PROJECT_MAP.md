@@ -11,7 +11,8 @@
 ├── DESIGN.md                         # Visual design system and UI quality contract
 ├── package.json                      # App scripts and runtime dependencies
 ├── .env.example                      # Safe environment-variable template
-├── data/sources/catalog.json         # Official source catalog; catalogued != ingested
+├── data/sources/catalog.json         # Shared official source catalog; catalogued != ingested
+├── data/sources/new-jersey.json      # NJ DCA source scope and limitations
 ├── database/                         # Canonical PostgreSQL migrations and seeds
 ├── ingestion/                        # Source connectors, normalizers, scheduled jobs
 ├── docs/
@@ -33,7 +34,8 @@
 │       ├── db/                        # Server-side Neon client
 │       ├── jurisdictions/             # Region registry and jurisdiction policies
 │       │   ├── nyc/                   # HPD/DOB adapters and plain-language explanations
-│       │   └── yonkers/               # County parcel lookup and source constraints
+│       │   ├── yonkers/               # County parcel lookup and source constraints
+│       │   └── new-jersey/            # NJGIN parcels, DCA permit join, official source limits
 │       ├── search/                    # Cross-jurisdiction server search service/contract
 │       ├── date-format.mjs             # Shared public-record date parsing/formatting/sorting
 │       ├── date-format.d.mts           # Date utility TypeScript declarations
@@ -63,6 +65,17 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `src/app/search/page.tsx` renders DOB complaints in one full-width card and DOB enforcement records in another; descriptions and relevant source fields remain inline.
 - `tests/date-format.test.mjs`, `tests/nyc-dob.test.mjs`, and `tests/dob-presentation.test.mjs` cover formats, ordering, card grouping, and source details.
 
+## New Jersey parcel and construction-permit search
+
+- `src/lib/jurisdictions/new-jersey/records.mjs` performs a read-only NJGIN situs-address/municipality match and joins NJ DCA monthly construction permit/certificate records by exact MOD-IV municipality code, block, and lot.
+- `src/lib/jurisdictions/new-jersey/records.d.mts` publishes the typed server result contract.
+- `src/app/new-jersey-search/page.tsx` renders parcel matches, DCA permit/certificate history, source status, limits, and manual BHI/municipal-record links.
+- `src/app/new-jersey-search/page.module.css` contains the mobile-responsive NJ result styles.
+- `src/components/search-form.tsx` routes New Jersey searches to the dedicated route.
+- `data/sources/new-jersey.json` and `src/lib/data-sources/catalog.ts` register the NJ data sources and distinguish integrated permits from manual-only BHI access.
+- `tests/new-jersey-records.test.mjs` covers address parsing, source-field minimization, official join keys, source statuses, duplicates, and failure/no-match cases.
+- `src/lib/jurisdictions/new-jersey/README.md` documents provenance, join logic, and source limitations. Complaints, municipal violations, and individual inspections are not yet integrated.
+
 ## Yonkers parcel lookup
 
 - `src/lib/jurisdictions/yonkers/parcels.mjs` queries Westchester County GIS Yonkers Tax Parcels layer 483 with renter-relevant fields only.
@@ -70,6 +83,13 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `src/lib/jurisdictions/yonkers/README.md` documents source limitations, class translation, and official portal links.
 - `src/app/search/page.tsx` displays parcel matches and official record links while disclosing that City complaints/violations are not integrated inline.
 - `tests/yonkers-parcels.test.mjs` covers parsing, safe ArcGIS filters, field minimization, class translation, failures, and portal-only disclosures.
+
+## Source and product documentation
+
+- `docs/architecture/SOURCE_INVENTORY.md` records official sources, source semantics, access limits, connector locations, and verification states.
+- `docs/architecture/INVARIANTS.md` records source provenance, jurisdiction boundaries, privacy protections, and non-overclaiming requirements.
+- `docs/product/ROADMAP.md` sequences NYC improvements, Yonkers verification/source access, NJ parcel/permit validation, and municipality-level NJ condition-record expansion.
+- `docs/README.md` indexes the current architecture and jurisdiction documentation.
 
 ## Type boundaries and delivery safety
 

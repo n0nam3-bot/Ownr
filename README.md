@@ -1,6 +1,6 @@
 # Ownr
 
-Ownr is a building-record lookup for renters considering a property in New York City, Yonkers, or New Jersey.
+Ownr is a public building-record lookup for renters considering a property in New York City, Yonkers, or New Jersey.
 
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Clone URL:** https://github.com/n0nam3-bot/Ownr.git
@@ -8,22 +8,28 @@ Ownr is a building-record lookup for renters considering a property in New York 
 
 ## Current capabilities
 
-- Search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using OpenStreetMap address data through Photon. The result identifies the address area. NYC has live HPD/DOB condition records; Yonkers has parcel verification and City-record links; New Jersey has address matching only.
+- Search-as-you-type building-address suggestions for NYC, Yonkers, and New Jersey using OpenStreetMap address data through Photon. Suggestions identify an address candidate; they do not establish that condition records exist.
 - Manual address entry remains available if address suggestions are unavailable.
-- Live read-only NYC HPD housing complaints and violations.
-- Supplemental live read-only NYC DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
-- Results explain complaints, violations, severity classes, and agency statuses in plain language. DOB complaints appear in one card; civil penalties, safety violations, and OATH/ECB summonses appear in a second card. Available source descriptions and record details are visible inline, without an extra click.
-- Bronx addresses are labeled by borough rather than the generic postal city “New York”; HPD numeric borough IDs and explicit borough data take priority, with valid NYC ZIP codes as a fallback.
-- Dates use one `MM/DD/YYYY` format across HPD and DOB, and both DOB cards are sorted newest first. Technical source IDs, retrieval errors, and longer methodology notes are kept in collapsed source-details sections.
-- Yonkers: read-only Westchester County parcel/address lookup, including parcel number and verified assessment class labels, plus links to CitySquared, the Building Violations Registry, the property assessment viewer, and new-complaint intake. Full address-level Yonkers complaint/violation history is not yet available inside Ownr. New Jersey: address matching only; condition-record connectors are not yet connected.
+- NYC: read-only HPD housing complaints and violations, plus DOB complaints, civil penalties, safety violations, and OATH/ECB summonses.
+- NYC results explain complaints, violations, severity classes, and agency statuses in plain language. DOB complaints appear in one card; DOB enforcement appears in a separate card. Available source descriptions and record details remain visible inline.
+- NYC dates use `MM/DD/YYYY`; DOB record cards are sorted newest first. Bronx labels use source borough identifiers and validated fallbacks rather than generic postal-city text.
+- Yonkers: read-only Westchester County parcel/address lookup, plus official City and assessment links. Full address-level Yonkers complaint/violation history is not integrated into Ownr.
+- New Jersey: implemented statewide NJGIN parcel lookup joined to NJ DCA construction-permit/certificate records by official MOD-IV/Treasury municipality code, tax block, and lot. Production Vercel verification is pending.
+- New Jersey results disclose that construction permits are not complaints, code violations, or inspection reports. NJ municipal complaint/violation history and automated DCA Bureau of Housing Inspection history are not integrated.
+- The NJ DCA Bureau of Housing Inspection property search and municipal property-file/OPRA routes are linked for manual follow-up. These portals are not scraped or represented as automated feeds.
+- Dates in public-record cards use `MM/DD/YYYY` formatting.
 
-Address suggestions are best-effort geocoding, not verification that a building or a housing-condition record exists. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic production service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
+NJ DCA construction-permit data is raw and unaudited, covers most but not all municipalities, may lag review by two months, and purges rows after 60 months. It has no address, owner name, work description, or unit qualifier. A matched permit is tax-lot context, not a unit-level finding. NJGIN queries use the situs field `PROP_LOC` and exclude owner names and owner mailing-address fields under applicable privacy protections.
+
+Address suggestions are best-effort geocoding, not verification that a building or housing-condition record exists. The public Photon demo service has no availability guarantee and is intended for occasional use; a higher-traffic service should use a dedicated geocoder or self-host Photon. OpenStreetMap attribution is displayed beside the search field.
 
 ## Stack
 
 - Next.js App Router, TypeScript, React, and Tailwind CSS.
 - Vercel for full-stack hosting and API routes.
-- NYC Open Data Socrata APIs for current HPD/DOB read-only searches.
+- NYC Open Data Socrata APIs for read-only HPD/DOB searches.
+- NJGIN ArcGIS feature service for statewide parcel attributes.
+- NJ DCA Socrata API for construction permits and certificates.
 - OpenStreetMap address data through Photon for address suggestions.
 - Neon is reserved for later durable storage and is not required by the current read-only search flow.
 
@@ -50,12 +56,13 @@ npm run build
 ## Access and data integrity
 
 Core visitor searches and public-record results remain free, with no account requirement, subscription, paid report, or paywall. Do not repeat pricing/access claims in the user interface.
-
 - A complaint is a report, not a verified violation.
+- Permits, certificates, complaints, confirmed violations, and inspection records are distinct source categories.
 - Plain-language descriptions are explanations, not replacements for official agency wording. Unknown codes must not be assigned invented meanings.
 - An open violation status does not prove the condition remains today.
-- Missing or unavailable records are not evidence of zero history or a safe building.
+- Missing, capped, stale, or unavailable records are not evidence of zero history or a safe building.
 - Keep agency names, record dates, status, source links, query caps, and coverage limitations visible.
+- Owner names and owner mailing-address fields are excluded from NJGIN renter-search queries.
 - Ownership, LLC, deed, and portfolio features are deferred.
 
 ## Hosting and ZIP updates
