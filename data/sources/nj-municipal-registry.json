@@ -14,7 +14,7 @@
         "City of Newark"
       ],
       "verificationStatus": "official_sources_verified_manual_only",
-      "summary": "Newark provides a Code Enforcement office, an official public Non-Compliant Landlord List summarizing selected repeated housing/safety/inspection non-compliance, and a City Clerk OPRA route. The published list is a manual municipal summary with landlord-level aggregation, not an address-level case-history search or an automated Ownr source.",
+      "summary": "Newark provides Code Enforcement contacts, an official Non-Compliant Landlord List, a public address/name lookup for Retail Food Establishment health-inspection reports, and a City Clerk OPRA route. The landlord list is an aggregated municipal summary; food-health reports apply only to inspected food establishments. These sources are opened manually by visitors and are not automated Ownr data connections.",
       "sources": [
         {
           "id": "newark-code-enforcement",
@@ -50,6 +50,25 @@
             "Measures are aggregated at the landlord or controlling-ownership group and may span multiple properties and affiliated entities. Do not assign group totals to a specific address.",
             "The City says inclusion may involve pending matters and is not a final legal determination. An entry does not establish that every issue remains present today.",
             "Ownr links to the original City page only. It does not ingest or reproduce owner/group names, rank order, landlord severity scores, or aggregated counts in a property record; request individual case records from the appropriate City custodian."
+          ]
+        },
+        {
+          "id": "newark-health-inspection-lookup",
+          "title": "Newark Retail Food Establishment Health Inspection Reports",
+          "category": "retail_food_establishment_inspection_reports",
+          "accessStatus": "manual_public_search",
+          "summary": "The Newark Department of Health and Community Wellness conducts routine inspections of City businesses classified as Retail Food Establishments. The City says these establishments are to be inspected at least once per year. The public lookup lets visitors search by establishment address or name, view matching inspection entries, and open the full report. This is a food-safety source, not general building, housing, or municipal property-maintenance history.",
+          "links": [
+            {
+              "label": "Official Newark Health Inspection Lookup",
+              "url": "https://www.newarknj.gov/205/Health-Inspection-Lookup"
+            }
+          ],
+          "limitations": [
+            "Coverage is limited to Newark retail food establishments and reports available through the City health department lookup; it does not cover every commercial business or every parcel.",
+            "Food-safety findings apply to the inspected food establishment/operation. Do not attribute them to unrelated tenants, residential units, or the structural condition of the entire building.",
+            "The visitor must search the establishment name or address and review each full report at the City source. Ownr does not query, scrape, parse, cache, or count these records.",
+            "A missing search result is not proof that no inspection occurred or that a business or property has no other complaints, violations, or inspection history."
           ]
         },
         {

@@ -132,6 +132,19 @@ test("Newark official Non-Compliant Landlord List is manual-only and its aggrega
   assert.match(source.limitations.join(" "), /does not ingest or reproduce.*severity scores/i);
 });
 
+test("Newark retail food inspection lookup is manual, address-searchable, and distinct from building-code history", () => {
+  const source = byId("newark").sources.find((item) => item.id === "newark-health-inspection-lookup");
+  assert.ok(source);
+  assert.equal(source.accessStatus, "manual_public_search");
+  assert.equal(source.category, "retail_food_establishment_inspection_reports");
+  assert.ok(source.links.some((link) => link.url === "https://www.newarknj.gov/205/Health-Inspection-Lookup"));
+  assert.match(source.summary, /Retail Food Establishments/i);
+  assert.match(source.summary, /address or name/i);
+  assert.match(source.limitations.join(" "), /does not cover every commercial business/i);
+  assert.match(source.limitations.join(" "), /unrelated tenants, residential units, or the structural condition/i);
+  assert.match(source.limitations.join(" "), /does not query, scrape, parse, cache, or count/i);
+});
+
 test("SeeClickFix remains gated against automated Ownr reuse", () => {
   const source = byId("jersey-city").sources.find((item) => item.id === "jersey-city-seeclickfix");
   assert.ok(source);

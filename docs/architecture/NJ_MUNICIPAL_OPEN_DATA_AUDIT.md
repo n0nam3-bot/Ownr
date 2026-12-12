@@ -1,7 +1,7 @@
 # New Jersey municipal open-data and public-summary audit — 0.15.5
 
 **Review date:** 2026-12-12
-**Status:** Newark manual public-summary source added; no new automated municipal connector.
+**Status:** Newark manual public-summary and retail-food inspection lookup sources added; no new automated municipal connector.
 
 ## Executive finding
 
@@ -18,6 +18,15 @@ The strongest next machine-readable candidate found in this review is a narrow J
 - The City aggregates measures at the landlord/controlling-ownership level; a group can span multiple properties and affiliated entities. Never attribute those group measures to a single address, reproduce the list's owner/group names, rank, or severity score, or infer that an issue remains present today.
 - The source may include pending matters and the City states that inclusion is not a final legal determination.
 - Ownr exposes only a manual link to the original City page. There is no scraping, extraction, automated result count, or individual-property metric assignment.
+
+## Newark — Retail Food Establishment Health Inspection Lookup
+
+- Official City page: <https://www.newarknj.gov/205/Health-Inspection-Lookup>
+- The City Department of Health and Community Wellness says it conducts routine inspections of Newark Retail Food Establishments and directs visitors to search inspection reports by establishment address or name, then open the full report.
+- The City states that covered Retail Food Establishments are to be inspected at least once per year under the cited public-health standard.
+- This is a visitor-operated public search, not a documented machine-readable API or an Ownr connector. No scraping, parsing, caching, automated counts, or result ingestion is enabled.
+- This is a commercial food-safety record category only. Findings apply to the inspected food operation, not necessarily the whole building, unrelated commercial tenants, residential units, or structural condition.
+- Absence of a search result does not prove no inspection occurred or that the address has no other complaints, violations, or inspection records.
 
 ## Jersey City — Open Data portal and zoning approvals
 

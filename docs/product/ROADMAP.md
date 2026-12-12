@@ -77,6 +77,7 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Expand the exact-NJGIN manual municipality registry to Hillsborough Township after verifying its Open Data index, Building Department permit/inspection responsibilities, and OPRA route.
 - [x] Catalogue Jersey City's ODC-BY zoning driveway/carport dataset with its public Opendatasoft API documentation and exact published fields; keep it manual-only until live API, currency, block/lot, and rate-limit verification is complete.
 - [x] Add Newark's official Non-Compliant Landlord List as a manual source card; disclose rolling 12-month and landlord-group aggregation, do not assign group totals to a parcel, and do not reproduce owner names/rank/severity scores.
+- [x] Add Newark's public Retail Food Establishment Health Inspection Lookup as a manual address/name-searchable commercial source; preserve food-safety scope and do not merge it with building-code or residential-condition history.
 - [ ] Validate the Jersey City zoning dataset from the production server environment and implement it only as a narrow approvals source, with exact NJGIN block/lot checks and separate result semantics.
 - [ ] Build NJ municipal complaint, violation, inspection, and enforcement connectors only for municipalities with documented public APIs/open datasets or agency-authorized feeds. Keep municipal schemas and matching rules separate.
 - [ ] Contact SeeClickFix and complete licence/terms review for intended Ownr use and scale before considering an API connector. Do not query or bulk ingest SeeClickFix data until provider terms are cleared; its published data licence is CC BY-NC-SA 3.0 US.
@@ -122,12 +123,12 @@ Core property searches and public-record results remain free to visitors. No log
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every automated source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation. A catalogued or manually linked source is not an automated connector.
 
-## Prepared delta — 0.15.5 Newark Non-Compliant Landlord List
-- Adds the official Newark Non-Compliant Landlord List as a manual-only source card in the exact-NJGIN-matched Newark panel.
-- Discloses that the City's summary is a rolling 12-month view that may be updated/corrected, and that measures are aggregated at landlord/controlling-owner-group level and may span multiple properties.
-- Ownr links to the City's original summary only. It does not scrape, ingest, reproduce owner/group names, rankings, severity scores, or summary counts, and does not assign group metrics to the searched address. Inclusion is not a final legal determination or proof that a condition remains present.
-- Corrects stale continuity statements across the root handoff, README, project bible/map, roadmap, NJ source registry/audit, and delivery manifest.
-- Adds a focused regression test for manual-only access and aggregation protections. No automated municipal connector, database schema, credentials, or workflow changes are included. Full repository tests, typecheck, build, importer result, and Vercel deployment remain independently unverified.
+## Prepared replacement delta — 0.15.5 Newark public health and landlord sources
+- Adds the official Newark Non-Compliant Landlord List as a manual-only source in the exact-NJGIN-matched Newark panel. Its rolling-period measures are aggregated at landlord/controlling-owner-group level and may span multiple properties; Ownr links to the original City source without assigning group totals to an individual address or reproducing owner/group names, ranks, severity scores, or aggregate counts.
+- Adds Newark's public Retail Food Establishment Health Inspection Lookup as a separate manual address/name-searchable source. The City says covered establishments are to be inspected at least once per year. This source concerns food-safety inspections of the inspected operation, not structural building conditions, unrelated tenants, housing, or general code enforcement.
+- Neither source is queried, scraped, parsed, cached, or included in automated result counts. A missing result is not proof of no inspection, violation, complaint, or condition history.
+- Corrects stale continuity statements across the root handoff, README, project bible/map, roadmap, NJ source registry/audit, and delivery manifest, using the inspected raw-main 0.15.4 code as the base.
+- Adds focused regression coverage for manual-only access, address/name lookup scope, and aggregation protections. No automated municipal connector, database schema, credentials, or workflow changes are included. Full repository tests, typecheck, build, importer result, and Vercel deployment remain independently unverified.
 
 ## Superseded prepared release — 0.15.3 NJ municipal registry expansion
 - Adds official Hoboken SDL and City Clerk/OPRA sources and Newark Code Enforcement and City Clerk/OPRA sources.

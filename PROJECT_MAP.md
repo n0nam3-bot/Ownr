@@ -13,7 +13,7 @@
 ## Source inventory and documentation
 - `data/sources/catalog.json` — shared official source catalogue.
 - `data/sources/new-jersey.json` — NJ source scope, access method, and limitations; catalogue status does not imply ingestion.
-- `data/sources/nj-municipal-registry.json` — exact-NJGIN-municipality manual source registry for Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, and Fort Lee; Newark includes a manual link to the City Non-Compliant Landlord List summary. Seven-town manual pilot, not statewide coverage.
+- `data/sources/nj-municipal-registry.json` — exact-NJGIN-municipality manual source registry for Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, and Fort Lee; Newark includes manual links to the City Non-Compliant Landlord List summary and a public address/name lookup for Retail Food Establishment inspection reports. Seven-town manual pilot, not statewide coverage.
 - `docs/architecture/SOURCE_INVENTORY.md` — jurisdiction source inventory and implementation status.
 - `docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md` — local New Jersey portals, OPRA routes, matching rules, and automation restrictions.
 - `docs/architecture/NJ_MUNICIPAL_OPEN_DATA_AUDIT.md` — Jersey City Opendatasoft dataset/API audit, Hillsborough source inventory, and EPA/NJDEP automation boundaries.

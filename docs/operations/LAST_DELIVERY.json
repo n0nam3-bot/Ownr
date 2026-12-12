@@ -1,17 +1,19 @@
 {
   "product": "Ownr",
-  "prepared_release": "0.15.5-newark-non-compliant-landlord-list",
+  "prepared_release": "0.15.5-newark-public-health-and-landlord-sources",
   "base_release_marker": "0.15.4-nj-municipal-registry-expansion-bayonne-east-orange-fort-lee",
   "base_package_version": "0.15.4",
   "branch": "main",
   "base_commit_sha": null,
   "status": "prepared_not_imported_or_deployed",
   "scope": [
-    "Base on the inspected raw-main package version 0.15.4 and matching application release marker; commit SHA could not be resolved in this workspace.",
+    "Base on the inspected raw-main package version 0.15.4 and matching application release marker; latest commit SHA could not be resolved in this workspace.",
     "Add Newark official Non-Compliant Landlord List as a manual source in the exact-NJGIN-municipality Newark panel.",
-    "Document that Newark list figures are rolling 12-month landlord/controlling-owner aggregates which may span multiple properties; do not assign totals to individual addresses.",
-    "Do not ingest, scrape, or reproduce landlord/group names, rank order, severity scores, or aggregate counts in Ownr property records.",
-    "Correct stale HANDOFF, README, PROJECT_BIBLE, PROJECT_MAP, roadmap, municipal source architecture/audit, and LAST_DELIVERY continuity.",
+    "Add Newark public Retail Food Establishment Health Inspection Lookup as a separate manual address/name-searchable commercial food-safety source.",
+    "Keep landlord summary metrics aggregated at landlord/controlling-owner group level; never assign them to individual addresses or reproduce group names, ranks, or severity scores.",
+    "Keep food-safety report scope limited to inspected retail food establishments; do not associate findings with the whole building, unrelated tenants, or residential units.",
+    "Do not scrape, query, parse, cache, or count the Newark public report page; it remains manually opened by the visitor.",
+    "Correct stale handoff, README, project bible/map, roadmap, source registry/audit, and delivery continuity.",
     "Preserve all seven municipality exact-match rules, NJGIN privacy restrictions, SeeClickFix permission gate, Jersey City API validation gate, and NJDEP/EPA restrictions."
   ],
   "automated_source_changes": false,
@@ -28,6 +30,7 @@
   "municipal_sources_manual_only": [
     "newark-code-enforcement",
     "newark-non-compliant-landlord-list",
+    "newark-health-inspection-lookup",
     "newark-opra-records",
     "hoboken-sdl-citizen-portal",
     "hoboken-opra-records",
@@ -74,18 +77,19 @@
     }
   ],
   "verification": {
-    "focused_nj_registry_tests": "19/19 passed in a partial test harness using the current raw-main exact-match resolver and the current registry/NJDEP source fixture; not a substitute for the full repository suite",
+    "focused_nj_registry_tests": "20/20 passed in the partial delta harness; not the full repository suite",
     "registry_json_parse": "passed",
-    "manifest_json_parse": "passed after final manifest write; revalidated before packaging",
-    "release_marker_and_package_version_consistency": "passed; package.json 0.15.5 matches src/lib/release.ts marker 0.15.5-newark-non-compliant-landlord-list",
-    "source_and_link_schema_checks": "passed; all seven municipalities and all registered source/link records passed required-field and HTTPS checks",
-    "whitespace_and_eof_scan": "passed after normalizing all 12 delivery text files; no trailing spaces/tabs or extra blank EOF lines",
-    "zip_integrity": "passed; final 12-file archive opened and CRC-checked with zipfile.testzip()",
+    "manifest_json_parse": "passed",
+    "release_marker_and_package_version_consistency": "passed: package.json 0.15.5 matches APP_RELEASE 0.15.5-newark-public-health-and-landlord-sources",
+    "source_and_link_schema_checks": "passed: seven municipalities, unique source IDs per municipality, supported access states, HTTPS source links, and required source fields validated",
+    "whitespace_and_eof_scan": "passed: no trailing whitespace; one final newline per text file; no extra blank line at EOF",
+    "zip_integrity": "passed: final archive CRC and exact member list verified after packaging",
     "full_repository_test_suite": "not_run_partial_delta_workspace",
     "full_typecheck": "not_run_partial_delta_workspace",
     "production_build": "not_run_partial_delta_workspace",
+    "live_newark_health_report_api_verification": "not_applicable_manual_portal_only",
     "live_jersey_city_api_verification": "not_verified_endpoint_unavailable_to_workspace",
-    "live_vercel_verification": "not_verified",
+    "live_vercel_verification": "pending",
     "github_importer_result": "pending_owner_upload",
     "latest_git_commit_sha": "unavailable_clone_dns_failure"
   },
@@ -104,14 +108,14 @@
     "docs/operations/LAST_DELIVERY.json"
   ],
   "notes": [
-    "The inspected raw-main package version is 0.15.4 and src/lib/release.ts carries the matching 0.15.4-nj-municipal-registry-expansion-bayonne-east-orange-fort-lee marker. The latest full commit SHA and git log could not be resolved in this workspace.",
-    "The prepared 0.15.5 delta adds Newark official Non-Compliant Landlord List as a manual source in the exact-NJGIN-municipality Newark panel and reconciles stale release continuity records.",
-    "The seven-town municipality registry remains manual-only and pilot_not_statewide.",
-    "Newark official Non-Compliant Landlord List is a rolling 12-month public summary; measures are aggregated at landlord/controlling-owner group level and may span multiple properties. Ownr links to the original City page only and does not ingest/reproduce names, ranks, severity scores, counts, or assign group measures to an individual address.",
-    "Focused 19-test regression suite passed in a partial harness using the unchanged raw-main municipality resolver and the current registry plus NJDEP source fixture. Full repository test suite, typecheck, and build were not run.",
+    "The inspected raw-main package is 0.15.4 with matching release marker 0.15.4-nj-municipal-registry-expansion-bayonne-east-orange-fort-lee. The full current commit SHA and git log -1 were unavailable; importer and Vercel status were not verified.",
+    "This replacement 0.15.5 archive combines the previously prepared Newark Non-Compliant Landlord List with the Newark Retail Food Establishment Health Inspection Lookup. It supersedes the landlord-list-only 0.15.5 archive; upload only this combined replacement.",
+    "The seven-town NJ municipality registry remains manual-only and pilot_not_statewide.",
+    "Newark Non-Compliant Landlord List is a manual public summary. Its rolling-period measures aggregate at landlord/controlling-owner group level and may span multiple properties. Do not assign measures to individual addresses or reproduce group names, ranks, or severity scores.",
+    "Newark Retail Food Establishment Health Inspection Lookup is a manual visitor-operated search by establishment address/name. It covers Newark retail food establishments only; food-safety reports do not describe the entire building, unrelated tenants, residential units, or structural condition. Ownr does not query, scrape, parse, cache, or count the reports.",
     "Jersey City Opendatasoft API remains manual-only pending live validation, exact NJGIN block/lot matching, row freshness/status semantics, production rate limits, and attribution.",
     "SeeClickFix remains gated by licence/terms and provider confirmation; EPA ECHO robotic queries remain prohibited; NJDEP DataMiner remains manual-only.",
     "No automated source, database schema, credential, or workflow change is included.",
-    "GitHub importer result and Vercel production health are not independently verified; this delta is prepared only."
+    "Full repository tests, typecheck, build, importer result, production health, and current commit SHA are independently unverified."
   ]
 }

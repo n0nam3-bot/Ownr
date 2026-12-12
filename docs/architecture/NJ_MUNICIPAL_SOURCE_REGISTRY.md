@@ -77,6 +77,14 @@ The City publishes a list identifying landlords or controlling entities selected
 
 **Interpretation limits:** measures are aggregated at landlord/controlling-owner group level and may span multiple properties and affiliated entities. Do not assign those totals to an individual property, do not treat inclusion as a final legal determination, and do not infer that every issue remains present today. Ownr links to the original City page only; it does not reproduce owner/group names, rank order, severity scores, or summary metrics in an address record. This is not an API or complete property case history.
 
+### Retail Food Establishment Health Inspection Lookup
+
+Official City lookup instructions: <https://www.newarknj.gov/205/Health-Inspection-Lookup>
+
+The Department of Health and Community Wellness says visitors can search inspection reports by establishment address or name and open each matching full report. The City says Retail Food Establishments are to be inspected at least once per year.
+
+**Scope limits:** this is a public manual search, not an API or an Ownr connector. It does not cover every commercial business or property. Food-safety findings attach to the inspected food operation, not automatically to the whole building, apartments, other tenants, or structural condition. Ownr does not query, scrape, parse, cache, or count these records. A missing search result is not proof of no inspection history.
+
 ### City Clerk / OPRA
 
 Official City Clerk page: <https://www.newarknj.gov/166/Office-of-the-City-Clerk>
