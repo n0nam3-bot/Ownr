@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "New Jersey",
+  "registryStatus": "pilot_not_statewide",
+  "verifiedAt": "2026-12-11",
+  "matchingRule": "Municipal sources are displayed only when a returned NJGIN parcel municipality exactly matches a registry name or alias after normalization.",
+  "municipalities": [
+    {
+      "id": "jersey-city",
+      "name": "Jersey City",
+      "county": "Hudson",
+      "aliases": ["Jersey City", "City of Jersey City"],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "Jersey City has separate official routes for local code-compliance complaints and inspections, public service requests, and historical/active permits and licenses. These links provide manual access; Ownr does not query them or include their records in automated counts.",
+      "sources": [
+        {
+          "id": "jersey-city-office-code-compliance",
+          "title": "Office of Code Compliance",
+          "category": "complaint_intake_and_inspection_responsibility",
+          "accessStatus": "manual_only",
+          "summary": "The City says this office enforces local ordinances and oversees inspections of residential, commercial, and open-space properties. The office directs residents to the Resident Response Center or SeeClickFix to report complaints; this department page is not a historical case-search feed.",
+          "links": [
+            {
+              "label": "City office scope and complaint instructions",
+              "url": "https://www.jerseycitynj.gov/cityhall/public_safety/prosecutor/officeofcodecompliance"
+            }
+          ],
+          "contact": "Resident Response Center: 201-547-4900",
+          "limitations": [
+            "The department landing page explains responsibilities and complaint intake; it does not return property-specific complaint, inspection, or violation history."
+          ]
+        },
+        {
+          "id": "jersey-city-seeclickfix",
+          "title": "SeeClickFix public requests",
+          "category": "public_service_requests_and_resident_reports",
+          "accessStatus": "manual_only",
+          "summary": "Jersey City's Office of Code Compliance identifies SeeClickFix as a complaint-reporting route. Public map entries are resident-submitted service requests or reports; they are not, by themselves, verified code violations, inspection findings, or enforcement outcomes.",
+          "links": [
+            {
+              "label": "Open Jersey City public request map",
+              "url": "https://seeclickfix.com/web_portal/PTzvqioTdUqpwQchKJx1dMyo/issues/map"
+            }
+          ],
+          "limitations": [
+            "Use the map's own location controls to review requests. A report's location, category, or status does not prove that the subject property was inspected or cited."
+          ],
+          "apiReview": {
+            "status": "review_required_before_automation",
+            "documentationUrl": "https://dev.seeclickfix.com/v2/issues/",
+            "license": "Creative Commons Attribution-Noncommercial-Share Alike 3.0 United States (CC BY-NC-SA 3.0 US)",
+            "reuseRequirement": "SeeClickFix says users reusing more than occasional queries must contact the provider. Do not enable automated Ownr retrieval until the licence and intended use/scale are reviewed and provider confirmation is obtained.",
+            "apiStatus": "Not queried by Ownr"
+          }
+        },
+        {
+          "id": "jersey-city-permits-licenses",
+          "title": "Historical and active permits and licenses",
+          "category": "building_permits_and_licenses",
+          "accessStatus": "manual_public_search",
+          "summary": "The City states that its public search can retrieve historical and active permits and licenses without a customer account. Search by address, record number, or keyword; shorter or alternate address forms may return more matches.",
+          "links": [
+            {
+              "label": "Open Jersey City public permitting and licensing search",
+              "url": "https://jerseycitynj-energovpub.tylerhost.net/apps/selfservice"
+            },
+            {
+              "label": "City public-search instructions and limitations",
+              "url": "https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment"
+            }
+          ],
+          "limitations": [
+            "Permit and license results are not equivalent to complaints, confirmed violations, inspection reports, or proof that permitted work was completed."
+          ]
+        }
+      ]
+    }
+  ]
+}

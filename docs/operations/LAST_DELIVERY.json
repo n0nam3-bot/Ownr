@@ -1,55 +1,71 @@
 {
   "product": "Ownr",
-  "prepared_release": "0.15.1-nj-official-condition-access-address-area-reset",
-  "base_release_marker": "0.15.0-nyc-dob-permit-co-history",
+  "prepared_release": "0.15.2-nj-municipal-registry-jersey-city-pilot",
+  "base_release_marker": "0.15.1-nj-official-condition-access-address-area-reset",
   "branch": "main",
+  "base_commit_sha": null,
   "status": "prepared_not_imported_or_deployed",
   "scope": [
-    "NJ official manual condition-record access",
-    "Property-specific editable OPRA request draft",
-    "NJ municipal/DCA source catalog and architecture",
-    "Address-area selector reset wiring"
+    "NJ municipality source registry (Jersey City pilot only)",
+    "Municipality-specific manual municipal source panel selected from matched NJGIN parcel municipality",
+    "Official Jersey City code-compliance and complaint-intake access",
+    "Jersey City public SeeClickFix request map (manual only; API reuse gated)",
+    "Jersey City historical/active public permits and licenses search access",
+    "Release, handoff, map, roadmap, and source architecture updates",
+    "Complete New Jersey page CSS-module styles for the existing results page and new municipal source panel"
   ],
-  "automated_source_changes": false,
-  "manual_sources_catalogued": [
-    "nj-dca-bhi",
-    "nj-dca-fire-safety",
-    "nj-dca-elevator-safety",
-    "nj-municipal-property-condition-files"
+  "automated_municipal_source_changes": false,
+  "registry_status": "pilot_not_statewide",
+  "municipalities_catalogued": [
+    "jersey-city"
+  ],
+  "sources_manual_only": [
+    "jersey-city-office-code-compliance",
+    "jersey-city-seeclickfix",
+    "jersey-city-permits-licenses"
+  ],
+  "api_reuse_gates": [
+    {
+      "source": "jersey-city-seeclickfix",
+      "status": "review_required_before_automation",
+      "reason": "Published CC BY-NC-SA 3.0 US licence; provider requests contact for reuse beyond occasional queries. Ownr does not call the API."
+    }
   ],
   "verification": {
-    "focused_tests": "16/16 passed",
-    "node_syntax_checks": "passed",
-    "typescript_declaration_check": "passed",
-    "new_jersey_page_tsx_transpile": "passed with zero diagnostics",
+    "focused_tests": "8/8 passed",
+    "module_syntax": "passed",
+    "registry_json_parse": "passed",
+    "tsx_transpile": "passed",
     "full_test_suite": "not_run",
     "full_typecheck": "not_run",
     "production_build": "not_run",
-    "live_vercel_verification": "pending"
+    "live_vercel_verification": "pending",
+    "git_diff_check": "not_available_without_repository_checkout",
+    "whitespace_scan": "passed"
   },
   "files": [
     "HANDOFF.md",
     "PROJECT_BIBLE.md",
     "PROJECT_MAP.md",
     "package.json",
-    "data/sources/new-jersey.json",
-    "docs/architecture/NEW_JERSEY_CONDITION_RECORDS.md",
+    "data/sources/nj-municipal-registry.json",
+    "docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md",
     "docs/operations/LAST_DELIVERY.json",
     "docs/product/ROADMAP.md",
     "src/app/new-jersey-search/page.tsx",
     "src/app/new-jersey-search/page.module.css",
-    "src/components/search-form.tsx",
-    "src/lib/jurisdictions/new-jersey/opra-request.mjs",
-    "src/lib/jurisdictions/new-jersey/opra-request.d.mts",
     "src/lib/release.ts",
-    "tests/nj-opra-request.test.mjs",
-    "tests/nj-condition-source-catalog.test.mjs",
-    "tests/nj-condition-page.test.mjs"
+    "src/lib/jurisdictions/new-jersey/municipal-registry.mjs",
+    "src/lib/jurisdictions/new-jersey/municipal-registry.d.mts",
+    "tests/nj-municipal-registry.test.mjs"
   ],
   "notes": [
-    "Manual DCA/municipal sources are catalogued, not automated connectors.",
-    "The OPRA draft is editable and is not transmitted or submitted by Ownr.",
-    "Do not infer zero history or property safety from unavailable or absent records.",
-    "The ZIP excludes all workflow files and unchanged helper/test files already present on the inspected main snapshot."
+    "Only the exact municipality value from an NJGIN-matched parcel can select a municipality registry entry; no fuzzy address matching is used.",
+    "Jersey City source links are manual only and do not contribute automated retrieval rows, status, or counts.",
+    "SeeClickFix API is not queried; licence/terms review and provider confirmation are required before automated Ownr use.",
+    "Resident reports/service requests are not verified code violations, inspection findings, or enforcement outcomes.",
+    "The city's public permitting portal supports historical/active permits and licenses without an account according to the city; these records are not inspection/violation proof.",
+    "No workflow files are included. The package does not alter source adapters for NYC, Yonkers, NJGIN, or NJ DCA.",
+    "The full repository tests, typecheck, build, importer result, current commit SHA, and Vercel deployment remain unverified."
   ]
 }

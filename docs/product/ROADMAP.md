@@ -6,7 +6,7 @@ Core property searches and public-record results remain free to visitors. No log
 ## Phase 0 — Bootstrap and repository foundation
 - [x] Establish the Ownr repository, project rules, application shell, source catalog, schema, tests, handoff documents, and ZIP import workflow.
 - [x] Import bootstrap through GitHub Actions.
-- [ ] Confirm the 0.15.0 importer commit and Vercel production health after checking the actual imported commit; a package/release marker alone is not deployment proof.
+- [ ] Reconcile the 0.15.1 importer commit with `LAST_DELIVERY.json` and verify Vercel production health; raw source/version markers alone are not deployment proof.
 
 ## Phase 1 — NYC renter-focused housing history
 - [x] Implement NYC HPD address normalization and live read-only lookup beginning with Buildings Subject to HPD Jurisdiction.
@@ -72,8 +72,10 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Add a property-specific municipal OPRA request draft populated with the searched address and any matched NJGIN municipality, county, block, lot, qualifier, and parcel ID. The visitor must verify parcel candidates and submit the request independently.
 - [x] Catalogue DCA Fire Safety, DCA Elevator Safety, and municipal construction/condition files as manual sources with explicit access and coverage limits.
 - [ ] Verify NJGIN parcel search and NJ DCA integration against live Vercel searches, including municipality/tax-lot joins, source freshness, rate limits, exact-town fallback, and result caps.
-- [ ] Establish a municipality connector registry with system/vendor, responsible office, official public portal/API, record categories, identifiers, coverage, and verification state.
-- [ ] Build NJ municipal complaint, violation, inspection, and enforcement connectors first for municipalities with documented public APIs/open datasets or agency-authorized feeds. Keep municipal schemas and matching rules separate.
+- [x] Establish the initial municipality source registry with system/vendor, responsible office, official public portal/API, record categories, access method, limitations, and verification state. The first verified entry is Jersey City; the registry explicitly remains a non-statewide pilot.
+- [ ] Build NJ municipal complaint, violation, inspection, and enforcement connectors only for municipalities with documented public APIs/open datasets or agency-authorized feeds. Keep municipal schemas and matching rules separate.
+- [ ] Contact SeeClickFix and complete licence/terms review for intended Ownr use and scale before considering an API connector. Do not query or bulk ingest SeeClickFix data until provider terms are cleared; its published data licence is CC BY-NC-SA 3.0 US.
+- [ ] Expand the registry to the next municipality only after official department/portal links, records categories, identifiers, access conditions, and current coverage are independently verified.
 - [ ] Automate DCA BHI, Fire Safety, or Elevator Safety only after an officially supported machine-readable interface or authorized feed is identified. Do not scrape or reverse-engineer service portals.
 - [x] Keep automated NJ permit retrieval separate from manually linked DCA portals and the visitor-editable OPRA request draft; manual sources do not contribute automated result counts.
 - [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports.
@@ -108,10 +110,9 @@ Core property searches and public-record results remain free to visitors. No log
 
 ## Current release and repository inspection state — 2026-12-11
 
-- The inspectable raw `main` files show `package.json` version `0.15.0`, the `0.15.0-nyc-dob-permit-co-history` release marker, and the DOB permit/C/O connector and tests.
-- `docs/operations/LAST_DELIVERY.json` still records `pushed_to_github: false` and Vercel deployment as pending. Older handoff/roadmap language also describes 0.14.0 as the main base. These records conflict; the exact latest commit SHA and `git log -1` were not independently verified during this inspection.
-- Do not call 0.15.0 deployed and do not re-upload its archive solely because the manifest is stale. Confirm the importer commit and Vercel deployment in the GitHub/Vercel interfaces.
-- The 0.15.0 delivery record reports 31 passing tests in its partial delivery workspace. It explicitly states that the full project typecheck and Next.js production build were not run there; run the complete `npm test`, `npm run typecheck`, and `npm run build` after the imported baseline is confirmed.
+- The inspectable raw `main` files show `package.json` version `0.15.1` and release marker `0.15.1-nj-official-condition-access-address-area-reset`, including the NJ manual-access/OPRA and address-area-reset files.
+- `docs/operations/LAST_DELIVERY.json` still labels the 0.15.1 package `prepared_not_imported_or_deployed`. The source files are visible on raw `main`, but the exact latest commit SHA/`git log -1` and production deployment were not independently verified from this workspace. Reconcile importer history and Vercel; do not infer production deployment from a version marker.
+- The 0.15.2 delivery record will preserve this limitation while adding a Jersey City manual source registry pilot; it does not enable automated municipal record retrieval.
 - 0.15.0 adds separate read-only DOB NOW/BIS construction permit and legacy/current Certificate of Occupancy histories. They are called for valid borough-qualified NYC addresses even when HPD has no matching building profile, so houses and commercial premises can receive independent DOB property-record context where the datasets match.
 - Source counts and records remain separate. Current DOB NOW C/O uses verified BINs only; filer-address fields are never used for subject-building matching, and DOB enforcement respondent records never seed BIN identity.
 
@@ -120,10 +121,16 @@ Core property searches and public-record results remain free to visitors. No log
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.
 
 
-## Prepared release — 0.15.1 NJ official condition-record access
+## Prepared release — 0.15.1 NJ official condition-record access and address-area reset
 
 - Adds manual official links for DCA Housing Inspection, Fire Safety, and Elevator Safety, plus a property-specific municipal OPRA request draft. These are source-discovery tools only; they are not automated inspection/complaint/violation connectors.
 - Adds catalog entries for the three DCA programs and municipal condition files with `integrationStatus: "catalogued"`.
-- Includes the address-area automatic reset behavior in the search form; verify that imported `src/components/search-form.tsx` calls the reset helper already present on `main`.
-- The next NJ engineering step is a municipality/source registry and a first connector against a documented open API or authorized feed—not portal scraping.
-- Import, full tests, typecheck, build, and Vercel deployment remain pending for this prepared delta.
+- Includes the address-area automatic reset behavior in the search form.
+- The 0.15.1 code files are visible on raw `main`, but the matching delivery manifest has not been reconciled with the importer/commit and production state in this workspace.
+
+## Prepared release — 0.15.2 Jersey City municipal source-registry pilot
+
+- Adds the initial NJ municipal source registry and municipality-specific manual source panel for Jersey City, selected only when an NJGIN-matched parcel confirms that municipality.
+- Exposes the official Office of Code Compliance page, SeeClickFix public request map, and public permits/licensing search, with explicit source scope and caveats.
+- Keeps all three access paths manual and excluded from automated source counts. SeeClickFix API reuse is gated pending licence/terms review and provider confirmation.
+- Eight focused regression tests pass for strict municipality matching, no-parcel behavior, manual-source boundaries, the SeeClickFix permission gate, results-page wiring, and complete CSS-module class coverage. Full repository tests/typecheck/build, importer result, and Vercel production checks remain pending for this prepared delta.

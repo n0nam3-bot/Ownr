@@ -67,7 +67,9 @@
 - NJ construction-code rule N.J.A.C. 5:23-4.5(a) requires central municipal construction-enforcement property files by block and lot for properties with a permit issued/requested or municipal enforcing-agency action. These files include relevant inspection reports and correspondence for permit or certificate applications; this is not a guarantee that every complaint or other department record is included.
 - `src/lib/jurisdictions/new-jersey/opra-request.mjs` creates an editable OPRA request draft using the searched address and NJGIN parcel identifiers where available. It does not transmit a request. Visitors must verify the correct parcel and submit to the appropriate local custodian; redactions, exemptions, fees, and records retention may apply.
 - `data/sources/new-jersey.json` catalogues BHI, Fire Safety, Elevator Safety, and municipal condition files with `integrationStatus: "catalogued"`. Catalogued means documented/manual access, not automated search. Do not scrape or reverse-engineer portals.
-- Next NJ engineering work is a municipality/source registry, then connectors only for documented public APIs/open datasets or agency-authorized feeds. Keep complaints, inspections, issued violations/orders, permits, certificates, and judgments as distinct record categories.
+- Prepared 0.15.2 adds `data/sources/nj-municipal-registry.json` and a Jersey City-specific results panel selected only from the municipality value on a returned NJGIN parcel. It exposes the official Code Compliance page, SeeClickFix resident-request map, and public permits/licensing search as manual access routes. No municipal record feed is automatically queried.
+- The Jersey City SeeClickFix API is not enabled. Its published data licence is CC BY-NC-SA 3.0 US and provider guidance requires contact for reuse beyond occasional queries. Review intended use/scale and obtain provider confirmation before any automated Ownr query. Public resident requests remain reports, not verified violations or inspection outcomes.
+- Extend the source registry municipality-by-municipality. Promote a source to an automated connector only after documented public API/open-data terms or agency-authorized access are confirmed. Keep complaints, inspections, issued violations/orders, permits, certificates, and judgments as distinct record categories.
 
 ## Secondary ownership principles
 - Registered contacts, agents, deed parties, assessed owners, and beneficial owners are separate concepts.
@@ -89,22 +91,30 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Current base — 0.15.0 NYC DOB permit and Certificate of Occupancy history
-- The raw `main` package and application release marker both show 0.15.0. The prior `LAST_DELIVERY.json` still records import/deployment as pending; production deployment is not inferred from the version marker.
+## Inspected base — 0.15.1 NJ official condition-record access and address-area reset
+- The inspected raw `main` package and application release marker both show 0.15.1. The previous `LAST_DELIVERY.json` still labels that package prepared/not imported/deployed, so importer history and production deployment remain unverified in this workspace.
 - Queries DOB NOW approved permits, legacy BIS permits, legacy BIS Certificates of Occupancy, and current DOB NOW Certificates of Occupancy as separate source families. This supports property-record context for houses and business premises even where HPD has no housing-building profile.
 - Current DOB NOW C/O uses a verified seven-digit subject BIN only. BINs may be seeded by HPD matched-building records or this connector's own exact-address-matched permit/legacy-C/O rows; no DOB complaint, enforcement, civil penalty, or OATH/ECB respondent record may seed subject property identity.
 - Permits and C/Os remain separate from complaints, violations, and inspections. This release has not added the separately excluded electrical, elevator, or limited alteration permit feeds, nor comprehensive DOB inspection history.
 - NYC DCP PLUTO supplies address-to-tax-lot context for land-use categories, NYC building class, tax class, BBL/block/lot, and selected unit/building facts. PLUTO queries exclude owner fields and require borough or ZIP.
 - Shared NJ MOD-IV, NYS assessment, and NYC PLUTO code descriptions cover residential houses, apartments, mixed-use, commercial/office, retail/restaurant, industrial, and other mapped categories.
 - Permit and C/O counts remain separate. Permits are not evidence of completed work or inspection; C/Os are not current safety certifications. The four feeds do not provide comprehensive inspection history.
-- No business-directory, tenant, legal-entity, ownership, or new municipal condition-history sources were added. NJ permit/BHI and Yonkers source boundaries remain explicit.
+- No business-directory, tenant, legal-entity, ownership, or automated municipal condition-history connector was added. NJ permit/BHI and Yonkers source boundaries remain explicit.
 
-## Prepared release — 0.15.1 address area auto reset
+## Prepared release — 0.15.1 address-area reset and NJ manual condition-record access
 - Extends the existing shared search form behavior; it does not change address suggestion providers, region inference, search routes, query parameters, or data-source calls.
 - Clearing the address resets the selector to `all` / automatic mode immediately. Subsequent typing retains automatic mode so the new address is independently inferred.
 - Partial edits to a non-empty address preserve a visitor's explicit manual area selection. Edits after an autocomplete selection continue to revert to automatic mode as before.
 - Adds a small pure state-transition helper and regression tests for clearing, replacement typing, partial editing, and autocomplete-selected text.
+- The package added manual DCA Housing/Fire/Elevator access and the editable municipal OPRA request draft. These did not create automated inspection/complaint/violation connectors.
 - Full repository typecheck, complete test suite, production build, importer result, and deployed behavior remain pending after upload.
+
+## Prepared release — 0.15.2 Jersey City municipal source-registry pilot
+- Adds a machine-readable New Jersey municipal source registry, initially verified for Jersey City only; it is explicitly marked pilot/non-statewide.
+- Shows municipality-specific local source access only when the municipality reported by a returned NJGIN parcel exactly matches a registry name or alias. No municipality is inferred from a fuzzy street/address string.
+- Provides manual access to the Jersey City Office of Code Compliance, SeeClickFix public request map, and historical/active public permits and licensing search. These sources are not queried by Ownr and do not contribute to source status/counts.
+- SeeClickFix API access remains disabled pending licence/terms review and provider confirmation for Ownr's intended reuse. The public issue map is described as resident reports/service requests, not verified violations or inspection findings.
+- Adds focused municipality resolver tests; full app tests/typecheck/build, importer result, live Vercel behavior, and visual QA remain pending.
 
 ## Decisions
 - Keep core search and results free and usable without an account.

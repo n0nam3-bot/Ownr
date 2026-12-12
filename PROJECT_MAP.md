@@ -76,7 +76,11 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 ## New Jersey parcel and construction-permit search
 - `src/lib/jurisdictions/new-jersey/records.mjs` performs read-only NJGIN situs-address/municipality matching and joins NJ DCA monthly construction permit/certificate records by exact MOD-IV municipality code, block, and lot.
 - `src/lib/jurisdictions/new-jersey/records.d.mts` publishes the typed server result contract.
-- `src/app/new-jersey-search/page.tsx` renders parcel matches, DCA permit/certificate history, source status, manual DCA Housing/Fire/Elevator links, and a property-aware municipal OPRA request draft.
+- `src/app/new-jersey-search/page.tsx` renders parcel matches, DCA permit/certificate history, source status, manual DCA routes, a property-aware OPRA draft, and municipality-matched local-source access.
+- `data/sources/nj-municipal-registry.json` is the pilot municipal source registry. The current verified entry is Jersey City; its links are manual only and not included in automated result counts.
+- `src/lib/jurisdictions/new-jersey/municipal-registry.mjs` and `.d.mts` normalize official municipality names and resolve source entries only from NJGIN-matched parcel municipality values.
+- `tests/nj-municipal-registry.test.mjs` protects strict municipality matching, alias handling, no-match behavior, manual-source status, and the SeeClickFix automation gate.
+- `docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md` records Jersey City source scope, SeeClickFix licence/terms limitations, and criteria for adding verified municipalities or enabling automation.
 - `src/app/new-jersey-search/page.module.css` contains the mobile-responsive NJ result styles.
 - `src/components/search-form.tsx` normalizes subaddresses globally before region inference, suggestions, and final routing; valid NJ address matches route to the dedicated page.
 - `data/sources/new-jersey.json` catalogs NJ permits plus manual-only BHI, Fire Safety, Elevator Safety, and municipal property-condition files; only queried sources appear in automated source counts.
@@ -122,6 +126,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 ## Source and product documentation
 - `docs/architecture/SOURCE_INVENTORY.md` records official sources, source semantics, access limits, connector locations, and verification states.
 - `docs/architecture/NEW_JERSEY_CONDITION_RECORDS.md` records verified DCA manual sources, OPRA request helper semantics, and future NJ connector criteria.
+- `docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md` documents the municipality registry, Jersey City pilot, manual/automated distinction, and provider permission gate.
 - `docs/architecture/INVARIANTS.md` records source provenance, jurisdiction boundaries, privacy protections, and non-overclaiming requirements.
 - `docs/product/ROADMAP.md` sequences NYC improvements, Yonkers verification/source access, NJ parcel/permit validation, address discovery, and municipality-level NJ condition-record expansion.
 - `docs/README.md` indexes the current architecture and jurisdiction documentation.

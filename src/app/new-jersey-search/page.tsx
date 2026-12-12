@@ -4,6 +4,8 @@ import { SearchForm } from "@/components/search-form";
 import { SiteHeader } from "@/components/site-header";
 import { formatPublicDate } from "@/lib/date-format.mjs";
 import { buildNjOpraRequestTemplate } from "@/lib/jurisdictions/new-jersey/opra-request.mjs";
+import { resolveNjMunicipalitySources } from "@/lib/jurisdictions/new-jersey/municipal-registry.mjs";
+import njMunicipalRegistry from "../../../data/sources/nj-municipal-registry.json";
 import { searchNewJerseyPropertyAddress } from "@/lib/jurisdictions/new-jersey/records.mjs";
 import { describeNjPropertyClass } from "@/lib/property-classification.mjs";
 import type { NjPropertySearchResult } from "@/lib/jurisdictions/new-jersey/records.mjs";
@@ -99,6 +101,54 @@ function PermitSection({ result }: { result: NjPropertySearchResult }) {
     </section>
   );
 }
+function MunicipalSourceAccess({ result }: { result: NjPropertySearchResult }) {
+  const municipalities = resolveNjMunicipalitySources(result.properties, njMunicipalRegistry.municipalities);
+  if (!municipalities.length) return null;
+
+  return (
+    <section className={styles.section} aria-label="Municipality-specific public record sources">
+      {municipalities.map((municipality) => (
+        <div key={municipality.id}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <p className={styles.eyebrow}>VERIFIED MUNICIPAL SOURCE PILOT · {municipality.county.toUpperCase()} COUNTY</p>
+              <h2 id={`municipal-sources-${municipality.id}`}>Local records in {municipality.name}</h2>
+            </div>
+            <span className={styles.count}>Manual access only</span>
+          </div>
+          <p className={styles.sectionIntro}>{municipality.summary}</p>
+          <div className={styles.records}>
+            {municipality.sources.map((source) => (
+              <article className={styles.record} key={source.id}>
+                <h3>{source.title}</h3>
+                <p className={styles.message}>{source.summary}</p>
+                {"contact" in source && source.contact ? <p className={styles.message}>{source.contact}</p> : null}
+                <div className={styles.referenceLinksInline}>
+                  {source.links.map((link) => (
+                    <a href={link.url} target="_blank" rel="noreferrer" key={link.url}>
+                      {link.label} <ExternalLink size={13} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+                {source.limitations.map((limitation) => (
+                  <p className={styles.sourceNote} key={limitation}>{limitation}</p>
+                ))}
+                {"apiReview" in source && source.apiReview ? (
+                  <p className={styles.sourceNote}>
+                    Automated access is disabled pending licence/terms review and provider confirmation. The published API rules identify a CC BY-NC-SA 3.0 US data licence and require provider contact for reuse beyond occasional queries. {" "}
+                    <a href={source.apiReview.documentationUrl} target="_blank" rel="noreferrer">Review API documentation <ExternalLink size={12} aria-hidden="true" /></a>
+                  </p>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p className={styles.sourceNote}>These municipality-specific links are not Ownr searches and do not contribute to automated source counts. Resident reports are not proof of a violation, inspection, or enforcement action. Municipal-source coverage is a pilot, not a statewide directory.</p>
+    </section>
+  );
+}
+
 function RecordCoverageNotice({ result }: { result: NjPropertySearchResult }) {
   const opraDraft = buildNjOpraRequestTemplate(result);
   return (
@@ -155,7 +205,9 @@ function SourceMethodology({ result }: { result: NjPropertySearchResult }) {
         {result.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
         <li>Parcel matching uses the NJGIN property-location field and municipality name. It does not use owner mailing address fields.</li>
         <li>DCA permit rows are joined with the NJGIN MOD-IV code, exact block, and exact lot. DCA&apos;s separate `comu` field is not used as a parcel join key.</li>
-        <li>Manual DCA inspection portals and the municipal OPRA request draft are not automated Ownr searches and do not contribute records to the source status/count display.</li>
+        <li>Manual DCA inspection portals, municipality-specific registry links, and the municipal OPRA request draft are not automated Ownr searches and do not contribute records to the source status/count display.</li>
+        <li>Municipal registry entries are selected only from the municipality field of a returned NJGIN parcel. No town is inferred from a fuzzy address or text fragment.</li>
+        <li>Jersey City SeeClickFix entries are resident-submitted reports/service requests, not verified code violations or inspection findings; Ownr does not query the SeeClickFix API.</li>
       </ul>
       <div className={styles.referenceLinksInline}>
         <a href="https://www.nj.gov/njgin/edata/parcels/" target="_blank" rel="noreferrer">NJGIN parcel source <ExternalLink size={13} aria-hidden="true" /></a>
@@ -202,6 +254,7 @@ export default async function NewJerseySearchPage({ searchParams }: PageProps) {
             </section>
             <ParcelSection result={result} />
             <PermitSection result={result} />
+            <MunicipalSourceAccess result={result} />
             <RecordCoverageNotice result={result} />
             <SourceMethodology result={result} />
           </>

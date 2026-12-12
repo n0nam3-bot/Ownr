@@ -1,8 +1,8 @@
 {
   "name": "ownr",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "private": true,
-  "description": "Free renter-first property-address research for NYC, Yonkers, and New Jersey, including property-use context, NYC DOB permit and occupancy history, and official NJ inspection and municipal-record access paths.",
+  "description": "Free renter-first property-address research for NYC, Yonkers, and New Jersey, including property-use context, NYC DOB permit and occupancy history, and municipality-specific official NJ record access.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
