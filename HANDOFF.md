@@ -3,8 +3,8 @@
 **Product:** Ownr
 **Repository:** https://github.com/n0nam3-bot/Ownr
 **Branch:** `main`
-**Current main release marker:** `0.15.0-nyc-dob-permit-co-history` (`package.json` version `0.15.0`; `src/lib/release.ts` carries the same marker in the raw `main` snapshot).
-**Prepared release:** `0.15.1-address-area-auto-reset`
+**Verified raw-main base marker:** `0.15.0-nyc-dob-permit-co-history` (`package.json` version `0.15.0`; `src/lib/release.ts` carries the same marker in the available raw-main snapshot).
+**Prepared combined release:** `0.15.1-nj-official-condition-access-address-area-reset`
 **Base commit:** Not independently resolved in this workspace. A full SHA is informational, never an import gate.
 
 ## Product and operating rules
@@ -17,7 +17,7 @@
 - **NYC:** Read-only HPD housing-condition and DOB complaint/enforcement searches, using source-side pagination and separate aggregate counts. HPD coverage is not a directory of all NYC buildings. DOB address-based sources are queried separately and may provide relevant records for houses and commercial premises. 0.14.0 adds NYC DCP PLUTO tax-lot land-use/building context.
 - **NYC property history:** 0.15.0 adds separate DOB NOW/BIS construction-permit and Certificate of Occupancy histories for matched NYC houses, multifamily, mixed-use, and commercial premises.
 - **Yonkers:** Read-only Westchester County GIS parcel lookup plus official City/assessment links. Existing `PROPERTYCLASS` values are translated through verified NYS assessment codes for houses, apartments, mixed-use and common commercial uses. City complaints and violations are not integrated inline. Do not scrape or reverse-engineer CitySquared.
-- **New Jersey:** NJGIN parcel lookup and NJ DCA construction-permit/certificate history. Existing MOD-IV property classes are translated for residential, apartment, commercial, and industrial premises. Complaints, municipal code violations, and individual inspection reports are not connected statewide. Do not represent permits as condition history.
+- **New Jersey:** NJGIN parcel lookup and NJ DCA construction-permit/certificate history are the automated sources. Release 0.15.1 adds manual DCA Housing Inspection, Fire Safety, and Elevator Safety portal links plus a property-aware municipal OPRA request draft. These are not automated connectors; complaints, municipal violations, and individual inspection reports are not automatically searched statewide. Do not represent permits as condition history.
 
 ## Address discovery and area selection
 - NYC and Yonkers suggestions use Photon/OpenStreetMap. New Jersey uses the official NJGIN geocoder first, with Photon as a secondary provider.
@@ -48,26 +48,32 @@
 - Keep complaints/reports separate from agency-issued violations, permits, certificates, inspections, and assessments. Preserve agency wording, dates, IDs, statuses, URLs, and source status.
 - Never invent records, dates, statuses, codes, coverage, zero-history, or safe/unsafe conclusions. Unknown, missing, capped, stale, ambiguous, and unavailable results must remain explicit.
 
-## Existing New Jersey source boundaries
+## New Jersey source boundaries and 0.15.1 condition-record access
 - `PROP_LOC` is the NJ parcel situs-address field; `MUN_NAME` is the municipality. Never query or display owner mailing-address fields (`ST_ADDRESS`, `CITY_STATE`, `ZIP5`) or owner names.
 - DCA construction-permit rows have no property street address. Join only by NJGIN four-digit MOD-IV/Treasury municipality code (`CD_CODE` / `treasurycode`) plus exact text block and lot. DCA `comu` is not a parcel join key.
 - `GIS_PIN` is preferred for parcel identity. `PIN_NODUP` may contain `XXXNLL` and must not be presented as a unique parcel ID.
 - DCA records are tax-lot context, not unit-specific work. The monthly feed is raw/unaudited, covers most but not all municipalities, has a review lag, and purges rows after 60 months.
-- NJ DCA Bureau of Housing Inspection and municipal property-file/OPRA paths remain manual sources. Do not scrape these portals or claim automated coverage.
+- DCA Bureau of Housing Inspection remains a manual portal path for hotels and multiple dwellings generally containing three or more dwelling units, subject to statutory exclusions and local cooperative arrangements.
+- DCA Fire Safety is a manual service-portal path for State Bureau of Fire Code Enforcement matters on file with that program. It is not a complete record of every local fire official's inspections or municipal fire-code enforcement.
+- DCA Elevator Safety registers elevator devices statewide and offers a manual portal search by county and municipality. Inspection jurisdiction may belong to the State, a local subcode official, or a third-party agency; the portal is not a complete building inspection history.
+- N.J.A.C. 5:23-4.5(a) requires municipal construction-enforcing agencies to keep central property files by block and lot for properties with a permit issued/requested or an enforcing-agency action. Those files include relevant inspection reports and correspondence for permit/C/O applications; this rule does not establish that all complaints or all department records appear there.
+- `src/lib/jurisdictions/new-jersey/opra-request.mjs` builds an editable OPRA request draft using the searched address and matched NJGIN municipal/county/block/lot/qualifier/parcel data where available. It does not submit a request. Visitors must verify the correct parcel and deliver the request to the appropriate records custodian.
+- DCA BHI, Fire Safety, Elevator Safety, and municipal files are `catalogued` manual sources only. They do not contribute to Ownr's automated source status/count display. Do not scrape portals or reverse-engineer undocumented endpoints.
+- Continue NJ automation through a municipality/source registry and connectors for documented public APIs/open datasets or agency-authorized feeds only. Keep each municipality's records system and matching logic separate.
 
-## Verification required for 0.15.1
-1. Upload only the **0.15.1 address-area reset delta ZIP** to `uploads/` using GitHub's web UI. Do not re-upload 0.15.0 or earlier releases. Upload the ZIP without extracting it.
+## Prepared 0.15.1 scope and verification
+1. Upload only the **combined 0.15.1 NJ official condition-record access + address-area reset delta ZIP** to `uploads/` using GitHub's web UI. Do not upload the previous standalone 0.15.1 area-reset ZIP as well; this combined ZIP includes that change and adds the NJ manual-access/OPRA feature. Upload the ZIP without extracting it.
 2. Confirm importer success and the new commit on `main`; Vercel Git integration handles deployment.
-3. Require `npm run typecheck`, `npm test`, and `npm run build` to pass before considering the release deployed.
-4. Test manual NYC, Yonkers, and New Jersey area selections, clear the prior address, and verify that the selector immediately shows `Automatic area detection` before typing the replacement address.
-5. Verify that typing after clearing keeps automatic mode and still infers NYC, Yonkers, and NJ correctly; test a complete NJ address without a state abbreviation.
-6. Verify that editing a still-populated address preserves a manually selected area, while editing an autocomplete-selected address retains the current automatic fallback.
-7. Verify the address clear control, keyboard deletion, manual typing, autocomplete selection, suggestion filtering, and narrow mobile layout.
+3. Require the complete `npm test`, `npm run typecheck`, and `npm run build` to pass before considering the release deployed.
+4. On a searched NJ property, verify the manual BHI, Fire Safety, Elevator Safety, municipal-file, GRC, and adoptable OPRA form links open the correct official destinations.
+5. Verify the OPRA draft uses the searched address and exact returned municipality/county/block/lot/qualifier/parcel ID; test multiple parcels and no-parcel-match fallback. Manually confirm the parcel before submission. Verify the text is editable and does not submit automatically.
+6. Confirm DCA/municipal manual sources are not shown as searched rows, source counts, complaint totals, or verified inspection/violation results.
+7. Verify the address-area reset in NYC, Yonkers, and NJ: clear a manually scoped address, confirm immediate automatic mode, type a replacement, and confirm jurisdiction inference; ensure partial edits preserve a manual area.
 8. Do not claim production deployment or visual QA until importer, Vercel checks, and the deployed search flow are verified.
 
-## Outstanding verification inherited from 0.15.0
-- The raw `main` package and release marker show 0.15.0, but the existing delivery manifest still records its earlier import/deployment as pending. Resolve that historical delivery status from GitHub Actions and Vercel; do not infer a successful deployment from the marker alone.
-- Run the complete repository regression suite, typecheck, and production build after import.
+## Outstanding verification inherited from 0.15.0 and release-state reconciliation
+- The available raw `main` package and release marker show 0.15.0, while the 0.15.0 delivery manifest still records its earlier import/deployment as pending. The exact latest commit SHA and `git log -1` could not be verified in this workspace. The prepared 0.15.1 combined delta is not yet imported or deployed. Resolve history from GitHub Actions and Vercel; do not infer a successful deployment from a version marker.
+- Run the complete repository regression suite, typecheck, and production build after import. Focused tests in this delivery do not replace the full suite.
 - Verify representative NYC houses, multifamily, mixed-use, commercial/office, retail/restaurant, and industrial addresses in all five boroughs against the four DOB permit/C/O datasets.
 - Confirm current DOB NOW C/O queries use verified seven-digit BINs only, never filer-address fields, and never BINs seeded from DOB complaint/enforcement/OATH respondent rows.
 - Continue the source-side DOB permit/C/O pagination and comprehensive standalone DOB inspection-history roadmap work separately.

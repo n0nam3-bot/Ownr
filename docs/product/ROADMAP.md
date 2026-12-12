@@ -68,10 +68,14 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Add a dedicated New Jersey results route, mobile layout, source status, original permit fields, official record links, and explicit completeness limits.
 - [x] Accept common free-form, comma-free manual addresses; exact-filter municipality and property situs after both primary and street-only fallback queries.
 - [x] Add one bounded retry for transient 429/502/503/504 responses and 25-row permit rendering over a 150-row ordered source cap.
-- [x] Add direct manual access to the NJ DCA Bureau of Housing Inspection property search and municipality property-file/OPRA references; do not treat these as automated feeds.
+- [x] Add direct manual access to the NJ DCA Bureau of Housing Inspection, Fire Safety, and Elevator Safety portals, with program and jurisdiction scope disclosures; do not treat these as automated feeds.
+- [x] Add a property-specific municipal OPRA request draft populated with the searched address and any matched NJGIN municipality, county, block, lot, qualifier, and parcel ID. The visitor must verify parcel candidates and submit the request independently.
+- [x] Catalogue DCA Fire Safety, DCA Elevator Safety, and municipal construction/condition files as manual sources with explicit access and coverage limits.
 - [ ] Verify NJGIN parcel search and NJ DCA integration against live Vercel searches, including municipality/tax-lot joins, source freshness, rate limits, exact-town fallback, and result caps.
-- [ ] Expand to NJ DCA Bureau of Housing Inspection reports/certificates/judgments only if an officially supported machine-readable interface or authorized feed is identified.
-- [ ] Build NJ municipal complaint, violation, inspection, and enforcement integrations municipality-by-municipality where official public feeds or lawful records access permit.
+- [ ] Establish a municipality connector registry with system/vendor, responsible office, official public portal/API, record categories, identifiers, coverage, and verification state.
+- [ ] Build NJ municipal complaint, violation, inspection, and enforcement connectors first for municipalities with documented public APIs/open datasets or agency-authorized feeds. Keep municipal schemas and matching rules separate.
+- [ ] Automate DCA BHI, Fire Safety, or Elevator Safety only after an officially supported machine-readable interface or authorized feed is identified. Do not scrape or reverse-engineer service portals.
+- [x] Keep automated NJ permit retrieval separate from manually linked DCA portals and the visitor-editable OPRA request draft; manual sources do not contribute automated result counts.
 - [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports.
 
 ### Cross-jurisdiction
@@ -114,3 +118,12 @@ Core property searches and public-record results remain free to visitors. No log
 ## Release policy
 
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.
+
+
+## Prepared release — 0.15.1 NJ official condition-record access
+
+- Adds manual official links for DCA Housing Inspection, Fire Safety, and Elevator Safety, plus a property-specific municipal OPRA request draft. These are source-discovery tools only; they are not automated inspection/complaint/violation connectors.
+- Adds catalog entries for the three DCA programs and municipal condition files with `integrationStatus: "catalogued"`.
+- Includes the address-area automatic reset behavior in the search form; verify that imported `src/components/search-form.tsx` calls the reset helper already present on `main`.
+- The next NJ engineering step is a municipality/source registry and a first connector against a documented open API or authorized feed—not portal scraping.
+- Import, full tests, typecheck, build, and Vercel deployment remain pending for this prepared delta.

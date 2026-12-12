@@ -1,83 +1,55 @@
 {
   "product": "Ownr",
-  "delivery_type": "address_area_automatic_reset",
-  "created_on": "2026-12-11",
-  "release": "0.15.1-address-area-auto-reset",
-  "repository": "https://github.com/n0nam3-bot/Ownr",
+  "prepared_release": "0.15.1-nj-official-condition-access-address-area-reset",
+  "base_release_marker": "0.15.0-nyc-dob-permit-co-history",
   "branch": "main",
-  "base_release": "0.15.0-nyc-dob-permit-co-history",
-  "base_sha": null,
-  "base_source": "Raw main HANDOFF.md, package.json, src/lib/release.ts, PROJECT_MAP.md, and src/components/search-form.tsx were reviewed. A full SHA and git log could not be retrieved because GitHub clone transport could not resolve github.com in this workspace. The raw main package and release markers both identify 0.15.0; the previous manifest's deployment status remains unverified.",
-  "base_sha_policy": "SHA is informational and never an import gate. Do not re-upload prior releases.",
-  "pushed_to_github": false,
-  "hosting": {
-    "platform": "Vercel",
-    "production_domain": "https://own-r.vercel.app",
-    "deployment_this_delivery": "Pending upload/import and Vercel verification. Do not mark deployed until the complete npm test suite, npm run typecheck, and npm run build pass in the imported repository."
-  },
-  "product_focus": "Free, accountless property-address public-record research. This is a focused address-entry behavior correction only. No jurisdiction, source coverage, record semantics, API route, or property-matching behavior changes.",
-  "behavior": {
-    "clear_address": "When the address input becomes empty, the area selector immediately returns to Automatic area detection (region=all, regionMode=auto).",
-    "replacement_address": "Typing after the cleared state remains in automatic mode so the new address is inferred independently.",
-    "partial_edit": "Editing a still-populated address preserves an explicitly selected manual area.",
-    "autocomplete_edit": "Editing an autocomplete-selected address retains the existing behavior of returning to automatic mode.",
-    "suggestion_filtering": "The selector continues to filter suggestions and automatic NJ routing still requires an official NJGIN street-and-locality match."
-  },
-  "changelog": [
-    "Adds a pure address-area reset decision helper and typed declaration.",
-    "Resets the area selector to automatic mode when a visitor clears the address and keeps that mode when the replacement address is typed.",
-    "Preserves manual area selection when a visitor only corrects a non-empty address.",
-    "Adds regression tests for clearing, replacement typing, partial edits, autocomplete-selected text, and whitespace-only input.",
-    "Updates the package version and application release marker to 0.15.1-address-area-auto-reset."
+  "status": "prepared_not_imported_or_deployed",
+  "scope": [
+    "NJ official manual condition-record access",
+    "Property-specific editable OPRA request draft",
+    "NJ municipal/DCA source catalog and architecture",
+    "Address-area selector reset wiring"
   ],
-  "files": {
-    "file_count": 10,
-    "updated": [
-      "HANDOFF.md",
-      "PROJECT_BIBLE.md",
-      "PROJECT_MAP.md",
-      "docs/operations/LAST_DELIVERY.json",
-      "package.json",
-      "src/components/search-form.tsx",
-      "src/lib/release.ts"
-    ],
-    "new": [
-      "src/lib/geocoding/address-area-reset.mjs",
-      "src/lib/geocoding/address-area-reset.d.mts",
-      "tests/search-form-area-reset.test.mjs"
-    ],
-    "deleted": []
-  },
-  "checks": {
-    "focused_node_tests": "Passed: 5/5 tests in tests/search-form-area-reset.test.mjs.",
-    "complete_npm_test": "Not run; the full repository could not be cloned in this workspace.",
-    "typecheck": "Full project typecheck not run; full repository and dependency tree are unavailable in this workspace.",
-    "nextjs_build": "Not run; full repository and dependency tree are unavailable in this workspace.",
-    "live_address_search": "Not run; this delta has not been imported or deployed.",
-    "whitespace_scan": "Passed: no trailing spaces or tabs; all ten files end with a newline.",
-    "workflow_exclusion": "Passed: no .github/workflows files are included.",
-    "archive_integrity": "Passed: ZIP CRC check completed without errors.",
-    "deployment": "Pending upload/import and Vercel checks.",
-    "isolated_declaration_typecheck": "Passed: strict TypeScript check of src/lib/geocoding/address-area-reset.d.mts.",
-    "import_simulation": "Passed: ten unique repository-relative paths, no wrapper folder or prohibited workflow/upload/build content.",
-    "tsx_syntax": "Passed: TypeScript transpileModule returned zero syntax diagnostics; dependency/type resolution not included."
-  },
-  "outstanding_verification": [
-    "Confirm the prior 0.15.0 importer result and Vercel deployment status; its raw main marker is present, but its previous LAST_DELIVERY record was not reconciled.",
-    "Run npm test, npm run typecheck, and npm run build in the full imported repository.",
-    "Test manual NYC, Yonkers, and New Jersey area selections; clear each previous address and verify the area selector changes immediately to Automatic area detection.",
-    "Type replacement addresses for NYC, Yonkers, and New Jersey and verify jurisdiction inference still works, including an NJ address without a state abbreviation.",
-    "Confirm partial edits preserve manual area selection and autocomplete-selected text retains its existing automatic fallback.",
-    "Verify the clear affordance, keyboard deletion, autocomplete, manual entry, suggestion filtering, and mobile layout."
+  "automated_source_changes": false,
+  "manual_sources_catalogued": [
+    "nj-dca-bhi",
+    "nj-dca-fire-safety",
+    "nj-dca-elevator-safety",
+    "nj-municipal-property-condition-files"
   ],
-  "delivery_archive": {
-    "filename": "Ownr-0.15.1-Address-Area-Auto-Reset-2026-12-11.zip",
-    "entry_count": 10,
-    "contains_workflow_files": false,
-    "contains_upload_archives": false,
-    "contains_generated_build_or_cache_files": false,
-    "paths": "Complete changed repository files at exact repository-relative paths; no wrapper folder.",
-    "crc_validation": "Passed: ZipFile.testzip() returned None.",
-    "import_simulation": "Passed: ten unique repository-relative paths exactly match the manifest; no wrapper directory or prohibited workflow/upload/build content."
-  }
+  "verification": {
+    "focused_tests": "16/16 passed",
+    "node_syntax_checks": "passed",
+    "typescript_declaration_check": "passed",
+    "new_jersey_page_tsx_transpile": "passed with zero diagnostics",
+    "full_test_suite": "not_run",
+    "full_typecheck": "not_run",
+    "production_build": "not_run",
+    "live_vercel_verification": "pending"
+  },
+  "files": [
+    "HANDOFF.md",
+    "PROJECT_BIBLE.md",
+    "PROJECT_MAP.md",
+    "package.json",
+    "data/sources/new-jersey.json",
+    "docs/architecture/NEW_JERSEY_CONDITION_RECORDS.md",
+    "docs/operations/LAST_DELIVERY.json",
+    "docs/product/ROADMAP.md",
+    "src/app/new-jersey-search/page.tsx",
+    "src/app/new-jersey-search/page.module.css",
+    "src/components/search-form.tsx",
+    "src/lib/jurisdictions/new-jersey/opra-request.mjs",
+    "src/lib/jurisdictions/new-jersey/opra-request.d.mts",
+    "src/lib/release.ts",
+    "tests/nj-opra-request.test.mjs",
+    "tests/nj-condition-source-catalog.test.mjs",
+    "tests/nj-condition-page.test.mjs"
+  ],
+  "notes": [
+    "Manual DCA/municipal sources are catalogued, not automated connectors.",
+    "The OPRA draft is editable and is not transmitted or submitted by Ownr.",
+    "Do not infer zero history or property safety from unavailable or absent records.",
+    "The ZIP excludes all workflow files and unchanged helper/test files already present on the inspected main snapshot."
+  ]
 }

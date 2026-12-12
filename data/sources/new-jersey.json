@@ -24,15 +24,70 @@
     "name": "NJ Department of Community Affairs Bureau of Housing Inspection",
     "category": "housing_inspection_and_enforcement",
     "officialUrl": "https://www.nj.gov/dca/codes/offices/housinginspection.shtml",
-    "access": "official_service_portal_and_opra_property_list",
+    "portalUrl": "https://serviceportal.dca.nj.gov/ultra-bhi-home/ultra-bhi-propertysearch/",
+    "access": "official_service_portal_manual_lookup",
     "refreshCadence": "Program-specific inspection and compliance cadence; no public machine-readable refresh schedule verified.",
-    "coverage": "Hotels and multiple dwellings generally containing three or more dwelling units, subject to statutory scope and exemptions. The DCA portal provides access to properties on file and may provide inspection reports, registration/inspection certificates, and judgments.",
+    "coverage": "Hotels and multiple dwellings generally containing three or more dwelling units, subject to statutory scope, exclusions, and local cooperative arrangements. The DCA portal supports property search and may provide inspection reports, registration/inspection certificates, and judgments.",
     "limitations": [
       "This is not a statewide record for every one- or two-family building or every municipal code-enforcement action.",
-      "The portal is not currently integrated into Ownr. No documented public address-query API or bulk data feed suitable for direct ingestion has been verified.",
+      "The portal is not integrated into Ownr. No documented public address-query API or bulk data feed suitable for direct ingestion has been verified.",
       "Some housing inspections are conducted through State Local Cooperative Housing Inspection Program municipalities; source scope and local responsibility must be checked before claiming full coverage.",
       "Do not infer that a property outside the BHI scope or absent from the portal has no complaints, violations, or inspection history.",
-      "Ownr does not scrape or reverse-engineer the portal. The service is currently linked for manual visitor research only."
+      "Ownr links the official portal for manual visitor research only and does not scrape or reverse-engineer it."
+    ],
+    "integrationStatus": "catalogued"
+  },
+  {
+    "id": "nj-dca-fire-safety",
+    "jurisdiction": "new_jersey",
+    "name": "NJ Department of Community Affairs Bureau of Fire Code Enforcement",
+    "category": "fire_safety_inspection_and_enforcement",
+    "officialUrl": "https://firesolutions.dca.nj.gov/ultra-fire-home/",
+    "access": "official_service_portal_manual_lookup",
+    "refreshCadence": "Program-specific registration and inspection activity; no public machine-readable refresh schedule verified.",
+    "coverage": "The DCA Fire Safety portal provides property-search and registration workflows and support for Bureau of Fire Code Enforcement registrations, inspections, invoices, certificates, and related matters for properties on file with the State program.",
+    "limitations": [
+      "This is not a complete statewide history of every local fire official's inspections, fire-code complaints, or municipal fire-prevention action.",
+      "The portal's public pages describe property registration and service workflows; they do not establish that every inspection report or enforcement record is publicly viewable without account or authorization.",
+      "No documented public address-query API or authorized bulk export suitable for Ownr ingestion has been verified.",
+      "Ownr links the official portal for manual visitor research only and does not scrape or reverse-engineer it."
+    ],
+    "integrationStatus": "catalogued"
+  },
+  {
+    "id": "nj-dca-elevator-safety",
+    "jurisdiction": "new_jersey",
+    "name": "NJ Department of Community Affairs Elevator Safety",
+    "category": "elevator_registration_inspection_and_enforcement",
+    "officialUrl": "https://www.nj.gov/dca/codes/offices/elevatorsafety.shtml",
+    "portalUrl": "https://serviceportal.dca.nj.gov/ultra-home/",
+    "access": "official_service_portal_manual_device_lookup",
+    "refreshCadence": "Device registration and inspection processes; no public machine-readable refresh schedule verified.",
+    "coverage": "DCA registers elevator devices statewide, including elevators, escalators, moving walks, dumbwaiters, and lifts. The DCA portal supports searches of registered devices by county and municipality and management of registrations/inspections.",
+    "limitations": [
+      "Elevator subcode jurisdiction varies by municipality: the State, a local subcode official, or a third-party agency may have jurisdiction. DCA performs cyclical and acceptance inspections where the State has jurisdiction.",
+      "A registered device or portal result is not a complete inspection or violation history for the entire property.",
+      "No documented public address-query API or authorized bulk export suitable for Ownr ingestion has been verified.",
+      "Ownr links the official program and portal for manual visitor research only and does not scrape or reverse-engineer them."
+    ],
+    "integrationStatus": "catalogued"
+  },
+  {
+    "id": "nj-municipal-property-condition-files",
+    "jurisdiction": "new_jersey",
+    "name": "Municipal property-condition and construction-enforcement files",
+    "category": "municipal_complaints_inspections_violations_and_enforcement",
+    "officialUrl": "https://www.nj.gov/grc/",
+    "regulatoryReference": "https://www.nj.gov/dca/codes/codreg/pdf_regs/njac_5_23_4.pdf#page=30",
+    "access": "municipal_records_custodian_opra_request",
+    "refreshCadence": "Municipality-specific. Records are requested from the municipality or department that maintains them.",
+    "coverage": "Municipal construction-enforcing agencies maintain a central file system by block and lot for each property for which a permit has been issued or requested or an enforcing-agency action has been taken. The files include relevant information such as inspection reports and correspondence related to permit or certificate applications. Other complaint, housing, zoning, fire, health, and code-enforcement records depend on the responsible local department and applicable recordkeeping rules.",
+    "limitations": [
+      "There is no single statewide municipal endpoint or uniform record schema for property complaints, violations, inspections, and enforcement.",
+      "The regulatory central-file requirement is specific to municipal construction-enforcement property files and does not prove that every complaint or every department record is held in that file.",
+      "Records must be requested from the correct local records custodian. OPRA exemptions, redactions, retention rules, fees, and agency procedures may apply.",
+      "Ownr's request helper creates an editable draft only. It does not transmit, file, or guarantee fulfillment of an OPRA request.",
+      "Ownr does not scrape municipal portals or infer that unavailable, exempt, or unreturned records do not exist."
     ],
     "integrationStatus": "catalogued"
   }

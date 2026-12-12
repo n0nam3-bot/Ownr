@@ -76,12 +76,17 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 ## New Jersey parcel and construction-permit search
 - `src/lib/jurisdictions/new-jersey/records.mjs` performs read-only NJGIN situs-address/municipality matching and joins NJ DCA monthly construction permit/certificate records by exact MOD-IV municipality code, block, and lot.
 - `src/lib/jurisdictions/new-jersey/records.d.mts` publishes the typed server result contract.
-- `src/app/new-jersey-search/page.tsx` renders parcel matches, DCA permit/certificate history, source status, limits, and manual BHI/municipal-record links.
+- `src/app/new-jersey-search/page.tsx` renders parcel matches, DCA permit/certificate history, source status, manual DCA Housing/Fire/Elevator links, and a property-aware municipal OPRA request draft.
 - `src/app/new-jersey-search/page.module.css` contains the mobile-responsive NJ result styles.
 - `src/components/search-form.tsx` normalizes subaddresses globally before region inference, suggestions, and final routing; valid NJ address matches route to the dedicated page.
-- `data/sources/new-jersey.json` and `src/lib/data-sources/catalog.ts` register NJ data sources and distinguish integrated permits from manual-only BHI access.
+- `data/sources/new-jersey.json` catalogs NJ permits plus manual-only BHI, Fire Safety, Elevator Safety, and municipal property-condition files; only queried sources appear in automated source counts.
 - `tests/new-jersey-records.test.mjs` covers address parsing, source-field minimization, official join keys, source statuses, duplicates, and failure/no-match cases.
-- `src/lib/jurisdictions/new-jersey/README.md` documents provenance, join logic, and source limitations. Complaints, municipal violations, and individual inspections are not yet integrated.
+- `src/lib/jurisdictions/new-jersey/opra-request.mjs` / `.d.mts` create a property-specific OPRA draft without submitting it.
+- `docs/architecture/NEW_JERSEY_CONDITION_RECORDS.md` documents source scope, municipal file rules, manual access, and the automation gate.
+- `tests/nj-opra-request.test.mjs` covers address/parcel population, requested record categories, safe no-parcel fallback, and input sanitization.
+- `tests/nj-condition-source-catalog.test.mjs` protects manual/catalogued source states and DCA/municipal scope boundaries.
+- `tests/nj-condition-page.test.mjs` protects official manual portal links, the editable OPRA draft, and separation from automated search status/counts.
+- NJ complaints, municipal violations, and inspection reports are not yet automatically integrated.
 
 ## Search service type safety
 - `src/lib/search/service.ts` safely handles optional HPD/DOB `limitations` metadata and narrows the HPD success/invalid-query union before reading success-only fields. Invalid queries preserve their own response shape.
@@ -116,6 +121,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 
 ## Source and product documentation
 - `docs/architecture/SOURCE_INVENTORY.md` records official sources, source semantics, access limits, connector locations, and verification states.
+- `docs/architecture/NEW_JERSEY_CONDITION_RECORDS.md` records verified DCA manual sources, OPRA request helper semantics, and future NJ connector criteria.
 - `docs/architecture/INVARIANTS.md` records source provenance, jurisdiction boundaries, privacy protections, and non-overclaiming requirements.
 - `docs/product/ROADMAP.md` sequences NYC improvements, Yonkers verification/source access, NJ parcel/permit validation, address discovery, and municipality-level NJ condition-record expansion.
 - `docs/README.md` indexes the current architecture and jurisdiction documentation.

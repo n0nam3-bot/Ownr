@@ -3,12 +3,12 @@ import { AlertTriangle, ArrowLeft, ExternalLink, MapPin } from "lucide-react";
 import { SearchForm } from "@/components/search-form";
 import { SiteHeader } from "@/components/site-header";
 import { formatPublicDate } from "@/lib/date-format.mjs";
+import { buildNjOpraRequestTemplate } from "@/lib/jurisdictions/new-jersey/opra-request.mjs";
 import { searchNewJerseyPropertyAddress } from "@/lib/jurisdictions/new-jersey/records.mjs";
 import { describeNjPropertyClass } from "@/lib/property-classification.mjs";
 import type { NjPropertySearchResult } from "@/lib/jurisdictions/new-jersey/records.mjs";
 import { NewJerseyPermitPager } from "./permit-pager";
 import styles from "./page.module.css";
-
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
@@ -22,12 +22,10 @@ function displayDate(value: string | null | undefined) {
   const normalized = /^\d{13}$/.test(raw) ? new Date(Number(raw)).toISOString() : raw;
   return formatPublicDate(normalized, "Date unavailable");
 }
-
 function titleCase(value: string | null | undefined) {
   if (!value) return "Not published";
   return value.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (_match, prefix, letter) => `${prefix}${letter.toUpperCase()}`);
 }
-
 function SourceState({ result }: { result: NjPropertySearchResult }) {
   const sources = Object.values(result.sources);
   if (!sources.length) return null;
@@ -43,7 +41,6 @@ function SourceState({ result }: { result: NjPropertySearchResult }) {
     </div>
   );
 }
-
 function ParcelSection({ result }: { result: NjPropertySearchResult }) {
   if (result.properties.length === 0) return null;
   return (
@@ -55,7 +52,7 @@ function ParcelSection({ result }: { result: NjPropertySearchResult }) {
         </div>
         <span className={styles.count}>{result.properties.length} {result.properties.length === 1 ? "parcel" : "parcels"}</span>
       </div>
-      <p className={styles.sectionIntro}>These are statewide parcel/address matches covering residential houses, apartment properties, commercial and industrial parcels. The assessment class describes the parcel's recorded use; it does not identify a current storefront tenant or establish condition.</p>
+      <p className={styles.sectionIntro}>These are statewide parcel/address matches covering residential houses, apartment properties, commercial and industrial parcels. The assessment class describes the parcel&apos;s recorded use; it does not identify a current storefront tenant or establish condition.</p>
       <div className={styles.records}>
         {result.properties.map((property) => (
           <article className={styles.record} key={property.id}>
@@ -78,7 +75,6 @@ function ParcelSection({ result }: { result: NjPropertySearchResult }) {
     </section>
   );
 }
-
 function PermitSection({ result }: { result: NjPropertySearchResult }) {
   const permitSource = result.sources.njDcaPermits;
   if (!result.properties.length) return null;
@@ -93,46 +89,64 @@ function PermitSection({ result }: { result: NjPropertySearchResult }) {
       </div>
       <p className={styles.sectionIntro}>Matched at the tax-lot level using MOD-IV municipality code, block, and lot. This source does not provide an address or unit-level qualifier.</p>
       {permitSource?.status === "unavailable" ? (
-        <p className={styles.warningText}>The parcel matched, but NJ DCA’s permit dataset could not be retrieved. Permit history is unknown for this search—not zero.</p>
+        <p className={styles.warningText}>The parcel matched, but NJ DCA&apos;s permit dataset could not be retrieved. Permit history is unknown for this search—not zero.</p>
       ) : result.permits.length === 0 ? (
-        <p className={styles.emptyText}>No matching permit rows were returned from the dataset’s currently published window. This does not establish that no permit or other property record exists.</p>
+        <p className={styles.emptyText}>No matching permit rows were returned from the dataset&apos;s currently published window. This does not establish that no permit or other property record exists.</p>
       ) : (
-<NewJerseyPermitPager permits={result.permits} />
+        <NewJerseyPermitPager permits={result.permits} />
       )}
       <p className={styles.sourceNote}>NJ DCA describes this as raw, unaudited monthly data. It covers most, but not all, municipalities and removes records after 60 months. The most recent two months may not yet be reviewed.</p>
     </section>
   );
 }
-
-function RecordCoverageNotice() {
+function RecordCoverageNotice({ result }: { result: NjPropertySearchResult }) {
+  const opraDraft = buildNjOpraRequestTemplate(result);
   return (
     <section className={styles.section} aria-labelledby="coverage-heading">
       <div className={styles.notice}>
         <AlertTriangle size={20} aria-hidden="true" />
         <div>
-          <h2 id="coverage-heading">Complaints, inspections, and code violations are not yet searched statewide</h2>
-          <p>Ownr does not currently retrieve New Jersey building complaints, municipal code violations, or individual inspection reports for this address. A missing permit row is not a clean record and is not evidence that a building is safe.</p>
+          <h2 id="coverage-heading">Additional complaints, inspections, and enforcement are not automatically searched by Ownr yet</h2>
+          <p>Ownr currently retrieves NJGIN parcel context and the published NJ DCA construction-permit dataset. The official DCA portals below are manual lookup paths, not Ownr data connections. Municipal complaints and code-enforcement files remain local records. A missing result is not evidence that a property has no history or is safe.</p>
         </div>
       </div>
       <div className={styles.referenceLinks}>
         <div>
           <h3>NJ DCA Bureau of Housing Inspection</h3>
-          <p>For hotels and multiple dwellings generally containing three or more dwelling units. The portal supports property searches and may provide inspection reports, certificates, and judgments; some actions are reserved for registered owners or authorized agents.</p>
+          <p>Program scope includes hotels and multiple dwellings generally containing three or more dwelling units, subject to statutory exclusions and local cooperative arrangements. The portal may provide property reports, inspection certificates, and judgments for properties on file; some functions may require registration or authorization.</p>
           <a href="https://www.nj.gov/dca/codes/offices/housinginspection.shtml" target="_blank" rel="noreferrer">Program information <ExternalLink size={14} aria-hidden="true" /></a>
-          <a href="https://serviceportal.dca.nj.gov/ultra-bhi-home/ultra-bhi-propertysearch/" target="_blank" rel="noreferrer">Search DCA housing-inspection properties <ExternalLink size={14} aria-hidden="true" /></a>
-          <a href="https://app.powerbigov.us/view?r=eyJrIjoiZmI2MzIxZDEtN2UwNi00M2VlLWJiZjgtNTMzMTExYjc3YzgyIiwidCI6IjUwNzZjM2QxLTM4MDItNGI5Zi1iMzZhLWUwYTQxYmQ2NDJhNyJ9" target="_blank" rel="noreferrer">BHI property list for OPRA purposes <ExternalLink size={14} aria-hidden="true" /></a>
+          <a href="https://serviceportal.dca.nj.gov/ultra-bhi-home/ultra-bhi-propertysearch/" target="_blank" rel="noreferrer">Open BHI property search <ExternalLink size={14} aria-hidden="true" /></a>
+          <a href="https://app.powerbigov.us/view?r=eyJrIjoiZmI2MzIxZDEtN2UwNi00M2VlLWJiZjgtNTMzMTExYjc3YzgyIiwidCI6IjUwNzZjM2QxLTM4MDItNGI5Zi1iMzZhLWUwYTQxYmQ2NDJhNyJ9" target="_blank" rel="noreferrer">BHI property list for OPRA research <ExternalLink size={14} aria-hidden="true" /></a>
         </div>
         <div>
-          <h3>Municipal property files</h3>
-          <p>NJ construction-code rules require municipal enforcing agencies to maintain central property files by block and lot, including permit applications, inspection reports, and relevant correspondence.</p>
-          <a href="https://www.nj.gov/dca/codes/codreg/pdf_regs/njac_5_23_4.pdf#page=27" target="_blank" rel="noreferrer">N.J.A.C. 5:23-4.5(a) <ExternalLink size={14} aria-hidden="true" /></a>
-          <a href="https://www.nj.gov/grc/" target="_blank" rel="noreferrer">NJ Government Records Council / OPRA <ExternalLink size={14} aria-hidden="true" /></a>
+          <h3>NJ DCA Fire Safety</h3>
+          <p>The State portal provides property-search and registration workflows and support for Bureau of Fire Code Enforcement registrations, inspections, invoices, and certificates. It is not a complete history of every local fire official&apos;s inspection or fire-code action; public report access may vary.</p>
+          <a href="https://firesolutions.dca.nj.gov/ultra-fire-home/" target="_blank" rel="noreferrer">Open DCA Fire Safety portal <ExternalLink size={14} aria-hidden="true" /></a>
         </div>
+        <div>
+          <h3>NJ DCA Elevator Safety</h3>
+          <p>DCA registers elevator devices statewide, and its portal supports searches of registered devices by county and municipality. Inspection jurisdiction may belong to the State, a local official, or a third-party agency; DCA conducts inspections where the State has jurisdiction.</p>
+          <a href="https://www.nj.gov/dca/codes/offices/elevatorsafety.shtml" target="_blank" rel="noreferrer">Program scope and municipal jurisdiction <ExternalLink size={14} aria-hidden="true" /></a>
+          <a href="https://serviceportal.dca.nj.gov/ultra-home/" target="_blank" rel="noreferrer">Open DCA Elevator Safety portal <ExternalLink size={14} aria-hidden="true" /></a>
+        </div>
+        <div>
+          <h3>Municipal property files and OPRA</h3>
+          <p>Municipal construction-enforcing agencies maintain central property files by block and lot for properties with permit applications or agency action. Those files include relevant inspection reports and correspondence for permit or certificate applications. Other complaint and enforcement records may be held by separate local offices.</p>
+          <a href="https://www.nj.gov/dca/codes/codreg/pdf_regs/njac_5_23_4.pdf#page=30" target="_blank" rel="noreferrer">N.J.A.C. 5:23-4.5(a) · municipal property files <ExternalLink size={14} aria-hidden="true" /></a>
+          <a href="https://www.nj.gov/grc/" target="_blank" rel="noreferrer">NJ Government Records Council / OPRA guidance <ExternalLink size={14} aria-hidden="true" /></a>
+          <a href="https://www.nj.gov/grc/custodians/request/index.html" target="_blank" rel="noreferrer">Official adoptable OPRA request form <ExternalLink size={14} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <div className={styles.opraBlock}>
+        <h3>Prepare a property-specific municipal records request</h3>
+        <p>Ownr has filled this draft with the searched address and any matched NJGIN municipality, county, block, lot, qualifier, and parcel ID. Verify the correct parcel, then copy and edit the draft before submitting it to the appropriate municipal records custodian. This does not send or file a request.</p>
+        <label className={styles.opraLabel} htmlFor="nj-opra-request-draft">Editable OPRA request draft</label>
+        <textarea id="nj-opra-request-draft" className={styles.opraTemplate} defaultValue={opraDraft} rows={18} spellCheck={false} />
+        <p className={styles.sourceNote}>This request asks for existing municipal records. OPRA exemptions, redactions, retention schedules, custodian routing, and fees may apply. If a different department holds a record, send a separate request to that custodian when necessary.</p>
       </div>
     </section>
   );
 }
-
 function SourceMethodology({ result }: { result: NjPropertySearchResult }) {
   return (
     <details className={styles.methodology}>
@@ -140,41 +154,40 @@ function SourceMethodology({ result }: { result: NjPropertySearchResult }) {
       <ul>
         {result.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
         <li>Parcel matching uses the NJGIN property-location field and municipality name. It does not use owner mailing address fields.</li>
-        <li>DCA permit rows are joined with the NJGIN MOD-IV code, exact block, and exact lot. DCA's separate `comu` field is not used as a parcel join key.</li>
+        <li>DCA permit rows are joined with the NJGIN MOD-IV code, exact block, and exact lot. DCA&apos;s separate `comu` field is not used as a parcel join key.</li>
+        <li>Manual DCA inspection portals and the municipal OPRA request draft are not automated Ownr searches and do not contribute records to the source status/count display.</li>
       </ul>
       <div className={styles.referenceLinksInline}>
         <a href="https://www.nj.gov/njgin/edata/parcels/" target="_blank" rel="noreferrer">NJGIN parcel source <ExternalLink size={13} aria-hidden="true" /></a>
         <a href="https://data.nj.gov/Reference-Data/NJ-Construction-Permit-Data/w9se-dmra" target="_blank" rel="noreferrer">NJ DCA permit dataset <ExternalLink size={13} aria-hidden="true" /></a>
+        <a href="https://www.nj.gov/grc/" target="_blank" rel="noreferrer">NJ OPRA guidance <ExternalLink size={13} aria-hidden="true" /></a>
       </div>
     </details>
   );
 }
-
 export default async function NewJerseySearchPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const rawQuery = params.q;
   const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery ?? "").trim();
   const result = query ? await searchNewJerseyPropertyAddress(query) : null;
-
   return (
     <>
       <SiteHeader />
       <main className={`page-shell ${styles.main}`}>
         <Link href="/" className={styles.backLink}><ArrowLeft size={15} aria-hidden="true" /> Back to Ownr home</Link>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>NEW JERSEY · STATEWIDE PARCEL AND PERMIT SEARCH</p>
+          <p className={styles.eyebrow}>NEW JERSEY · PARCEL, PERMIT AND OFFICIAL RECORD ACCESS</p>
           <h1>New Jersey property records</h1>
-          <p>Match an address to NJGIN tax parcels and check the NJ DCA’s published construction-permit and certificate records. Large histories are paged in batches so the browser does not render every row at once.</p>
+          <p>Match an address to NJGIN tax parcels and published NJ DCA construction permits. Access official State inspection portals and prepare a municipality-specific OPRA request for additional property records.</p>
         </header>
         <div className={styles.searchWrap}>
           <SearchForm initialQuery={query} initialRegion="new_jersey" compact />
         </div>
-
         {!query ? (
           <section className={styles.startNote}>
             <h2>Search a New Jersey address</h2>
             <p>Enter the street address and municipality—for example, 123 Main Street, Fort Lee, NJ 07024.</p>
-            <p>Complaints and confirmed code violations are not part of this statewide connector yet.</p>
+            <p>Ownr retrieves parcel and published permit information. DCA inspection portals and municipal condition files require separate manual research.</p>
           </section>
         ) : result ? (
           <>
@@ -184,12 +197,12 @@ export default async function NewJerseySearchPage({ searchParams }: PageProps) {
               {result.message && <p className={result.status === "source_unavailable" ? styles.warningText : styles.message}>{result.message}</p>}
               <SourceState result={result} />
               {result.truncated && (
-                <p className={styles.warningText}>One or more source responses reached Ownr’s retrieval limit. This is a partial result, not a complete property history.</p>
+                <p className={styles.warningText}>One or more source responses reached Ownr&apos;s retrieval limit. This is a partial result, not a complete property history.</p>
               )}
             </section>
             <ParcelSection result={result} />
             <PermitSection result={result} />
-            <RecordCoverageNotice />
+            <RecordCoverageNotice result={result} />
             <SourceMethodology result={result} />
           </>
         ) : null}
