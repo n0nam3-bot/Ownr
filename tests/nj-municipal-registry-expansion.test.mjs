@@ -42,6 +42,17 @@ test("Newark is selected only from a matching NJGIN municipality", () => {
   );
 });
 
+test("Hillsborough is selected only from an exact NJGIN municipality value", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "HILLSBOROUGH" }], towns).map((entry) => entry.id),
+    ["hillsborough"],
+  );
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "Township of Hillsborough" }], towns).map((entry) => entry.id),
+    ["hillsborough"],
+  );
+});
+
 test("Jersey City matching and alias behavior remain unchanged", () => {
   assert.deepEqual(
     resolveNjMunicipalitySources([{ municipality: "City of Jersey City" }], towns).map((entry) => entry.id),
@@ -69,11 +80,11 @@ test("duplicate matched parcel candidates produce one source panel per municipal
     ],
     towns,
   );
-  assert.deepEqual(matches.map((entry) => entry.id), ["hoboken", "newark"]);
+  assert.deepEqual(matches.map((entry) => entry.id), ["newark", "hoboken"]);
 });
 
 test("all municipal registry links remain manual and outside automated result counts", () => {
-  assert.equal(towns.length, 3);
+  assert.equal(towns.length, 4);
   for (const municipality of towns) {
     assert.equal(municipality.verificationStatus, "official_sources_verified_manual_only");
     assert.ok(municipality.sources.length >= 2);
@@ -117,6 +128,32 @@ test("SeeClickFix remains gated against automated Ownr reuse", () => {
   assert.match(source.apiReview.license, /Noncommercial-Share Alike/);
 });
 
+
+test("Jersey City open-data zoning approvals are exposed as a narrow manual dataset", () => {
+  const source = byId("jersey-city").sources.find((item) => item.id === "jersey-city-open-data-zoning-approvals");
+  assert.ok(source);
+  assert.equal(source.accessStatus, "manual_public_search");
+  assert.ok(source.links.some((link) => link.url.includes("data.jerseycitynj.gov/explore/assets/zoning-driveways-and-carports")));
+  assert.ok(source.links.some((link) => link.url.includes("/api/explore/v2.1/catalog/datasets/zoning-driveways-and-carports/records")));
+  assert.match(source.summary, /street name\/number.*block, lot, status, and permit/i);
+  assert.match(source.limitations.join(" "), /not a general building-permit feed/i);
+  assert.match(source.limitations.join(" "), /ODC-BY/i);
+  assert.match(source.limitations.join(" "), /Ownr has not validated live responses/i);
+});
+
+test("Hillsborough manual sources distinguish open-data index, building department, and OPRA", () => {
+  const sources = byId("hillsborough").sources;
+  const openData = sources.find((item) => item.id === "hillsborough-open-data-portal");
+  const building = sources.find((item) => item.id === "hillsborough-building-permits-inspections");
+  const opra = sources.find((item) => item.id === "hillsborough-opra-records");
+  assert.ok(openData && building && opra);
+  assert.ok(openData.links.some((link) => link.url.includes("/government/open-dat-portal")));
+  assert.ok(building.links.some((link) => link.url.includes("/235-permits")));
+  assert.match(building.summary, /performs inspections/i);
+  assert.match(building.summary, /violation notices and penalties/i);
+  assert.ok(opra.links.some((link) => link.url.includes("/240-opra-request-2")));
+  assert.match(opra.limitations.join(" "), /commercial purpose/i);
+});
 
 test("NJDEP environmental reports remain a separate manual catalogue source", () => {
   const source = stateSources.find((item) => item.id === "njdep-environmental-compliance-reports");

@@ -1,6 +1,6 @@
 {
   "name": "ownr",
-  "version": "0.15.3",
+  "version": "0.15.4",
   "private": true,
   "description": "Free renter-first property-address research for NYC, Yonkers, and New Jersey, including municipal public-record access and property-use context.",
   "scripts": {

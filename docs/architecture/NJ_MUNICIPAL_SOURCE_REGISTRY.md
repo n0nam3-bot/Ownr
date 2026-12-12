@@ -1,8 +1,8 @@
-# New Jersey municipal source registry — 0.15.3
+# New Jersey municipal source registry — 0.15.4
 
 ## Purpose and status
 
-`data/sources/nj-municipal-registry.json` is a municipality-by-municipality catalogue of official local public-record access paths. The verified manual-access pilot currently covers **Hoboken and Jersey City (Hudson County), and Newark (Essex County)**. This is a three-municipality pilot, not a statewide directory and not an automated municipal records connector.
+`data/sources/nj-municipal-registry.json` is a municipality-by-municipality catalogue of official local public-record access paths. The verified manual-access pilot currently covers **Hoboken and Jersey City (Hudson County), Newark (Essex County), and Hillsborough Township (Somerset County)**. This is a four-municipality pilot, not a statewide directory and not an automated municipal records connector.
 
 The New Jersey results page selects a municipality entry only when a returned NJGIN parcel supplies a municipality value that exactly matches a registry name or alias after conservative normalization. It does not infer a town from a loose address substring, ZIP code, geocoder prose, or the visitor-entered query. When NJGIN returns no parcel match, municipality-specific sources are not shown.
 
@@ -50,6 +50,17 @@ Public portal: <https://jerseycitynj-energovpub.tylerhost.net/apps/selfservice>
 
 The City states that the portal supports historical and active permits and licenses through Public Search without a customer account. These records are supporting permit/licensing context, not complaints, confirmed code violations, inspection findings, or proof that permitted work was completed.
 
+### Jersey City Open Data — zoning driveway and carport approvals
+
+Open Data catalog: <https://data.jerseycitynj.gov/explore/>
+Dataset: <https://data.jerseycitynj.gov/explore/assets/zoning-driveways-and-carports/>
+Dataset ID: `zoning-driveways-and-carports`
+API documentation: <https://help.opendatasoft.com/apis/ods-explore-v2/explore_v2.1.html>
+
+The City dataset describes approved zoning driveways and carports. Its schema publishes date, street name/number, full address, block, lot, status, and permit. It is labelled ODC-BY; preserve attribution. Metadata was last modified on 2023-02-21 and the portal shows data processing on 2026-06-09, which is not proof that all records are current.
+
+This release surfaces the dataset as a manual source only. Although the portal provides a documented GET/JSON Explore API, Ownr has not verified live response behaviour, currentness, exact NJGIN block/lot matches, and rate limits in production. It is a narrow zoning approval dataset, not a complete permit feed and not a complaint, inspection, violation, or enforcement history. See `NJ_MUNICIPAL_OPEN_DATA_AUDIT.md` before considering automation.
+
 ## Newark — Essex County
 
 ### Division of Inspections & Enforcement — Code Enforcement
@@ -84,6 +95,28 @@ This statewide portal is documented separately from the municipality-specific re
 - The OPRA helper remains editable and visitor-submitted; Ownr does not transmit requests.
 - Do not scrape authenticated portals, reverse-engineer undocumented endpoints, or infer no history from missing or unavailable records.
 - Keep `registryStatus: pilot_not_statewide` until source coverage for New Jersey municipalities has been systematically verified.
+
+## Hillsborough Township — Somerset County
+
+### Open Data Portal
+
+Official portal: <https://hillsboroughnj.gov/government/open-dat-portal>
+
+The Township describes this as an index to selected open datasets and municipal resources, including e-Code, Civic Clerk, GIS/zoning/land-use resources, and an SDL portal. The page expressly notes that not all records are open datasets and some require OPRA. No address-level complaint/violation API is documented there.
+
+### Building Department permits and inspections
+
+Official information: <https://hillsboroughnj.gov/construction-page-list/235-permits>
+
+The Township says the Building Department administers the Uniform Construction Code, issues residential/commercial/industrial permits, performs inspections, issues approvals/certificates of occupancy, and may issue violation notices and penalties. It says these activities are recorded, tabulated, and reported monthly to DCA. This page is a process reference, not an address-level history search.
+
+### Public records / OPRA
+
+Instructions: <https://hillsboroughnj.gov/news-announcements/2184-how-do-i-submit-an-opra-request>
+Online portal: <https://hillsboroughnj.gov/clerk-digital/240-opra-request-2>
+Township Clerk: (908) 369-3535. Building Department: (908) 369-4313 ext. 7165, 7166, 7204, or 7164.
+
+The OPRA request path is manual; the online form asks the requestor to identify whether the request is for a commercial purpose. Visitors must answer accurately. Ownr does not submit the request or preselect purpose.
 
 ## Criteria for further municipality integrations
 

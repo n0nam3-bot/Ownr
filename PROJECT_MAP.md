@@ -13,9 +13,10 @@
 ## Source inventory and documentation
 - `data/sources/catalog.json` — shared official source catalogue.
 - `data/sources/new-jersey.json` — NJ source scope, access method, and limitations; catalogue status does not imply ingestion.
-- `data/sources/nj-municipal-registry.json` — exact-NJGIN-municipality manual source registry for Hoboken, Jersey City, and Newark; three-town pilot, not statewide coverage.
+- `data/sources/nj-municipal-registry.json` — exact-NJGIN-municipality manual source registry for Hoboken, Jersey City, Newark, and Hillsborough Township; four-town pilot, not statewide coverage.
 - `docs/architecture/SOURCE_INVENTORY.md` — jurisdiction source inventory and implementation status.
 - `docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md` — local New Jersey portals, OPRA routes, matching rules, and automation restrictions.
+- `docs/architecture/NJ_MUNICIPAL_OPEN_DATA_AUDIT.md` — Jersey City Opendatasoft dataset/API audit, Hillsborough source inventory, and EPA/NJDEP automation boundaries.
 - `docs/architecture/NJDEP_ENVIRONMENTAL_SOURCE_ACCESS.md` — NJDEP environmental report categories and future automation gate.
 - `docs/architecture/NEW_JERSEY_CONDITION_RECORDS.md` — DCA scope, municipal property files, and NJ condition-history boundaries.
 - `docs/product/ROADMAP.md` — sequenced product priorities.
@@ -43,4 +44,4 @@
 - `.github/workflows/import-zip.yml` — installed ZIP importer workflow; do not include workflow files in ordinary update ZIPs.
 
 ## New Jersey source semantics
-NJGIN municipality links are rendered only from returned parcel municipality values. Municipality sources and OPRA routes are manual; they are not shown as automated query rows or counts. NJ DCA permits are joined only by exact Treasury/MOD-IV municipality code, block, and lot. NJDEP environmental records are catalogue/manual-only and must not be treated as municipal building-code history or attached to parcels by proximity.
+NJGIN municipality links are rendered only from returned parcel municipality values. The four-town municipal registry is manual-only; links do not count as automated queries. Jersey City has one ODC-BY open-data zoning driveway/carport dataset with a documented API, but Ownr has not integrated it. NJ DCA permits are joined only by exact Treasury/MOD-IV municipality code, block, and lot. NJDEP/EPA environmental records must not be treated as municipal building-code history or attached to parcels by proximity.

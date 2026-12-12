@@ -1,27 +1,27 @@
 {
   "product": "Ownr",
-  "prepared_release": "0.15.3-nj-municipal-registry-hoboken-newark",
+  "prepared_release": "0.15.4-nj-open-data-audit-hillsborough",
   "base_release_marker": "0.15.2-nj-municipal-registry-jersey-city-pilot",
   "base_package_version": "0.15.2",
   "branch": "main",
   "base_commit_sha": null,
   "status": "prepared_not_imported_or_deployed",
   "scope": [
-    "Expand the exact-NJGIN-municipality manual source registry to Hoboken and Newark",
-    "Hoboken SDL resident concern, request, property-information, and permit-status links with account/history limitations",
-    "Hoboken official City Clerk OPRA information and request form",
-    "Newark Code Enforcement office scope and contact details",
-    "Newark official City Clerk and OPRA request application",
-    "NJDEP statewide environmental report access and matching/record-type limitations documented separately",
-    "Retain Jersey City sources and SeeClickFix automation gate",
-    "Update root handoff, source-registry architecture, tests, package version, and release marker"
+    "Cumulative retention of the prepared 0.15.3 manual Hoboken/Newark municipality registry and NJDEP environmental-source documentation",
+    "Add Hillsborough Township as a fourth exact-NJGIN-matched manual municipality source entry",
+    "Hillsborough Open Data index, Building Department permit/inspection/code-notice responsibilities, and OPRA route",
+    "Add Jersey City Open Data catalog and ODC-BY zoning driveway/carport approvals dataset as a manual source",
+    "Document Jersey City Opendatasoft Explore API v2.1, published fields, licence, freshness caveats, and live-validation gate",
+    "Document NJDEP DataMiner and EPA ECHO automation limits; do not scrape or run robotic ECHO queries",
+    "Update root handoff, project bible/map, README, roadmap, source architecture, tests, package version, and application release marker"
   ],
   "automated_source_changes": false,
   "municipal_registry_status": "pilot_not_statewide",
   "municipalities_catalogued": [
     "hoboken",
     "jersey-city",
-    "newark"
+    "newark",
+    "hillsborough"
   ],
   "municipal_sources_manual_only": [
     "hoboken-sdl-citizen-portal",
@@ -29,8 +29,12 @@
     "jersey-city-office-code-compliance",
     "jersey-city-seeclickfix",
     "jersey-city-permits-licenses",
+    "jersey-city-open-data-zoning-approvals",
     "newark-code-enforcement",
-    "newark-opra-records"
+    "newark-opra-records",
+    "hillsborough-open-data-portal",
+    "hillsborough-building-permits-inspections",
+    "hillsborough-opra-records"
   ],
   "state_sources_catalogued_manual_only": [
     "njdep-environmental-compliance-reports"
@@ -42,24 +46,34 @@
       "reason": "Published CC BY-NC-SA 3.0 US licence and provider-contact requirement for reuse beyond occasional queries; Ownr does not call the API."
     },
     {
+      "source": "jersey-city-open-data-zoning-driveway-carport",
+      "status": "documented_public_api_candidate_not_integrated",
+      "reason": "The Opendatasoft Explore API and ODC-BY dataset are documented, but live response behaviour, currentness, exact NJGIN block/lot matching, and rate limits have not been validated from production."
+    },
+    {
       "source": "njdep-environmental-compliance-reports",
       "status": "documented_manual_only",
-      "reason": "Official report pages are verified, but a supported current machine-readable interface, access terms, rate limits, and exact facility matching have not been validated for Ownr."
+      "reason": "Official report pages are verified, but a supported current external API contract, access terms, rate limits, and exact facility matching have not been validated for Ownr."
+    },
+    {
+      "source": "epa-echo-environmental-compliance",
+      "status": "no_robotic_automation",
+      "reason": "EPA publishes developer web services but warns ECHO is not designed for large-scale data transfers or robotic queries and reserves the right to disable programmed users."
     }
   ],
   "verification": {
-    "focused_registry_expansion_tests": "12/12 passed",
+    "focused_nj_registry_and_open_data_tests": "15/15 passed",
     "registry_json_parse": "passed",
-    "module_syntax": "passed",
-    "whitespace_scan": "passed",
+    "manifest_json_parse": "passed",
+    "whitespace_and_eof_scan": "passed",
     "zip_integrity": "passed",
     "full_repository_test_suite": "not_run",
     "full_typecheck": "not_run",
     "production_build": "not_run",
+    "live_jersey_city_api_verification": "not_verified_endpoint_unavailable_to_workspace",
     "live_vercel_verification": "pending",
     "github_importer_result": "pending",
-    "latest_git_commit_sha": "unavailable_in_workspace",
-    "njdep_catalogue_json_parse": "passed"
+    "latest_git_commit_sha": "unavailable_in_workspace"
   },
   "files": [
     "HANDOFF.md",
@@ -74,17 +88,20 @@
     "docs/README.md",
     "docs/product/ROADMAP.md",
     "docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md",
+    "docs/architecture/NJ_MUNICIPAL_OPEN_DATA_AUDIT.md",
     "docs/architecture/NJDEP_ENVIRONMENTAL_SOURCE_ACCESS.md",
     "docs/operations/LAST_DELIVERY.json"
   ],
   "notes": [
-    "The inspected raw-main package.json and release marker were both 0.15.2. The prior LAST_DELIVERY record still said prepared_not_imported_or_deployed; this discrepancy is preserved rather than treated as proof of importer success or production deployment.",
-    "Municipality selection still uses only the municipality field from NJGIN-matched parcels and exact normalized registry name/alias matches.",
-    "Hoboken and Newark entries are official manual routes. Neither municipality is represented as having an automated historical complaint/inspection/violation feed.",
-    "NJDEP records are environmental regulatory records for covered sites, not universal municipal housing-code records. NJDEP access is documented separately and is not queried or counted by Ownr.",
-    "SeeClickFix API remains unqueried due published licence terms and provider-contact requirement.",
-    "No workflow files, environment files, database migrations, automated connectors, or credentials are changed.",
-    "Full repository tests, typecheck, build, current SHA, importer result, and Vercel deployment remain unverified.",
-    "The existing exact-NJGIN municipal resolver and results-page renderer are reused unchanged; the page renders the added registry entries through its existing data-driven source list."
+    "Inspected raw-main application marker remains 0.15.2; prepared 0.15.4 is not proof of importer success or production deployment.",
+    "The 0.15.4 archive is cumulative and supersedes the prepared 0.15.3 ZIP; upload only the 0.15.4 archive.",
+    "Municipality panels remain selected only from exact normalized NJGIN parcel municipality values.",
+    "The Jersey City zoning driveway/carport dataset is a narrow ODC-BY public dataset; it is manual-only until live API and exact parcel matching are validated.",
+    "Hillsborough provides an Open Data index, Building Department information, and OPRA route; no public address-level historic complaint/inspection/violation API was verified.",
+    "NJDEP and EPA environmental compliance sources are not universal property or municipal housing-code histories; do not attach facilities to parcels by proximity.",
+    "SeeClickFix remains gated by licence and provider-contact requirements. EPA ECHO robotic queries are not permitted by the documented caution; no connector is added.",
+    "No workflow files, environment files, database migrations, source connectors, or credentials are changed.",
+    "Full repository tests, typecheck, build, exact SHA, importer result, and Vercel deployment remain unverified.",
+    "The cumulative archive includes data/sources/new-jersey.json from the prepared 0.15.3 release so the NJDEP manual source catalogue is not lost when starting from raw-main 0.15.2."
   ]
 }

@@ -6,10 +6,65 @@
   "matchingRule": "Municipal sources are displayed only when a returned NJGIN parcel municipality exactly matches a registry name or alias after normalization.",
   "municipalities": [
     {
+      "id": "newark",
+      "name": "Newark",
+      "county": "Essex",
+      "aliases": [
+        "Newark",
+        "City of Newark"
+      ],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "Newark identifies a Division of Inspections & Enforcement for Code Enforcement and provides a City Clerk OPRA request portal. These are direct official contact and records-request routes, not an automated or public address-level history search.",
+      "sources": [
+        {
+          "id": "newark-code-enforcement",
+          "title": "Division of Inspections & Enforcement — Code Enforcement",
+          "category": "building_fire_code_inspections_and_enforcement_responsibility",
+          "accessStatus": "manual_only",
+          "summary": "The City describes this division as responsible for health, safety, and resilience of the built environment and services related to the statewide Fire Prevention and Building Code. Its official page provides the code-enforcement office address and contact numbers; it does not provide a public property-history query.",
+          "links": [
+            {
+              "label": "Newark Code Enforcement office and responsibilities",
+              "url": "https://www.newarknj.gov/544/Division-of-Inspections-Enforcement---Co"
+            }
+          ],
+          "contact": "Code Enforcement: 973-733-3813 · Emergency: 973-733-6471 · 920 Mayor Kenneth A. Gibson Blvd, Room B1, Newark, NJ 07102",
+          "limitations": [
+            "The department page is a responsibility/contact reference, not a historical complaint, inspection, violation, summons, or enforcement search."
+          ]
+        },
+        {
+          "id": "newark-opra-records",
+          "title": "Newark City Clerk OPRA request portal",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "Newark's official City Clerk page links to the City's Open Public Records Application. Use the portal to request specific existing municipal records from the appropriate custodian. The form is a records-request channel, not a searchable property-history database; Ownr does not submit it.",
+          "links": [
+            {
+              "label": "Official Newark Office of the City Clerk",
+              "url": "https://www.newarknj.gov/166/Office-of-the-City-Clerk"
+            },
+            {
+              "label": "Newark OPRA request application",
+              "url": "https://main.govpilot.com/web/public/86f29bdf-a42_Open-Records-Request-City-of-Newark?id=1&pu=1&uid=7352&ust=NJ"
+            }
+          ],
+          "contact": "Newark City Clerk, City Hall, 920 Mayor Kenneth A. Gibson Blvd, Newark, NJ 07102 · 973-733-4311",
+          "limitations": [
+            "OPRA exemptions, privacy redactions, records retention, custodian routing, fees, and response procedures may apply.",
+            "A submitted request does not guarantee that responsive records exist or will be disclosed."
+          ]
+        }
+      ]
+    },
+    {
       "id": "hoboken",
       "name": "Hoboken",
       "county": "Hudson",
-      "aliases": ["Hoboken", "City of Hoboken"],
+      "aliases": [
+        "Hoboken",
+        "City of Hoboken"
+      ],
       "verificationStatus": "official_sources_verified_manual_only",
       "summary": "Hoboken provides an SDL citizen portal for resident concerns, municipal requests, permit-status and property-information tasks, plus a separate official OPRA route. These are manual access paths; Ownr does not query historic Hoboken complaint, inspection, violation, or enforcement records.",
       "sources": [
@@ -59,7 +114,10 @@
       "id": "jersey-city",
       "name": "Jersey City",
       "county": "Hudson",
-      "aliases": ["Jersey City", "City of Jersey City"],
+      "aliases": [
+        "Jersey City",
+        "City of Jersey City"
+      ],
       "verificationStatus": "official_sources_verified_manual_only",
       "summary": "Jersey City has separate official routes for local code-compliance complaints and inspections, public service requests, and historical/active permits and licenses. These links provide manual access; Ownr does not query them or include their records in automated counts.",
       "sources": [
@@ -122,54 +180,111 @@
           "limitations": [
             "Permit and license results are not equivalent to complaints, confirmed violations, inspection reports, or proof that permitted work was completed."
           ]
+        },
+        {
+          "id": "jersey-city-open-data-zoning-approvals",
+          "title": "Jersey City Open Data — zoning driveway and carport approvals",
+          "category": "specific_zoning_approvals",
+          "accessStatus": "manual_public_search",
+          "summary": "The City Open Data portal publishes a narrow dataset of approved zoning driveways and carports. Its schema includes date, street name/number, full address, block, lot, status, and permit. Visitors can inspect the source table or its public API directly; Ownr does not query or count these records.",
+          "links": [
+            {
+              "label": "Jersey City Open Data catalog",
+              "url": "https://data.jerseycitynj.gov/explore/"
+            },
+            {
+              "label": "Zoning Driveways and Carports dataset",
+              "url": "https://data.jerseycitynj.gov/explore/assets/zoning-driveways-and-carports/"
+            },
+            {
+              "label": "Open JSON records endpoint (first 20 rows)",
+              "url": "https://data.jerseycitynj.gov/api/explore/v2.1/catalog/datasets/zoning-driveways-and-carports/records?limit=20"
+            },
+            {
+              "label": "Explore API v2.1 documentation",
+              "url": "https://help.opendatasoft.com/apis/ods-explore-v2/explore_v2.1.html"
+            }
+          ],
+          "limitations": [
+            "This is a specific zoning-approval dataset for driveways and carports; it is not a general building-permit feed and does not contain a comprehensive complaint, inspection, violation, or enforcement history.",
+            "The source page reports metadata modified on February 21, 2023 and data last processed on June 9, 2026. Processing time does not establish that every record is current; inspect each row date and confirm currency with the City when material.",
+            "The dataset page identifies an ODC-BY licence. Preserve publisher attribution and the licence when reusing data.",
+            "The public API is documented, but Ownr has not validated live responses, NJGIN block/lot reconciliation, freshness, rate-limit behaviour, or production results. It is a manual source in this release and does not affect automated counts."
+          ]
         }
       ]
     },
     {
-      "id": "newark",
-      "name": "Newark",
-      "county": "Essex",
-      "aliases": ["Newark", "City of Newark"],
+      "id": "hillsborough",
+      "name": "Hillsborough Township",
+      "county": "Somerset",
+      "aliases": [
+        "Hillsborough",
+        "Hillsborough Township",
+        "Township of Hillsborough"
+      ],
       "verificationStatus": "official_sources_verified_manual_only",
-      "summary": "Newark identifies a Division of Inspections & Enforcement for Code Enforcement and provides a City Clerk OPRA request portal. These are direct official contact and records-request routes, not an automated or public address-level history search.",
+      "summary": "Hillsborough publishes an Open Data Portal index, an SDL municipal portal, Building Department information for permits and inspections, and an official OPRA request route. These are manual access paths; no public address-level historical complaint, inspection, or code-enforcement API has been verified.",
       "sources": [
         {
-          "id": "newark-code-enforcement",
-          "title": "Division of Inspections & Enforcement — Code Enforcement",
-          "category": "building_fire_code_inspections_and_enforcement_responsibility",
+          "id": "hillsborough-open-data-portal",
+          "title": "Hillsborough Township Open Data Portal",
+          "category": "municipal_open_data_index_and_portal_directory",
           "accessStatus": "manual_only",
-          "summary": "The City describes this division as responsible for health, safety, and resilience of the built environment and services related to the statewide Fire Prevention and Building Code. Its official page provides the code-enforcement office address and contact numbers; it does not provide a public property-history query.",
+          "summary": "The Township describes this page as a self-service index to selected open datasets and municipal resources, including e-Code, Civic Clerk, GIS/zoning/land-use resources, and an SDL portal. The Township expressly notes that not all records are open datasets and some require an OPRA request.",
           "links": [
             {
-              "label": "Newark Code Enforcement office and responsibilities",
-              "url": "https://www.newarknj.gov/544/Division-of-Inspections-Enforcement---Co"
+              "label": "Official Hillsborough Open Data Portal",
+              "url": "https://hillsboroughnj.gov/government/open-dat-portal"
             }
           ],
-          "contact": "Code Enforcement: 973-733-3813 · Emergency: 973-733-6471 · 920 Mayor Kenneth A. Gibson Blvd, Room B1, Newark, NJ 07102",
           "limitations": [
-            "The department page is a responsibility/contact reference, not a historical complaint, inspection, violation, summons, or enforcement search."
+            "The page is a data/resource index, not a unified address-level complaints, violations, or inspections search.",
+            "The Township identifies SDL as a portal but does not document a public historic complaint API or property-level history export on this page."
           ]
         },
         {
-          "id": "newark-opra-records",
-          "title": "Newark City Clerk OPRA request portal",
-          "category": "municipal_records_request",
+          "id": "hillsborough-building-permits-inspections",
+          "title": "Building Department — permits, inspections, and code notices",
+          "category": "building_permits_inspections_and_enforcement_responsibility",
           "accessStatus": "manual_only",
-          "summary": "Newark's official City Clerk page links to the City's Open Public Records Application. Use the portal to request specific existing municipal records from the appropriate custodian. The form is a records-request channel, not a searchable property-history database; Ownr does not submit it.",
+          "summary": "The Building Department administers the Uniform Construction Code, issues residential/commercial/industrial permits, performs inspections, and issues Certificates of Approval or Occupancy. The Township says violation notices and penalties may be issued when warranted and that these activities are recorded, tabulated, and reported monthly to State DCA.",
           "links": [
             {
-              "label": "Official Newark Office of the City Clerk",
-              "url": "https://www.newarknj.gov/166/Office-of-the-City-Clerk"
-            },
-            {
-              "label": "Newark OPRA request application",
-              "url": "https://main.govpilot.com/web/public/86f29bdf-a42_Open-Records-Request-City-of-Newark?id=1&pu=1&uid=7352&ust=NJ"
+              "label": "Official Building Department permit and inspection information",
+              "url": "https://hillsboroughnj.gov/construction-page-list/235-permits"
             }
           ],
-          "contact": "Newark City Clerk, City Hall, 920 Mayor Kenneth A. Gibson Blvd, Newark, NJ 07102 · 973-733-4311",
+          "contact": "Building Department: (908) 369-4313 ext. 7165, 7166, 7204, or 7164.",
           "limitations": [
-            "OPRA exemptions, privacy redactions, records retention, custodian routing, fees, and response procedures may apply.",
-            "A submitted request does not guarantee that responsive records exist or will be disclosed."
+            "The department page describes responsibilities and processes; it is not a public address-level historical record search or evidence that all local complaints are included in DCA monthly reporting.",
+            "Permit and inspection process descriptions do not establish a specific property inspection result, violation, or present condition."
+          ]
+        },
+        {
+          "id": "hillsborough-opra-records",
+          "title": "Hillsborough Township public records / OPRA",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "The Township instructs requestors to submit OPRA requests through its online portal. The Township Clerk is the records custodian contact. Ownr only provides the official access link; it does not submit requests.",
+          "links": [
+            {
+              "label": "How to submit an OPRA request",
+              "url": "https://hillsboroughnj.gov/news-announcements/2184-how-do-i-submit-an-opra-request"
+            },
+            {
+              "label": "Online OPRA request portal",
+              "url": "https://hillsboroughnj.gov/clerk-digital/240-opra-request-2"
+            },
+            {
+              "label": "Township Clerk and records responsibilities",
+              "url": "https://hillsboroughnj.gov/departments/clerk"
+            }
+          ],
+          "contact": "Township Clerk: (908) 369-3535.",
+          "limitations": [
+            "A records request is not an instant searchable property-history database; exemptions, redactions, retention, custodian routing, response periods, and fees may apply.",
+            "The Township OPRA form asks the requestor to identify whether records are sought for a commercial purpose. Visitors must answer that question accurately; Ownr must not preselect or misstate the purpose."
           ]
         }
       ]

@@ -14,6 +14,7 @@
 - `architecture/SOURCE_INVENTORY.md` — official sources, access limits, and integration state.
 - `architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md` — municipality-specific New Jersey manual access paths and exact NJGIN matching rules.
 - `architecture/NJDEP_ENVIRONMENTAL_SOURCE_ACCESS.md` — statewide NJDEP environmental report categories, limits, and automation gate.
+- `architecture/NJ_MUNICIPAL_OPEN_DATA_AUDIT.md` — Jersey City open-data API candidate, Hillsborough municipal sources, and NJDEP/EPA automation boundaries.
 - `../database/seeds/001_source_catalog.sql` — initial official source catalog seed.
 - `../src/lib/jurisdictions/nyc/README.md` — NYC HPD and DOB read-only lookups, joins, field semantics, result limits, and verification state.
 - `../src/lib/jurisdictions/new-jersey/README.md` — NJGIN parcel matching, NJ DCA permit joins, and source limitations.
