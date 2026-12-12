@@ -2,7 +2,7 @@
 
 ## Product identity
 - **Name:** Ownr.
-- **Positioning:** Public property-address record lookup for residential houses, multifamily buildings, mixed-use parcels, and commercial/industrial premises in New York City, Yonkers, and New Jersey where official sources support coverage.
+- **Positioning:** Public property-address record lookup for residential houses, multifamily buildings, mixed-use parcels, and commercial/industrial premises in New York City, Yonkers, and New Jersey where official sources support it.
 - **Primary audience:** People researching a property address. Renter-focused complaints, violations, inspections, and enforcement remain the primary purpose; property-use context also helps identify houses and business premises.
 - **Primary feature:** Address-based public-record history with complaints and violations more prominent than parcel/permit context or ownership information.
 - **Access policy:** Core searches and public-record results remain free and usable without accounts or paywalls. Do not introduce paid API/data services or visitor billing without explicit approval.
@@ -17,7 +17,6 @@
 - Never create a pass/fail, safe/unsafe, landlord, or opaque building score from incomplete public records.
 - Missing, stale, capped, redacted, or inaccessible information is shown as such, never as zero or as evidence that a property is safe.
 - Keep the source agency and link visible for each record category.
-
 
 ## Property-type and business-premises scope
 - Ownr supports address-based property searches for houses, multifamily buildings, mixed-use parcels, and commercial/industrial premises when official parcel or assessment sources publish a usable classification.
@@ -35,6 +34,7 @@
 - A shared subaddress normalizer strips explicit apartment, unit, suite, room, floor, level, ordinal-floor, named-floor, and hash-unit markers before geocoding and search across NYC, Yonkers, and New Jersey. It preserves locality, municipality, state, and ZIP text that follows the marker. Suggestions present the parent building address.
 - Parcel and DCA permit data are building/tax-lot level, not apartment/floor level. Explain that limitation wherever relevant.
 - Suggestions are best-effort, limited to building-address results, debounced, cancellable, cached, filtered by selected jurisdiction, and attributed to the provider. Show loading during debounce/fetch; do not flash a false no-results state before a request completes. Manual entry must remain available.
+- **Area reset behavior (0.15.1):** Clearing the current address returns the selector to automatic area detection immediately. Typing the replacement address keeps automatic mode so the new address can be inferred. Correcting a still-populated address keeps a manually selected area. Changing an autocomplete-selected address continues to restore automatic mode.
 - The public Photon demo server has no availability guarantee and is for occasional use. Evaluate a dedicated geocoding service or self-hosting before high-volume production use.
 
 ## NYC source and matching rules
@@ -85,21 +85,22 @@
 - NYC HPD Socrata requests are cached for ten minutes. `NYC_OPEN_DATA_APP_TOKEN` is optional and server-only.
 - Neon PostgreSQL is planned for durable ingestion after core public-search coverage is reliable. MapLibre is planned after geospatial sources are integrated.
 
-## Current base — 0.14.0 property-type coverage
-- 0.14.0 is the live `main` baseline confirmed by package/release markers.
-
-## Prepared release — 0.15.0 NYC DOB permit and Certificate of Occupancy history
-- Builds incrementally on current `main` release 0.14.0; no full base SHA is asserted.
+## Current base — 0.15.0 NYC DOB permit and Certificate of Occupancy history
+- The raw `main` package and application release marker both show 0.15.0. The prior `LAST_DELIVERY.json` still records import/deployment as pending; production deployment is not inferred from the version marker.
 - Queries DOB NOW approved permits, legacy BIS permits, legacy BIS Certificates of Occupancy, and current DOB NOW Certificates of Occupancy as separate source families. This supports property-record context for houses and business premises even where HPD has no housing-building profile.
 - Current DOB NOW C/O uses a verified seven-digit subject BIN only. BINs may be seeded by HPD matched-building records or this connector's own exact-address-matched permit/legacy-C/O rows; no DOB complaint, enforcement, civil penalty, or OATH/ECB respondent record may seed subject property identity.
-- Permits and C/Os remain separate from complaints, violations, and inspections. This release has not yet added the separately excluded electrical, elevator, or limited alteration permit feeds, nor comprehensive DOB inspection history.
-- Adds the NYC DCP PLUTO address-to-tax-lot context connector for land-use categories, NYC building class, tax class, BBL/block/lot, and selected unit/building facts. PLUTO queries exclude owner fields and require borough or ZIP.
-- Adds shared NJ MOD-IV, NYS assessment, and NYC PLUTO code descriptions for residential houses, apartments, mixed-use, commercial/office, retail/restaurant, industrial, and other mapped categories.
-- Adds separate property-context UI for NYC and clearer NJ parcel class labels; Yonkers parcel results use expanded NYS classification descriptions.
-- Adds NYC DOB NOW and BIS construction-permit and Certificate of Occupancy source families for addresses matched by exact borough/house/street or verified BIN. Current DOB NOW C/O uses verified BIN only; filer/owner address fields are excluded.
-- Keeps permit and C/O counts separate by source. Permits are not evidence of completed work or inspection; C/Os are not current safety certifications. The four feeds do not provide comprehensive inspection history.
-- Does not add business-directory, tenant, legal-entity, ownership, or new municipal condition-history sources. NJ permit/BHI and Yonkers source boundaries remain explicit.
-- Focused Node regression suite includes the new connector tests. Full repository typecheck, Next.js build, live NYC DOB property-record queries, and production verification remain pending.
+- Permits and C/Os remain separate from complaints, violations, and inspections. This release has not added the separately excluded electrical, elevator, or limited alteration permit feeds, nor comprehensive DOB inspection history.
+- NYC DCP PLUTO supplies address-to-tax-lot context for land-use categories, NYC building class, tax class, BBL/block/lot, and selected unit/building facts. PLUTO queries exclude owner fields and require borough or ZIP.
+- Shared NJ MOD-IV, NYS assessment, and NYC PLUTO code descriptions cover residential houses, apartments, mixed-use, commercial/office, retail/restaurant, industrial, and other mapped categories.
+- Permit and C/O counts remain separate. Permits are not evidence of completed work or inspection; C/Os are not current safety certifications. The four feeds do not provide comprehensive inspection history.
+- No business-directory, tenant, legal-entity, ownership, or new municipal condition-history sources were added. NJ permit/BHI and Yonkers source boundaries remain explicit.
+
+## Prepared release — 0.15.1 address area auto reset
+- Extends the existing shared search form behavior; it does not change address suggestion providers, region inference, search routes, query parameters, or data-source calls.
+- Clearing the address resets the selector to `all` / automatic mode immediately. Subsequent typing retains automatic mode so the new address is independently inferred.
+- Partial edits to a non-empty address preserve a visitor's explicit manual area selection. Edits after an autocomplete selection continue to revert to automatic mode as before.
+- Adds a small pure state-transition helper and regression tests for clearing, replacement typing, partial editing, and autocomplete-selected text.
+- Full repository typecheck, complete test suite, production build, importer result, and deployed behavior remain pending after upload.
 
 ## Decisions
 - Keep core search and results free and usable without an account.

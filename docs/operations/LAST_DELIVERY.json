@@ -1,144 +1,83 @@
 {
   "product": "Ownr",
-  "delivery_type": "nyc_dob_permit_certificate_history",
+  "delivery_type": "address_area_automatic_reset",
   "created_on": "2026-12-11",
-  "release": "0.15.0-nyc-dob-permit-co-history",
+  "release": "0.15.1-address-area-auto-reset",
   "repository": "https://github.com/n0nam3-bot/Ownr",
-  "clone_url": "https://github.com/n0nam3-bot/Ownr.git",
   "branch": "main",
-  "base_release_owner_confirmed": "0.14.0-property-type-coverage",
+  "base_release": "0.15.0-nyc-dob-permit-co-history",
   "base_sha": null,
-  "base_source": "Current main package.json, release marker, and handoff identify 0.14.0. A complete base SHA was not independently resolved in this workspace and is intentionally not fabricated.",
-  "base_sha_policy": "The importer applies complete changed files at their repository-relative paths. SHA is informational and never an import gate; do not re-upload prior releases.",
+  "base_source": "Raw main HANDOFF.md, package.json, src/lib/release.ts, PROJECT_MAP.md, and src/components/search-form.tsx were reviewed. A full SHA and git log could not be retrieved because GitHub clone transport could not resolve github.com in this workspace. The raw main package and release markers both identify 0.15.0; the previous manifest's deployment status remains unverified.",
+  "base_sha_policy": "SHA is informational and never an import gate. Do not re-upload prior releases.",
   "pushed_to_github": false,
   "hosting": {
     "platform": "Vercel",
     "production_domain": "https://own-r.vercel.app",
-    "deployment_this_delivery": "Pending upload/import and Vercel verification. Do not mark deployed until npm run typecheck, npm test, and npm run build pass in the imported repository."
+    "deployment_this_delivery": "Pending upload/import and Vercel verification. Do not mark deployed until the complete npm test suite, npm run typecheck, and npm run build pass in the imported repository."
   },
-  "product_focus": "Free, accountless property-address public-record research. Complaints, violations, inspections, and enforcement remain primary. This release adds supporting NYC DOB construction-permit and Certificate of Occupancy history that may surface for houses and commercial premises even when HPD has no matched housing profile. It does not add business directory, tenant, owner, or legal-entity research.",
-  "coverage": {
-    "base_property_context": "NYC DCP PLUTO, NJ MOD-IV, and Yonkers NYS assessment classifications remain supporting parcel/tax-lot context only.",
-    "nyc_condition_sources": [
-      "HPD housing complaints and violations",
-      "DOB complaints",
-      "DOB civil penalties",
-      "DOB NOW safety violations",
-      "OATH/ECB summonses"
-    ],
-    "new_nyc_property_record_sources": [
-      {
-        "dataset_id": "rbx6-tga4",
-        "source": "DOB NOW: Build Approved Permits",
-        "matching": "Exact borough + house number + street variants, or verified seven-digit subject BIN"
-      },
-      {
-        "dataset_id": "ipu4-2q9a",
-        "source": "DOB BIS Permit Issuance",
-        "matching": "Exact borough + house number + street variants, or verified seven-digit subject BIN"
-      },
-      {
-        "dataset_id": "bs8b-p36w",
-        "source": "DOB BIS Certificates of Occupancy",
-        "matching": "Exact borough + house number + street variants, or verified seven-digit subject BIN; published coverage July 12, 2012 through March 2021"
-      },
-      {
-        "dataset_id": "pkdm-hqz6",
-        "source": "DOB NOW Certificates of Occupancy",
-        "matching": "Verified seven-digit subject BIN only; owner/filer address fields are not requested"
-      }
-    ],
-    "no_hpd_match_behavior": "A valid borough-qualified NYC address can still be searched in the three DOB address-bearing sources when HPD returns no matched building. This supports houses and commercial premises beyond HPD's housing directory.",
-    "current_dob_now_co_bin_provenance": "Only HPD matched-building BINs or BINs discovered in this connector's own exact borough/house/street matches from DOB NOW permits, BIS permits, or legacy BIS C/Os are accepted. DOB complaint, violation, civil penalty, safety enforcement, and OATH/ECB respondent rows never seed property identity.",
-    "dob_now_co_filer_address_fields_requested": false,
-    "counts": "Each of the four source counts is independent. Do not sum counts as unique events or deduplicate related BIS/DOB NOW records without evidence.",
-    "initial_rows_per_dataset": 25,
-    "coverage_exclusions": [
-      "DOB NOW Build Approved Permits does not include Electrical, Elevator, or Limited Alteration Application permit datasets.",
-      "The four permit/C/O datasets do not form a comprehensive inspection-history feed.",
-      "Permit and C/O records are supporting property history, not complaints, confirmed violations, inspection outcomes, proof of completed work, current occupancy, or a current safety certification."
-    ],
-    "business_entity_or_tenant_lookup_added": false,
-    "new_yonkers_or_nj_condition_connectors_added": false
+  "product_focus": "Free, accountless property-address public-record research. This is a focused address-entry behavior correction only. No jurisdiction, source coverage, record semantics, API route, or property-matching behavior changes.",
+  "behavior": {
+    "clear_address": "When the address input becomes empty, the area selector immediately returns to Automatic area detection (region=all, regionMode=auto).",
+    "replacement_address": "Typing after the cleared state remains in automatic mode so the new address is inferred independently.",
+    "partial_edit": "Editing a still-populated address preserves an explicitly selected manual area.",
+    "autocomplete_edit": "Editing an autocomplete-selected address retains the existing behavior of returning to automatic mode.",
+    "suggestion_filtering": "The selector continues to filter suggestions and automatic NJ routing still requires an official NJGIN street-and-locality match."
   },
   "changelog": [
-    "Adds four separate read-only NYC DOB datasets for DOB NOW approved permits, legacy BIS permit issuance, legacy BIS Certificates of Occupancy, and current DOB NOW Certificates of Occupancy.",
-    "Runs DOB property-record lookup for valid borough-qualified NYC addresses even when HPD returns no matched housing-building profile, allowing address-matched DOB permit and legacy C/O records to provide supporting history for houses and commercial premises.",
-    "Uses exact borough, house number, and street-variant matching for address-bearing datasets; supports spelled-out and numeric ordinal street variants while retaining exact borough checks.",
-    "Current DOB NOW C/O (`pkdm-hqz6`) is queried only by verified seven-digit BIN. Its filer/owner house, street, and ZIP fields are not selected or used.",
-    "Restricts BIN seeds for current DOB NOW C/O to HPD matched-building rows and this connector's own exact address-matched permit/legacy-C/O rows. DOB complaint/enforcement/OATH respondent addresses are not used as property identity evidence.",
-    "Keeps permit records, occupancy documents, complaints, violations, and inspections in separate categories; source counts remain independent.",
-    "Displays permit/C/O records and source counts using existing responsive DOB history-card styling, including on no-HPD-match property reports.",
-    "Retains source exclusions and interpretation limits: permits do not prove completed or inspected work; C/Os are not current safety certificates; comprehensive DOB inspection history remains future work."
+    "Adds a pure address-area reset decision helper and typed declaration.",
+    "Resets the area selector to automatic mode when a visitor clears the address and keeps that mode when the replacement address is typed.",
+    "Preserves manual area selection when a visitor only corrects a non-empty address.",
+    "Adds regression tests for clearing, replacement typing, partial edits, autocomplete-selected text, and whitespace-only input.",
+    "Updates the package version and application release marker to 0.15.1-address-area-auto-reset."
   ],
   "files": {
-    "file_count": 20,
+    "file_count": 10,
     "updated": [
       "HANDOFF.md",
       "PROJECT_BIBLE.md",
       "PROJECT_MAP.md",
-      "README.md",
-      "data/sources/nyc-dob-property-records.json",
-      "docs/README.md",
-      "docs/architecture/INVARIANTS.md",
-      "docs/architecture/SOURCE_INVENTORY.md",
-      "docs/architecture/PROPERTY_TYPE_COVERAGE.md",
-      "docs/architecture/NYC_DOB_PROPERTY_RECORDS.md",
       "docs/operations/LAST_DELIVERY.json",
-      "docs/product/ROADMAP.md",
       "package.json",
-      "src/app/search/page.tsx",
-      "src/lib/jurisdictions/nyc/dob-property-records.d.mts",
-      "src/lib/jurisdictions/nyc/dob-property-records.mjs",
-      "src/lib/release.ts",
-      "src/lib/search/service.ts",
-      "tests/nyc-dob-property-records.test.mjs",
-      "tests/search-page-types.test.mjs"
+      "src/components/search-form.tsx",
+      "src/lib/release.ts"
     ],
     "new": [
-      "data/sources/nyc-dob-property-records.json",
-      "docs/architecture/NYC_DOB_PROPERTY_RECORDS.md",
-      "src/lib/jurisdictions/nyc/dob-property-records.d.mts",
-      "src/lib/jurisdictions/nyc/dob-property-records.mjs",
-      "tests/nyc-dob-property-records.test.mjs"
+      "src/lib/geocoding/address-area-reset.mjs",
+      "src/lib/geocoding/address-area-reset.d.mts",
+      "tests/search-form-area-reset.test.mjs"
     ],
     "deleted": []
   },
   "checks": {
-    "available_node_tests": "Passed: 31/31 tests across the test files present in this partial delivery workspace, including 11 NYC DOB property connector tests and new search/UI guard tests. The 0.14.0 baseline delivery recorded 78 passing tests; the complete base test directory is not present in this partial workspace, so the combined full suite must be rerun after import.",
-    "tsx_syntax": "Passed: TypeScript transpileModule reported zero syntax diagnostics for src/lib/search/service.ts and src/app/search/page.tsx.",
-    "declaration_typecheck": "Passed: strict isolated tsc --noEmit --strict check for src/lib/jurisdictions/nyc/dob-property-records.d.mts.",
-    "full_project_typecheck": "Not run; this workspace contains the 0.14.0 delta snapshot and not the full repository/dependency tree. Vercel must run npm run typecheck after import.",
-    "nextjs_build": "Not run locally; full Next.js source/dependencies are unavailable in this partial workspace. Vercel must run npm run build after import.",
-    "live_source_verification": "Not run from this environment. Representative house, multifamily, mixed-use, and commercial addresses across all five boroughs must be checked through Vercel against the four official DOB datasets.",
-    "json_validation": "Passed: package.json, docs/operations/LAST_DELIVERY.json, and data/sources/nyc-dob-property-records.json parse successfully.",
-    "whitespace_scan": "Passed: all 20 intended delivery files scanned; no trailing spaces or tabs.",
-    "workflow_exclusion": "Passed: no workflow files are in the release; the existing ZIP importer workflow is not modified.",
-    "archive_integrity": "Passed: final ZIP central directory and all member CRCs verified with ZipFile.testzip().",
-    "import_simulation": "Passed: 20 unique repository-relative paths match the manifest; no wrapper directory, workflow files, uploads folder, nested archives, dependencies, or build output.",
-    "deployment": "Pending upload/import and successful Vercel production build."
+    "focused_node_tests": "Passed: 5/5 tests in tests/search-form-area-reset.test.mjs.",
+    "complete_npm_test": "Not run; the full repository could not be cloned in this workspace.",
+    "typecheck": "Full project typecheck not run; full repository and dependency tree are unavailable in this workspace.",
+    "nextjs_build": "Not run; full repository and dependency tree are unavailable in this workspace.",
+    "live_address_search": "Not run; this delta has not been imported or deployed.",
+    "whitespace_scan": "Passed: no trailing spaces or tabs; all ten files end with a newline.",
+    "workflow_exclusion": "Passed: no .github/workflows files are included.",
+    "archive_integrity": "Passed: ZIP CRC check completed without errors.",
+    "deployment": "Pending upload/import and Vercel checks.",
+    "isolated_declaration_typecheck": "Passed: strict TypeScript check of src/lib/geocoding/address-area-reset.d.mts.",
+    "import_simulation": "Passed: ten unique repository-relative paths, no wrapper folder or prohibited workflow/upload/build content.",
+    "tsx_syntax": "Passed: TypeScript transpileModule returned zero syntax diagnostics; dependency/type resolution not included."
   },
   "outstanding_verification": [
-    "Run the complete combined repository npm test suite after import; this partial workspace could rerun only the 30 tests present here.",
-    "Require Vercel npm run typecheck, npm test, and npm run build to pass.",
-    "Test one/two-family houses, multifamily, mixed-use, and commercial/industrial premises in all five NYC boroughs, including properties with no HPD profile.",
-    "Confirm exact borough + house + street matching and numeric/spelled-out ordinal street matching without cross-borough results.",
-    "Confirm current DOB NOW C/O queries use seven-digit BINs only and never select/filter filer-address fields.",
-    "Confirm current C/O BIN seeds never come from complaint, violation, civil penalty, safety enforcement, or OATH/ECB respondent records.",
-    "Verify source counts remain separate and that partial outages/count failures are not shown as zero history.",
-    "Evaluate source-side pagination for permit and C/O history; this release loads up to 25 initial rows per source and links to full agency datasets.",
-    "Add Electrical, Elevator, and Limited Alteration Application feeds only after separate schema/source verification.",
-    "Continue DOB inspection-history source audit; permits and C/Os are not inspection records.",
-    "Verify cache behavior, ten-minute freshness, optional server-only app token, retry-once behavior for transient HTTP failures, and timeout handling."
+    "Confirm the prior 0.15.0 importer result and Vercel deployment status; its raw main marker is present, but its previous LAST_DELIVERY record was not reconciled.",
+    "Run npm test, npm run typecheck, and npm run build in the full imported repository.",
+    "Test manual NYC, Yonkers, and New Jersey area selections; clear each previous address and verify the area selector changes immediately to Automatic area detection.",
+    "Type replacement addresses for NYC, Yonkers, and New Jersey and verify jurisdiction inference still works, including an NJ address without a state abbreviation.",
+    "Confirm partial edits preserve manual area selection and autocomplete-selected text retains its existing automatic fallback.",
+    "Verify the clear affordance, keyboard deletion, autocomplete, manual entry, suggestion filtering, and mobile layout."
   ],
   "delivery_archive": {
-    "filename": "Ownr-0.15.0-NYC-DOB-Permits-Certificates-2026-12-11.zip",
-    "entry_count": 20,
+    "filename": "Ownr-0.15.1-Address-Area-Auto-Reset-2026-12-11.zip",
+    "entry_count": 10,
     "contains_workflow_files": false,
     "contains_upload_archives": false,
     "contains_generated_build_or_cache_files": false,
     "paths": "Complete changed repository files at exact repository-relative paths; no wrapper folder.",
-    "crc_validation": "Passed: ZipFile.testzip() returned None for the completed archive.",
-    "import_simulation": "Passed: 20 unique repository-relative paths exactly match the manifest; no wrapper directory or prohibited workflow/upload/build content."
+    "crc_validation": "Passed: ZipFile.testzip() returned None.",
+    "import_simulation": "Passed: ten unique repository-relative paths exactly match the manifest; no wrapper directory or prohibited workflow/upload/build content."
   }
 }

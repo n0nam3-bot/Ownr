@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -8,8 +7,8 @@ import type { AddressSuggestion } from "@/lib/geocoding/photon.mjs";
 import { inferRegionFromAddress } from "@/lib/geocoding/photon.mjs";
 import { hasSubaddressDetails, stripSubaddressDetails } from "@/lib/geocoding/subaddress-normalize.mjs";
 import { matchesNewJerseyAddressSuggestion } from "@/lib/geocoding/new-jersey-address.mjs";
+import { shouldResetAreaToAutomatic } from "@/lib/geocoding/address-area-reset.mjs";
 import type { SearchRegion } from "@/lib/search/service";
-
 type SearchFormProps = {
   initialQuery?: string;
   initialRegion?: SearchRegion;
@@ -22,7 +21,6 @@ const regionOptions: { value: SearchRegion; label: string }[] = [
   { value: "yonkers", label: "Yonkers · parcel lookup + city portal" },
   { value: "new_jersey", label: "New Jersey · parcel + permit history" },
 ];
-
 export function SearchForm({ initialQuery = "", initialRegion = "all", compact = false }: SearchFormProps) {
   const router = useRouter();
   const listId = useId();
@@ -43,7 +41,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
   const transitionStarted = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const busy = isSubmitting || isPending;
-
   useEffect(() => {
     setQuery(initialQuery);
     setRegion(initialRegion);
@@ -52,7 +49,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     setSuggestionsOpen(false);
     setError("");
   }, [initialQuery, initialRegion]);
-
   useEffect(() => {
     const value = query.trim();
     const buildingQuery = stripSubaddressDetails(value);
@@ -94,7 +90,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       controller.abort();
     };
   }, [query, suggestionsOpen, region, regionMode]);
-
   useEffect(() => {
     if (isPending) {
       transitionStarted.current = true;
@@ -106,7 +101,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       submitLock.current = false;
     }
   }, [isPending]);
-
   function selectSuggestion(suggestion: AddressSuggestion) {
     setQuery(suggestion.label);
     setRegion(suggestion.regionId);
@@ -118,7 +112,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     setError("");
     inputRef.current?.focus();
   }
-
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" && suggestions.length) {
       event.preventDefault();
@@ -135,7 +128,6 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
       setActiveIndex(-1);
     }
   }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitLock.current || busy) return;
@@ -151,10 +143,8 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     setIsSubmitting(true);
     setError("");
     setSuggestionsOpen(false);
-
     let targetRegion = regionMode === "auto" ? inferRegionFromAddress(buildingQuery) : region;
     let searchQuery = buildingQuery;
-
     // A complete NJ address often omits the state abbreviation. Resolve it
     // against the official NJ geocoder before falling back to the NYC route.
     if (regionMode === "auto" && targetRegion === "all") {
@@ -181,20 +171,18 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
         searchQuery = njSuggestion.label;
       }
     }
-
     // Every jurisdiction searches the parent building; public records are not unit-specific.
     searchQuery = stripSubaddressDetails(searchQuery);
     const params = new URLSearchParams({ q: searchQuery, region: targetRegion });
     const destination = targetRegion === "new_jersey" ? "/new-jersey-search" : "/search";
     startTransition(() => router.push(`${destination}?${params.toString()}`));
   }
-
   function handleQueryChange(value: string) {
     setQuery(value);
     setSuggestionsOpen(true);
     setSuggestionsUnavailable(false);
     setActiveIndex(-1);
-    if (regionMode === "suggestion") {
+    if (shouldResetAreaToAutomatic(query, value, regionMode)) {
       setRegion("all");
       setRegionMode("auto");
     }
@@ -205,10 +193,8 @@ export function SearchForm({ initialQuery = "", initialRegion = "all", compact =
     setRegion(value);
     setRegionMode(value === "all" ? "auto" : "manual");
   }
-
   const showSuggestions = suggestionsOpen && query.trim().length >= 4;
   const unitDetailsDetected = hasSubaddressDetails(query);
-
   return (
     <form
       className={`search-form${compact ? " search-form-compact" : ""}`}

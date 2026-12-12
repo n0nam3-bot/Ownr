@@ -1,5 +1,4 @@
 # Ownr Project Map
-
 ```text
 .
 ├── AGENTS.md                         # Repository-specific agent rules
@@ -46,17 +45,18 @@
 │       └── entity-resolution/        # Explainable relationship matching (planned)
 └── uploads/                          # ZIP-import inbox (not included in source deliveries)
 ```
-
 The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. Ordinary update ZIPs must not contain workflow changes.
 
 ## Address discovery
 - `src/app/api/address-suggestions/route.ts` — server-side NJGIN `NJ_Geocode` and Photon suggestion proxy, with strict jurisdiction filtering and independent provider failure handling.
 - `src/lib/geocoding/photon.mjs` — Photon result normalization, region inference, and selected-region filtering.
-- `src/lib/search/service.ts` — final shared normalization boundary before NYC HPD/DOB and Yonkers source queries.
 - `src/lib/geocoding/subaddress-normalize.mjs` — shared apartment/unit/suite/room/floor normalization used before every jurisdiction search.
+- `src/lib/geocoding/address-area-reset.mjs` and `.d.mts` — pure area-selector transition rule; clearing an address resets to automatic detection, while partial edits preserve a manual area.
+- `src/lib/search/service.ts` — final shared normalization boundary before NYC HPD/DOB and Yonkers source queries.
 - `src/lib/geocoding/new-jersey-address.mjs` — NJ suggestion normalization and exact current-query match checks; its legacy unit helper names wrap the shared normalizer.
 - `src/lib/geocoding/new-jersey-address.d.mts` — shared TypeScript declarations for NJ address helpers.
-- `src/components/search-form.tsx` — debounced, keyboard-accessible typeahead, NJ auto-routing, parent-building query handling, and submit loading lock.
+- `src/components/search-form.tsx` — debounced, keyboard-accessible typeahead, NJ auto-routing, parent-building query handling, submit lock, and automatic-area reset after clearing an address.
+- `tests/search-form-area-reset.test.mjs` — regression tests for clearing, replacement typing, partial edits, and autocomplete-selected text.
 - `tests/subaddress-normalize.test.mjs` — NYC, Yonkers, and NJ unit/floor normalization fixtures.
 - `tests/new-jersey-address.test.mjs` — NJ municipality integrity and geocoder suggestion normalization.
 - `tests/address-suggestions.test.mjs` — NYC/Yonkers/New Jersey fixture normalization and filtering.
@@ -85,7 +85,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 
 ## Search service type safety
 - `src/lib/search/service.ts` safely handles optional HPD/DOB `limitations` metadata and narrows the HPD success/invalid-query union before reading success-only fields. Invalid queries preserve their own response shape.
-- The 0.14.0 base delivery recorded 78 passing regression tests. The available 0.15.0 delta workspace reruns 30 tests across its present test files, including 11 new DOB permit/C/O connector tests and three new search/UI guards. The complete combined test suite must still run in the full repository/import workflow; Vercel must run the full project `typecheck` and production build.
+- The 0.14.0 base delivery recorded 78 passing regression tests. The 0.15.0 delivery workspace reran only its available test files; the complete combined suite must be rerun after import, and Vercel must run full project `typecheck` and production build.
 
 ## NYC source-side history pagination
 - `src/lib/search/socrata-paging.mjs` applies 25-row newest-first initial/source-page requests, per-building HPD fan-out, stable source ordering, separate aggregate totals, the 50,000-row offset boundary, and per-source availability checks.
@@ -111,7 +111,7 @@ The installed GitHub import workflow is at `.github/workflows/import-zip.yml`. O
 - `data/sources/nyc-dob-property-records.json` records dataset IDs, field/matching restrictions, excluded coverage, and interpretation limits.
 - `docs/architecture/NYC_DOB_PROPERTY_RECORDS.md` documents source fields, filters, and limitations; `tests/nyc-dob-property-records.test.mjs` covers matching, source status, counts, timeouts, rate-limits, and field minimization.
 - The current DOB NOW C/O source is queried only by a verified seven-digit BIN. Its house/street/ZIP fields refer to a filer/owner address and must not be used for subject-property matching. BIN seeds come only from HPD matched-building records or this connector's own exact address-matched permit/legacy-C/O rows—not DOB complaint/enforcement/OATH respondent records.
-- The connector runs for valid borough-qualified NYC addresses even if HPD has no matched housing profile; the independent DOB permit/legacy-C/O address sources can therefore provide supporting history for houses and commercial premises where matched.
+- The connector runs for valid borough-qualified NYC addresses even if HPD has no matched housing profile; the independent DOB permit and legacy-C/O address sources can therefore provide supporting history for houses and commercial premises where matched.
 - DOB NOW approved permits excludes Electrical, Elevator, and LAA permit datasets. Permit/C/O records are not a comprehensive inspection history or condition verdict.
 
 ## Source and product documentation
