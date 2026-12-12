@@ -1,62 +1,90 @@
-# New Jersey municipal source registry — 0.15.2 pilot
+# New Jersey municipal source registry — 0.15.3
 
 ## Purpose and status
 
-`data/sources/nj-municipal-registry.json` is a municipality-by-municipality catalogue of official local public-record access paths. The initial verified entry is **Jersey City, Hudson County**. The registry is a limited pilot, not a statewide list and not an automated municipal records connector.
+`data/sources/nj-municipal-registry.json` is a municipality-by-municipality catalogue of official local public-record access paths. The verified manual-access pilot currently covers **Hoboken and Jersey City (Hudson County), and Newark (Essex County)**. This is a three-municipality pilot, not a statewide directory and not an automated municipal records connector.
 
-The New Jersey results page displays a municipality entry only when one of the returned NJGIN parcel records supplies a municipality value that exactly matches a registry name or alias after conservative normalization. It does not infer the town from a loose address substring, ZIP, geocoder prose, or a visitor-entered search string. If NJGIN returns no parcel match, the municipality-specific source panel is not shown; the general OPRA draft remains available with its existing verification warning.
+The New Jersey results page selects a municipality entry only when a returned NJGIN parcel supplies a municipality value that exactly matches a registry name or alias after conservative normalization. It does not infer a town from a loose address substring, ZIP code, geocoder prose, or the visitor-entered query. When NJGIN returns no parcel match, municipality-specific sources are not shown.
 
-## Jersey City sources
+All sources in this registry are manual links or request routes. They do not populate Ownr's automated retrieval status, counts, complaint totals, or violation totals.
+
+## Hoboken — Hudson County
+
+### SDL citizen portal
+
+Official information: <https://hobokennj.gov/sdl-portal>
+
+The City describes the SDL Citizen platform as a route to report quality-of-life concerns, submit municipal requests/applications, track the visitor's own requests, check permit statuses, and search property information. An account is required to submit and track a complaint. The official page does not establish a public archive of historical complaints for arbitrary properties.
+
+### Public records / OPRA
+
+Official information: <https://www.hobokennj.gov/resources/access-public-records>
+
+Request form: <https://hoboken.seamlessdocs.com/f/opra>
+
+The City's page says requests can be submitted to the City Clerk in person or by mail, and scanned request forms may be emailed to `cityclerk@hobokennj.gov`. Fax: (201) 420-2085. This is a request mechanism, not a search API or historical property database.
+
+## Jersey City — Hudson County
 
 ### Office of Code Compliance
 
 Official page: <https://www.jerseycitynj.gov/cityhall/public_safety/prosecutor/officeofcodecompliance>
 
-The City says the Office of Code Compliance enforces local ordinances and oversees inspections of residential, commercial, and open-space properties. The City directs residents to the Resident Response Center (201-547-4900) or SeeClickFix to report complaints. The Office page is a department-scope and complaint-intake reference, not a historical case-search feed.
+The City says this office enforces local ordinances and oversees inspections of residential, commercial, and open-space properties. It directs residents to the Resident Response Center (201-547-4900) or SeeClickFix for complaint intake. The department page is not a historical case-search feed.
 
 ### SeeClickFix public requests
 
-Jersey City public request map: <https://seeclickfix.com/web_portal/PTzvqioTdUqpwQchKJx1dMyo/issues/map>
+Public request map: <https://seeclickfix.com/web_portal/PTzvqioTdUqpwQchKJx1dMyo/issues/map>
 
-Public API documentation: <https://dev.seeclickfix.com/v2/issues/>
+API documentation: <https://dev.seeclickfix.com/v2/issues/>
 
-The City identifies SeeClickFix as a complaint-reporting route. Public map entries are resident-submitted reports/service requests. A report is not, by itself, an agency-verified violation, inspection outcome, summons, or enforcement finding. Preserve the difference between an allegation/report and a confirmed agency action.
+Public map entries are resident-submitted reports/service requests, not verified code violations, inspection findings, summonses, or enforcement outcomes.
 
-**Automation gate:** SeeClickFix documents a Creative Commons Attribution-Noncommercial-Share Alike 3.0 United States data licence, requires attribution to SeeClickFix, and says anyone reusing more than occasional queries must contact the provider. The API also documents public issue retrieval and geography parameters, but those technical capabilities do not override the licence. Do not query, cache, bulk ingest, mirror, or display the API data in Ownr until the licence and intended use/scale have been reviewed and the provider has confirmed the permitted arrangement. The current application does not call the API.
+**Automation gate:** SeeClickFix documents a Creative Commons Attribution-Noncommercial-Share Alike 3.0 United States data licence and asks anyone reusing more than occasional queries to contact the provider. Do not query, cache, bulk ingest, mirror, or display its API data in Ownr until the intended use/scale and licence are reviewed and the provider confirms the permitted arrangement. Ownr does not call this API.
 
 ### Historical and active permits and licenses
 
-City department and public-search instructions: <https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment>
+City department and public-search information: <https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment>
 
 Public portal: <https://jerseycitynj-energovpub.tylerhost.net/apps/selfservice>
 
-The City states that the portal supports historical and active permits and licenses and that a visitor can use **Public Search** without creating a customer account. The City recommends trying shorter or alternate address forms because historic GIS/address variants may affect search results. These records are useful supporting permit/licensing context, not complaints, confirmed code violations, inspection findings, or proof that permitted work was completed.
+The City states that the portal supports historical and active permits and licenses through Public Search without a customer account. These records are supporting permit/licensing context, not complaints, confirmed code violations, inspection findings, or proof that permitted work was completed.
 
-## UI and source-state rules
+## Newark — Essex County
 
-- Municipal source panels are manual reference routes. They do not appear in the automated source retrieval status, result counts, complaint totals, or violation totals.
-- The Jersey City panel appears only when a returned NJGIN parcel municipality matches the Jersey City registry entry. Multiple parcel candidates from the same town display the entry once.
-- A neighbouring municipality or a similar street name must never receive Jersey City links.
-- Resident-reported SeeClickFix requests remain reports/service requests. Do not relabel them as code violations or failed inspections.
-- Public permits/licenses remain their own category; they do not establish that work was completed or that an inspection passed.
-- The general municipal OPRA draft remains separate. It is editable and visitor-submitted; Ownr does not transmit an OPRA request.
-- Registry status `pilot_not_statewide` must remain visible in documentation. Do not claim full New Jersey municipal coverage.
+### Division of Inspections & Enforcement — Code Enforcement
 
-## Criteria for adding another municipality
+Official page: <https://www.newarknj.gov/544/Division-of-Inspections-Enforcement---Co>
 
-Before adding an entry, verify the official municipality department responsible for each record family; the actual public portal or API URL; whether historical search is possible; required account/payment access; record categories and their legal/operational meaning; identifiers and address/parcel matching; jurisdiction and geographic coverage; update cadence and retention; terms, licence, attribution and rate limits; and how failures, redactions, and no-record outcomes are represented.
+The City describes the division as responsible for health, safety, and resilience of the built environment and services related to the statewide Fire Prevention and Building Code. Its official page lists Code Enforcement at 920 Mayor Kenneth A. Gibson Blvd, Room B1, Newark, NJ 07102; phone 973-733-3813; emergency phone 973-733-6471. This is a department/contact page, not a property-history search.
 
-Add municipal portals as `manual_only` unless the source offers a documented public machine-readable feed and its terms permit Ownr's intended use. Do not scrape, automate browser interactions against, or reverse-engineer undocumented endpoints behind municipal systems.
+### City Clerk / OPRA
 
-## Criteria for promoting a source to automated retrieval
+Official City Clerk page: <https://www.newarknj.gov/166/Office-of-the-City-Clerk>
 
-Only promote a source after one of the following is documented:
+OPRA request application: <https://main.govpilot.com/web/public/86f29bdf-a42_Open-Records-Request-City-of-Newark?id=1&pu=1&uid=7352&ust=NJ>
 
-1. A public API/open dataset with terms that permit the intended use and request volume; or
-2. An agency/provider-authorized feed with clear use, refresh, attribution, and retention terms.
+The official City Clerk page links to the City's Open Public Records Application. It is a records-request channel, not a searchable property-history database. The City Clerk is listed at City Hall, 920 Mayor Kenneth A. Gibson Blvd, Newark, NJ 07102; phone 973-733-4311.
 
-Then validate the response schema, exact subject-property matching key, municipality boundary, source timestamps, status semantics, duplicates, paging limits, rate limits, caching, failure behavior, and representative live results. Store source provenance per record. Keep complaint/report, violation, inspection, enforcement action, permit, certificate, and judgment record types separate.
+## Statewide environmental-report reference — NJDEP
 
-## Complementary sources outside this pilot
+The official NJDEP Compliance and Enforcement reports page is <https://www.nj.gov/dep/enforcement/reports-list.html>; its DataMiner compliance/enforcement category is <https://njems.nj.gov/DataMiner/Search/SearchByCategory?catName=Compliance+and+Enforcement&getCategory=y&isExternal=y>.
 
-EPA ECHO is a separate official federal environmental-compliance source for regulated facilities. It can provide facility-level environmental permits, inspections, violations, and enforcement information within its program scope, but it is not a substitute for municipal housing/code complaints or all-property inspection history. Treat it as a separate future source family with its own facility matching and environmental-program limitations.
+NJDEP lists site visits, inspection reports, environmental incident reports, violations, and enforcement actions. The short-window enforcement and site-visit blotters describe the most recent 14 days; other DataMiner report categories have their own search and reporting rules. These records relate to NJDEP-regulated environmental sites and are not municipal housing-code complaints or a universal history for every property. See `NJDEP_ENVIRONMENTAL_SOURCE_ACCESS.md`.
+
+This statewide portal is documented separately from the municipality-specific result panel. A future statewide UI must label its environmental scope and facility-identity limitations rather than place these records under an arbitrary town.
+
+## Matching, presentation, and automation rules
+
+- Municipality sources appear only for the exact municipality value on a returned NJGIN parcel, after the resolver's conservative name normalization.
+- A nearby town, similar street name, ZIP code, geocoder description, or manually typed city fragment must not select a municipality record.
+- Municipal source links and OPRA routes are manual references; they never appear as automated source rows or counts.
+- Resident complaint submissions are reports/intake, not verified violations or inspection findings.
+- Permit status/history does not prove work completion or inspection approval.
+- The OPRA helper remains editable and visitor-submitted; Ownr does not transmit requests.
+- Do not scrape authenticated portals, reverse-engineer undocumented endpoints, or infer no history from missing or unavailable records.
+- Keep `registryStatus: pilot_not_statewide` until source coverage for New Jersey municipalities has been systematically verified.
+
+## Criteria for further municipality integrations
+
+Before adding another town or an automated connector, verify the official department, actual portal/API, record categories, historical-search ability, account/payment requirements, identifiers and matching semantics, geographic scope, refresh cadence/retention, licence/terms, attribution, rate limits, and how redactions/errors/no-record outcomes are represented. Automated ingestion requires documented public machine-readable access or written agency/provider authorization and must have its own source-specific schema and tests.

@@ -1,0 +1,130 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  normalizeNjMunicipalityName,
+  resolveNjMunicipalitySources,
+} from "../src/lib/jurisdictions/new-jersey/municipal-registry.mjs";
+
+const registry = JSON.parse(
+  readFileSync(new URL("../data/sources/nj-municipal-registry.json", import.meta.url), "utf8"),
+);
+const towns = registry.municipalities;
+const stateSources = JSON.parse(
+  readFileSync(new URL("../data/sources/new-jersey.json", import.meta.url), "utf8"),
+);
+const byId = (id) => towns.find((entry) => entry.id === id);
+
+test("registry stays explicitly partial and preserves the NJGIN exact-match rule", () => {
+  assert.equal(registry.registryStatus, "pilot_not_statewide");
+  assert.match(registry.matchingRule, /exactly matches/i);
+});
+
+test("Hoboken is selected only from a matching NJGIN municipality", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "HOBOKEN" }], towns).map((entry) => entry.id),
+    ["hoboken"],
+  );
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "City of Hoboken" }], towns).map((entry) => entry.id),
+    ["hoboken"],
+  );
+});
+
+test("Newark is selected only from a matching NJGIN municipality", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "NEWARK" }], towns).map((entry) => entry.id),
+    ["newark"],
+  );
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "City of Newark" }], towns).map((entry) => entry.id),
+    ["newark"],
+  );
+});
+
+test("Jersey City matching and alias behavior remain unchanged", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "City of Jersey City" }], towns).map((entry) => entry.id),
+    ["jersey-city"],
+  );
+  assert.equal(normalizeNjMunicipalityName("JERSEY CITY"), "JERSEY CITY");
+});
+
+test("municipality resolution rejects fuzzy, neighboring, or incomplete values", () => {
+  for (const municipality of ["Newark Heights", "Hoboken Township Annex", "New Jersey", "Jersey City Heights", ""]) {
+    assert.deepEqual(resolveNjMunicipalitySources([{ municipality }], towns), []);
+  }
+  assert.deepEqual(resolveNjMunicipalitySources([], towns), []);
+  assert.deepEqual(resolveNjMunicipalitySources([{ municipality: null }], towns), []);
+  assert.deepEqual(resolveNjMunicipalitySources(null, towns), []);
+});
+
+test("duplicate matched parcel candidates produce one source panel per municipality", () => {
+  const matches = resolveNjMunicipalitySources(
+    [
+      { municipality: "Hoboken" },
+      { municipality: "CITY OF HOBOKEN" },
+      { municipality: "Newark" },
+      { municipality: "City of Newark" },
+    ],
+    towns,
+  );
+  assert.deepEqual(matches.map((entry) => entry.id), ["hoboken", "newark"]);
+});
+
+test("all municipal registry links remain manual and outside automated result counts", () => {
+  assert.equal(towns.length, 3);
+  for (const municipality of towns) {
+    assert.equal(municipality.verificationStatus, "official_sources_verified_manual_only");
+    assert.ok(municipality.sources.length >= 2);
+    assert.ok(municipality.sources.every((source) => ["manual_only", "manual_public_search"].includes(source.accessStatus)));
+  }
+});
+
+test("Hoboken SDL portal describes intake and permit information, not a public case archive", () => {
+  const source = byId("hoboken").sources.find((item) => item.id === "hoboken-sdl-citizen-portal");
+  assert.ok(source);
+  assert.equal(source.accessStatus, "manual_only");
+  assert.ok(source.links.some((link) => link.url === "https://hobokennj.gov/sdl-portal"));
+  assert.match(source.summary, /account is required/i);
+  assert.match(source.summary, /not documented as a public archive/i);
+});
+
+test("Hoboken OPRA source links the official city page and request form", () => {
+  const source = byId("hoboken").sources.find((item) => item.id === "hoboken-opra-records");
+  assert.ok(source);
+  assert.ok(source.links.some((link) => link.url === "https://www.hobokennj.gov/resources/access-public-records"));
+  assert.ok(source.links.some((link) => link.url === "https://hoboken.seamlessdocs.com/f/opra"));
+  assert.match(source.contact, /cityclerk@hobokennj\.gov/);
+});
+
+test("Newark sources provide the official code-enforcement contact and OPRA route", () => {
+  const sources = byId("newark").sources;
+  const code = sources.find((item) => item.id === "newark-code-enforcement");
+  const opra = sources.find((item) => item.id === "newark-opra-records");
+  assert.ok(code && opra);
+  assert.match(code.contact, /973-733-3813/);
+  assert.ok(code.links.some((link) => link.url.includes("newarknj.gov/544/")));
+  assert.ok(opra.links.some((link) => link.url.includes("main.govpilot.com/web/public/")));
+  assert.match(opra.summary, /not a searchable property-history database/i);
+});
+
+test("SeeClickFix remains gated against automated Ownr reuse", () => {
+  const source = byId("jersey-city").sources.find((item) => item.id === "jersey-city-seeclickfix");
+  assert.ok(source);
+  assert.equal(source.apiReview.status, "review_required_before_automation");
+  assert.equal(source.apiReview.apiStatus, "Not queried by Ownr");
+  assert.match(source.apiReview.license, /Noncommercial-Share Alike/);
+});
+
+
+test("NJDEP environmental reports remain a separate manual catalogue source", () => {
+  const source = stateSources.find((item) => item.id === "njdep-environmental-compliance-reports");
+  assert.ok(source);
+  assert.equal(source.integrationStatus, "catalogued");
+  assert.equal(source.access, "official_public_report_portal_manual_lookup");
+  assert.match(source.category, /environmental_incidents_inspections_violations_and_enforcement/);
+  assert.match(source.limitations.join(" "), /not.*municipal housing-code/i);
+  assert.match(source.limitations.join(" "), /proximity/i);
+  assert.equal(towns.some((municipality) => municipality.sources.some((entry) => entry.id === source.id)), false);
+});

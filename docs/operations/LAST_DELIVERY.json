@@ -1,71 +1,90 @@
 {
   "product": "Ownr",
-  "prepared_release": "0.15.2-nj-municipal-registry-jersey-city-pilot",
-  "base_release_marker": "0.15.1-nj-official-condition-access-address-area-reset",
+  "prepared_release": "0.15.3-nj-municipal-registry-hoboken-newark",
+  "base_release_marker": "0.15.2-nj-municipal-registry-jersey-city-pilot",
+  "base_package_version": "0.15.2",
   "branch": "main",
   "base_commit_sha": null,
   "status": "prepared_not_imported_or_deployed",
   "scope": [
-    "NJ municipality source registry (Jersey City pilot only)",
-    "Municipality-specific manual municipal source panel selected from matched NJGIN parcel municipality",
-    "Official Jersey City code-compliance and complaint-intake access",
-    "Jersey City public SeeClickFix request map (manual only; API reuse gated)",
-    "Jersey City historical/active public permits and licenses search access",
-    "Release, handoff, map, roadmap, and source architecture updates",
-    "Complete New Jersey page CSS-module styles for the existing results page and new municipal source panel"
+    "Expand the exact-NJGIN-municipality manual source registry to Hoboken and Newark",
+    "Hoboken SDL resident concern, request, property-information, and permit-status links with account/history limitations",
+    "Hoboken official City Clerk OPRA information and request form",
+    "Newark Code Enforcement office scope and contact details",
+    "Newark official City Clerk and OPRA request application",
+    "NJDEP statewide environmental report access and matching/record-type limitations documented separately",
+    "Retain Jersey City sources and SeeClickFix automation gate",
+    "Update root handoff, source-registry architecture, tests, package version, and release marker"
   ],
-  "automated_municipal_source_changes": false,
-  "registry_status": "pilot_not_statewide",
+  "automated_source_changes": false,
+  "municipal_registry_status": "pilot_not_statewide",
   "municipalities_catalogued": [
-    "jersey-city"
+    "hoboken",
+    "jersey-city",
+    "newark"
   ],
-  "sources_manual_only": [
+  "municipal_sources_manual_only": [
+    "hoboken-sdl-citizen-portal",
+    "hoboken-opra-records",
     "jersey-city-office-code-compliance",
     "jersey-city-seeclickfix",
-    "jersey-city-permits-licenses"
+    "jersey-city-permits-licenses",
+    "newark-code-enforcement",
+    "newark-opra-records"
+  ],
+  "state_sources_catalogued_manual_only": [
+    "njdep-environmental-compliance-reports"
   ],
   "api_reuse_gates": [
     {
       "source": "jersey-city-seeclickfix",
       "status": "review_required_before_automation",
-      "reason": "Published CC BY-NC-SA 3.0 US licence; provider requests contact for reuse beyond occasional queries. Ownr does not call the API."
+      "reason": "Published CC BY-NC-SA 3.0 US licence and provider-contact requirement for reuse beyond occasional queries; Ownr does not call the API."
+    },
+    {
+      "source": "njdep-environmental-compliance-reports",
+      "status": "documented_manual_only",
+      "reason": "Official report pages are verified, but a supported current machine-readable interface, access terms, rate limits, and exact facility matching have not been validated for Ownr."
     }
   ],
   "verification": {
-    "focused_tests": "8/8 passed",
-    "module_syntax": "passed",
+    "focused_registry_expansion_tests": "12/12 passed",
     "registry_json_parse": "passed",
-    "tsx_transpile": "passed",
-    "full_test_suite": "not_run",
+    "module_syntax": "passed",
+    "whitespace_scan": "passed",
+    "zip_integrity": "passed",
+    "full_repository_test_suite": "not_run",
     "full_typecheck": "not_run",
     "production_build": "not_run",
     "live_vercel_verification": "pending",
-    "git_diff_check": "not_available_without_repository_checkout",
-    "whitespace_scan": "passed"
+    "github_importer_result": "pending",
+    "latest_git_commit_sha": "unavailable_in_workspace",
+    "njdep_catalogue_json_parse": "passed"
   },
   "files": [
     "HANDOFF.md",
-    "PROJECT_BIBLE.md",
+    "README.md",
     "PROJECT_MAP.md",
+    "PROJECT_BIBLE.md",
     "package.json",
-    "data/sources/nj-municipal-registry.json",
-    "docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md",
-    "docs/operations/LAST_DELIVERY.json",
-    "docs/product/ROADMAP.md",
-    "src/app/new-jersey-search/page.tsx",
-    "src/app/new-jersey-search/page.module.css",
     "src/lib/release.ts",
-    "src/lib/jurisdictions/new-jersey/municipal-registry.mjs",
-    "src/lib/jurisdictions/new-jersey/municipal-registry.d.mts",
-    "tests/nj-municipal-registry.test.mjs"
+    "data/sources/nj-municipal-registry.json",
+    "data/sources/new-jersey.json",
+    "tests/nj-municipal-registry-expansion.test.mjs",
+    "docs/README.md",
+    "docs/product/ROADMAP.md",
+    "docs/architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md",
+    "docs/architecture/NJDEP_ENVIRONMENTAL_SOURCE_ACCESS.md",
+    "docs/operations/LAST_DELIVERY.json"
   ],
   "notes": [
-    "Only the exact municipality value from an NJGIN-matched parcel can select a municipality registry entry; no fuzzy address matching is used.",
-    "Jersey City source links are manual only and do not contribute automated retrieval rows, status, or counts.",
-    "SeeClickFix API is not queried; licence/terms review and provider confirmation are required before automated Ownr use.",
-    "Resident reports/service requests are not verified code violations, inspection findings, or enforcement outcomes.",
-    "The city's public permitting portal supports historical/active permits and licenses without an account according to the city; these records are not inspection/violation proof.",
-    "No workflow files are included. The package does not alter source adapters for NYC, Yonkers, NJGIN, or NJ DCA.",
-    "The full repository tests, typecheck, build, importer result, current commit SHA, and Vercel deployment remain unverified."
+    "The inspected raw-main package.json and release marker were both 0.15.2. The prior LAST_DELIVERY record still said prepared_not_imported_or_deployed; this discrepancy is preserved rather than treated as proof of importer success or production deployment.",
+    "Municipality selection still uses only the municipality field from NJGIN-matched parcels and exact normalized registry name/alias matches.",
+    "Hoboken and Newark entries are official manual routes. Neither municipality is represented as having an automated historical complaint/inspection/violation feed.",
+    "NJDEP records are environmental regulatory records for covered sites, not universal municipal housing-code records. NJDEP access is documented separately and is not queried or counted by Ownr.",
+    "SeeClickFix API remains unqueried due published licence terms and provider-contact requirement.",
+    "No workflow files, environment files, database migrations, automated connectors, or credentials are changed.",
+    "Full repository tests, typecheck, build, current SHA, importer result, and Vercel deployment remain unverified.",
+    "The existing exact-NJGIN municipal resolver and results-page renderer are reused unchanged; the page renders the added registry entries through its existing data-driven source list."
   ]
 }

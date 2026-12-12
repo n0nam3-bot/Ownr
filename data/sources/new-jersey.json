@@ -90,5 +90,24 @@
       "Ownr does not scrape municipal portals or infer that unavailable, exempt, or unreturned records do not exist."
     ],
     "integrationStatus": "catalogued"
+  },
+  {
+    "id": "njdep-environmental-compliance-reports",
+    "jurisdiction": "new_jersey",
+    "name": "NJ Department of Environmental Protection Compliance and Enforcement Reports",
+    "category": "environmental_incidents_inspections_violations_and_enforcement",
+    "officialUrl": "https://www.nj.gov/dep/enforcement/reports-list.html",
+    "portalUrl": "https://njems.nj.gov/DataMiner/Search/SearchByCategory?catName=Compliance+and+Enforcement&getCategory=y&isExternal=y",
+    "access": "official_public_report_portal_manual_lookup",
+    "refreshCadence": "The enforcement and site-visit blotters list the prior 14 days; other report categories have their own filters and reporting windows. No supported machine-readable refresh schedule is verified for Ownr.",
+    "coverage": "NJDEP links to site search, site-visit and enforcement blotters, inspection reports, environmental incident reports, violations reports, and enforcement-action reports for sites or persons regulated by NJDEP.",
+    "limitations": [
+      "These are environmental regulatory records, not municipal housing-code complaints, ordinary building inspections, or a universal history for every property.",
+      "The enforcement and site-visit blotters describe the prior 14 days; do not apply that window to all DataMiner report categories.",
+      "Some report types require a facility search, location/name lookup, or Program Interest identifier. A regulated-site boundary may not be identical to a single tax parcel.",
+      "Do not attach an environmental record to a parcel based only on proximity, ZIP code, municipality, operator name, or a nearby map point; a future connector must verify the site's published address and stable PI/site identifier.",
+      "Ownr does not query, ingest, match, or count these records. No current supported API, bulk export, terms, or rate limits have been validated for automated Ownr use."
+    ],
+    "integrationStatus": "catalogued"
   }
 ]

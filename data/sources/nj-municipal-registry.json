@@ -2,9 +2,59 @@
   "schemaVersion": 1,
   "jurisdiction": "New Jersey",
   "registryStatus": "pilot_not_statewide",
-  "verifiedAt": "2026-12-11",
+  "verifiedAt": "2026-12-12",
   "matchingRule": "Municipal sources are displayed only when a returned NJGIN parcel municipality exactly matches a registry name or alias after normalization.",
   "municipalities": [
+    {
+      "id": "hoboken",
+      "name": "Hoboken",
+      "county": "Hudson",
+      "aliases": ["Hoboken", "City of Hoboken"],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "Hoboken provides an SDL citizen portal for resident concerns, municipal requests, permit-status and property-information tasks, plus a separate official OPRA route. These are manual access paths; Ownr does not query historic Hoboken complaint, inspection, violation, or enforcement records.",
+      "sources": [
+        {
+          "id": "hoboken-sdl-citizen-portal",
+          "title": "SDL resident concerns, municipal requests, and property information",
+          "category": "complaint_intake_permit_status_and_property_information",
+          "accessStatus": "manual_only",
+          "summary": "The City says its SDL platform allows residents to report quality-of-life concerns, submit municipal requests and applications, track their own requests, check permit statuses, and search property information. An account is required to submit and track a resident complaint. The portal is not documented as a public archive of historical complaints or property-level inspection and violation history.",
+          "links": [
+            {
+              "label": "Hoboken SDL portal information and access",
+              "url": "https://hobokennj.gov/sdl-portal"
+            }
+          ],
+          "limitations": [
+            "Resident intake and account-based tracking do not provide a verified public history of complaints submitted by other people for this property.",
+            "Permit status and property information are supporting context, not proof of an inspection result, completed work, or code violation.",
+            "Ownr does not log in, submit requests, scrape the portal, or query undocumented endpoints."
+          ]
+        },
+        {
+          "id": "hoboken-opra-records",
+          "title": "Hoboken access to public records / OPRA",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "The City's official public-records page links to its OPRA request form and explains how to submit requests to the City Clerk, including scanned email submissions. Use the relevant custodian and describe existing records specifically. Ownr does not submit the request.",
+          "links": [
+            {
+              "label": "Official City access-to-public-records information",
+              "url": "https://www.hobokennj.gov/resources/access-public-records"
+            },
+            {
+              "label": "Hoboken OPRA request form",
+              "url": "https://hoboken.seamlessdocs.com/f/opra"
+            }
+          ],
+          "contact": "City Clerk: cityclerk@hobokennj.gov · Fax: (201) 420-2085",
+          "limitations": [
+            "This is a request route, not a searchable property-history database or an automatic data feed.",
+            "OPRA exemptions, privacy redactions, retention schedules, custodian routing, fees, and response procedures may apply."
+          ]
+        }
+      ]
+    },
     {
       "id": "jersey-city",
       "name": "Jersey City",
@@ -71,6 +121,55 @@
           ],
           "limitations": [
             "Permit and license results are not equivalent to complaints, confirmed violations, inspection reports, or proof that permitted work was completed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newark",
+      "name": "Newark",
+      "county": "Essex",
+      "aliases": ["Newark", "City of Newark"],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "Newark identifies a Division of Inspections & Enforcement for Code Enforcement and provides a City Clerk OPRA request portal. These are direct official contact and records-request routes, not an automated or public address-level history search.",
+      "sources": [
+        {
+          "id": "newark-code-enforcement",
+          "title": "Division of Inspections & Enforcement — Code Enforcement",
+          "category": "building_fire_code_inspections_and_enforcement_responsibility",
+          "accessStatus": "manual_only",
+          "summary": "The City describes this division as responsible for health, safety, and resilience of the built environment and services related to the statewide Fire Prevention and Building Code. Its official page provides the code-enforcement office address and contact numbers; it does not provide a public property-history query.",
+          "links": [
+            {
+              "label": "Newark Code Enforcement office and responsibilities",
+              "url": "https://www.newarknj.gov/544/Division-of-Inspections-Enforcement---Co"
+            }
+          ],
+          "contact": "Code Enforcement: 973-733-3813 · Emergency: 973-733-6471 · 920 Mayor Kenneth A. Gibson Blvd, Room B1, Newark, NJ 07102",
+          "limitations": [
+            "The department page is a responsibility/contact reference, not a historical complaint, inspection, violation, summons, or enforcement search."
+          ]
+        },
+        {
+          "id": "newark-opra-records",
+          "title": "Newark City Clerk OPRA request portal",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "Newark's official City Clerk page links to the City's Open Public Records Application. Use the portal to request specific existing municipal records from the appropriate custodian. The form is a records-request channel, not a searchable property-history database; Ownr does not submit it.",
+          "links": [
+            {
+              "label": "Official Newark Office of the City Clerk",
+              "url": "https://www.newarknj.gov/166/Office-of-the-City-Clerk"
+            },
+            {
+              "label": "Newark OPRA request application",
+              "url": "https://main.govpilot.com/web/public/86f29bdf-a42_Open-Records-Request-City-of-Newark?id=1&pu=1&uid=7352&ust=NJ"
+            }
+          ],
+          "contact": "Newark City Clerk, City Hall, 920 Mayor Kenneth A. Gibson Blvd, Newark, NJ 07102 · 973-733-4311",
+          "limitations": [
+            "OPRA exemptions, privacy redactions, records retention, custodian routing, fees, and response procedures may apply.",
+            "A submitted request does not guarantee that responsive records exist or will be disclosed."
           ]
         }
       ]

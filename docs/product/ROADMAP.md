@@ -6,7 +6,7 @@ Core property searches and public-record results remain free to visitors. No log
 ## Phase 0 — Bootstrap and repository foundation
 - [x] Establish the Ownr repository, project rules, application shell, source catalog, schema, tests, handoff documents, and ZIP import workflow.
 - [x] Import bootstrap through GitHub Actions.
-- [ ] Reconcile the 0.15.1 importer commit with `LAST_DELIVERY.json` and verify Vercel production health; raw source/version markers alone are not deployment proof.
+- [ ] Reconcile the latest importer commit with `LAST_DELIVERY.json` and verify Vercel production health; raw source/version markers alone are not deployment proof.
 
 ## Phase 1 — NYC renter-focused housing history
 - [x] Implement NYC HPD address normalization and live read-only lookup beginning with Buildings Subject to HPD Jurisdiction.
@@ -54,7 +54,6 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Evaluate a dedicated or self-hosted Photon service before sustained/high-volume use; public demo service has no availability guarantee.
 
 ## Phase 2 — Expand regional housing-history coverage
-
 ### Yonkers
 - [x] Implement read-only Yonkers address-to-parcel matching through Westchester County GIS layer 483 with renter-relevant fields only.
 - [x] Add official CitySquared Building Violations Registry, Housing & Buildings, complaint intake, and assessment links with the City's weekly / 21-business-day delay disclosure.
@@ -73,12 +72,14 @@ Core property searches and public-record results remain free to visitors. No log
 - [x] Catalogue DCA Fire Safety, DCA Elevator Safety, and municipal construction/condition files as manual sources with explicit access and coverage limits.
 - [ ] Verify NJGIN parcel search and NJ DCA integration against live Vercel searches, including municipality/tax-lot joins, source freshness, rate limits, exact-town fallback, and result caps.
 - [x] Establish the initial municipality source registry with system/vendor, responsible office, official public portal/API, record categories, access method, limitations, and verification state. The first verified entry is Jersey City; the registry explicitly remains a non-statewide pilot.
+- [x] Expand the manual municipality registry to Hoboken and Newark after review of official city SDL/code-enforcement and City Clerk/OPRA pages. Exact municipality matching remains based only on NJGIN parcel results; these are manual paths, not historic address-query archives.
+- [x] Catalogue NJDEP's Compliance and Enforcement report portal as a separate manual environmental-record research source. It is not municipal housing-code history and is not queried or counted by Ownr.
 - [ ] Build NJ municipal complaint, violation, inspection, and enforcement connectors only for municipalities with documented public APIs/open datasets or agency-authorized feeds. Keep municipal schemas and matching rules separate.
 - [ ] Contact SeeClickFix and complete licence/terms review for intended Ownr use and scale before considering an API connector. Do not query or bulk ingest SeeClickFix data until provider terms are cleared; its published data licence is CC BY-NC-SA 3.0 US.
 - [ ] Expand the registry to the next municipality only after official department/portal links, records categories, identifiers, access conditions, and current coverage are independently verified.
 - [ ] Automate DCA BHI, Fire Safety, or Elevator Safety only after an officially supported machine-readable interface or authorized feed is identified. Do not scrape or reverse-engineer service portals.
-- [x] Keep automated NJ permit retrieval separate from manually linked DCA portals and the visitor-editable OPRA request draft; manual sources do not contribute automated result counts.
-- [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports.
+- [x] Keep automated NJ permit retrieval separate from manually linked DCA portals, the visitor-editable OPRA request draft, local municipal portals, and NJDEP environmental-report links; manual sources do not contribute automated result counts.
+- [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports; environmental compliance records are not municipal building-code records.
 
 ### Cross-jurisdiction
 - [ ] Add a regional coverage matrix so visitors can see which datasets are available for each address.
@@ -87,7 +88,6 @@ Core property searches and public-record results remain free to visitors. No log
 ## Phase 3 — Property types and broader building details
 - [x] Add shared official property-class translations for NJ MOD-IV, NYS assessment classes, and NYC PLUTO land-use codes to identify houses, multifamily, mixed-use, commercial/office, retail/restaurant, and industrial premises where published.
 - [x] Add NYC DCP PLUTO address-to-tax-lot property context with selected fields, owner fields excluded, borough/ZIP disambiguation, and explicit tax-lot limitations.
-- [x] Display NYC property-use context alongside separate DOB/HPD condition history; show NJ and Yonkers parcel class descriptions where published.
 - [ ] Verify live NYC PLUTO matching, response fields, cache behavior, and quarterly dataset freshness in Vercel for all five boroughs and representative house/business premises.
 - [ ] Verify NJ and Yonkers class code examples against live parcel results; preserve municipal/local unknown codes without guessing.
 - [x] Add NYC DOB NOW/BIS permit issuance and legacy/current Certificates of Occupancy with per-source matching/count semantics and documented exclusions.
@@ -108,29 +108,19 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Change alerts only after ingestion reliability and source refresh schedules are demonstrated.
 - [ ] Shareable property research pages with source citations and clear limitations.
 
-## Current release and repository inspection state — 2026-12-11
-
-- The inspectable raw `main` files show `package.json` version `0.15.1` and release marker `0.15.1-nj-official-condition-access-address-area-reset`, including the NJ manual-access/OPRA and address-area-reset files.
-- `docs/operations/LAST_DELIVERY.json` still labels the 0.15.1 package `prepared_not_imported_or_deployed`. The source files are visible on raw `main`, but the exact latest commit SHA/`git log -1` and production deployment were not independently verified from this workspace. Reconcile importer history and Vercel; do not infer production deployment from a version marker.
-- The 0.15.2 delivery record will preserve this limitation while adding a Jersey City manual source registry pilot; it does not enable automated municipal record retrieval.
-- 0.15.0 adds separate read-only DOB NOW/BIS construction permit and legacy/current Certificate of Occupancy histories. They are called for valid borough-qualified NYC addresses even when HPD has no matching building profile, so houses and commercial premises can receive independent DOB property-record context where the datasets match.
-- Source counts and records remain separate. Current DOB NOW C/O uses verified BINs only; filer-address fields are never used for subject-building matching, and DOB enforcement respondent records never seed BIN identity.
+## Current release and repository inspection state — 2026-12-12
+- The inspected raw `main` files used as this delta's base show package version `0.15.2` and release marker `0.15.2-nj-municipal-registry-jersey-city-pilot`.
+- The prior `docs/operations/LAST_DELIVERY.json` still labels 0.15.2 `prepared_not_imported_or_deployed`. Exact latest commit SHA/`git log -1`, importer success, and production deployment were not independently verified. Do not infer deployment from raw source markers.
+- Prepared 0.15.3 adds Hoboken and Newark to the manual-only municipal source registry and separately catalogues NJDEP environmental report access. It does not create automated municipal or NJDEP retrieval.
+- 0.15.2 adds the Jersey City manual source-registry pilot. 0.15.1 adds DCA manual inspection links and an editable OPRA request draft plus address-area reset. 0.15.0 adds separate DOB NOW/BIS permit and C/O history source families.
+- Current DOB NOW C/O uses verified BINs only; filer-address fields are never used for subject-building matching, and DOB enforcement respondent records never seed BIN identity.
 
 ## Release policy
-
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.
 
-
-## Prepared release — 0.15.1 NJ official condition-record access and address-area reset
-
-- Adds manual official links for DCA Housing Inspection, Fire Safety, and Elevator Safety, plus a property-specific municipal OPRA request draft. These are source-discovery tools only; they are not automated inspection/complaint/violation connectors.
-- Adds catalog entries for the three DCA programs and municipal condition files with `integrationStatus: "catalogued"`.
-- Includes the address-area automatic reset behavior in the search form.
-- The 0.15.1 code files are visible on raw `main`, but the matching delivery manifest has not been reconciled with the importer/commit and production state in this workspace.
-
-## Prepared release — 0.15.2 Jersey City municipal source-registry pilot
-
-- Adds the initial NJ municipal source registry and municipality-specific manual source panel for Jersey City, selected only when an NJGIN-matched parcel confirms that municipality.
-- Exposes the official Office of Code Compliance page, SeeClickFix public request map, and public permits/licensing search, with explicit source scope and caveats.
-- Keeps all three access paths manual and excluded from automated source counts. SeeClickFix API reuse is gated pending licence/terms review and provider confirmation.
-- Eight focused regression tests pass for strict municipality matching, no-parcel behavior, manual-source boundaries, the SeeClickFix permission gate, results-page wiring, and complete CSS-module class coverage. Full repository tests/typecheck/build, importer result, and Vercel production checks remain pending for this prepared delta.
+## Prepared release — 0.15.3 NJ municipal registry expansion
+- Adds official Hoboken SDL and City Clerk/OPRA sources and Newark Code Enforcement and City Clerk/OPRA sources.
+- Retains Jersey City sources and the SeeClickFix API licence/provider-contact gate.
+- Adds a separate NJDEP environmental report access catalogue and documentation; it is manual-only, not a municipal housing-code feed, and is not queried or counted.
+- Keeps NJ municipal registry status `pilot_not_statewide` and exact NJGIN municipality matching.
+- Focused regression tests cover town matching, source states, official links, NJDEP catalogue limitations, and the SeeClickFix gate. Full repository tests/typecheck/build, importer result, and Vercel production checks remain pending for this prepared delta.
