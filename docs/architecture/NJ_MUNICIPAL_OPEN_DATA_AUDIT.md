@@ -1,13 +1,23 @@
-# New Jersey municipal open-data API audit — 0.15.4
+# New Jersey municipal open-data and public-summary audit — 0.15.5
 
 **Review date:** 2026-12-12
-**Status:** Source discovery and manual-access expansion; no new automated connector.
+**Status:** Newark manual public-summary source added; no new automated municipal connector.
 
 ## Executive finding
 
 New Jersey does not have a single verified statewide public address-level feed for municipal housing complaints, inspections, code violations, or enforcement. The current municipal registry remains a seven-municipality manual-access pilot: Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, and Fort Lee.
 
-The strongest next machine-readable candidate found in this review is a narrow Jersey City Open Data dataset for approved zoning driveways and carports. The City portal exposes a documented Open Data API and the dataset is labelled ODC-BY, but Ownr has not yet validated live endpoint responses, property matching, record currency, or production rate-limit behaviour. It is therefore exposed as a manual source only in 0.15.4. It must not be described as a full permit, complaint, inspection, violation, or enforcement feed.
+The strongest next machine-readable candidate found in this review is a narrow Jersey City Open Data dataset for approved zoning driveways and carports. The City portal exposes a documented Open Data API and the dataset is labelled ODC-BY, but Ownr has not yet validated live endpoint responses, property matching, record currency, or production rate-limit behaviour. It remains exposed as a manual source only in the observed 0.15.4 raw-main baseline and prepared 0.15.5 delta. It must not be described as a full permit, complaint, inspection, violation, or enforcement feed.
+
+## Newark — official Non-Compliant Landlord List
+
+- Official City page: <https://www.newarknj.gov/666/City-of-Newark-Non-Compliant-Landlord-Li>
+- Executive order: MEO-26-0001, dated February 19, 2026.
+- Published information includes selected property addresses plus service activity, active conditions, violations issued, court cases, and condition-category totals.
+- The City says its summary reflects a rolling 12-month period and may be updated or corrected. It is an official public summary, not a row-level case API or complete property history.
+- The City aggregates measures at the landlord/controlling-ownership level; a group can span multiple properties and affiliated entities. Never attribute those group measures to a single address, reproduce the list's owner/group names, rank, or severity score, or infer that an issue remains present today.
+- The source may include pending matters and the City states that inclusion is not a final legal determination.
+- Ownr exposes only a manual link to the original City page. There is no scraping, extraction, automated result count, or individual-property metric assignment.
 
 ## Jersey City — Open Data portal and zoning approvals
 
@@ -34,7 +44,7 @@ Example public first-page URL (not an Ownr query):
 
 ### Automation decision
 
-**Candidate only; not integrated in 0.15.4.** Before adding a server-side connector:
+**Candidate only; not integrated as an automated source in 0.15.5.** Before adding a server-side connector:
 
 1. Confirm the live API response and current schema from the production server environment.
 2. Query by exact street number and normalized street name, then independently verify returned `block` and `lot` against NJGIN. Address text alone is not sufficient.
@@ -111,7 +121,7 @@ None of these three municipalities was found to expose a documented, licence-com
 - Municipalities catalogued: Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, Fort Lee.
 - Automated New Jersey sources remain NJGIN parcel matching and NJ DCA construction permits/certificates only.
 - No municipal complaint, inspection, code-violation, or enforcement connector is added by this release. All seven local municipality entries remain manual-only and are excluded from automated counts.
-- Next candidate implementation: a narrowly scoped Jersey City zoning approvals connector, only after live API and exact NJGIN block/lot validation. The broader priority remains municipal complaint/inspection/violation integrations from documented public datasets or authorized feeds.
+- Next candidate implementation: validate the Jersey City zoning approvals API from the production server and exact NJGIN block/lot checks before integrating it as a separate approval category. This is only a supplemental permit-context feed; the broader priority remains a supported public/authorized municipal complaint, inspection, violation, and enforcement source.
 
 ## References
 

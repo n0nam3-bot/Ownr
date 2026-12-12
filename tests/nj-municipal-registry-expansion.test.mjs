@@ -120,6 +120,18 @@ test("Newark sources provide the official code-enforcement contact and OPRA rout
   assert.match(opra.summary, /not a searchable property-history database/i);
 });
 
+test("Newark official Non-Compliant Landlord List is manual-only and its aggregate measures are not assigned to an address", () => {
+  const source = byId("newark").sources.find((item) => item.id === "newark-non-compliant-landlord-list");
+  assert.ok(source);
+  assert.equal(source.accessStatus, "manual_only");
+  assert.ok(source.links.some((link) => link.url === "https://www.newarknj.gov/666/City-of-Newark-Non-Compliant-Landlord-Li"));
+  assert.match(source.summary, /property addresses.*summary measures/i);
+  assert.match(source.limitations.join(" "), /rolling 12-month/i);
+  assert.match(source.limitations.join(" "), /aggregated.*multiple properties/i);
+  assert.match(source.limitations.join(" "), /not a final legal determination/i);
+  assert.match(source.limitations.join(" "), /does not ingest or reproduce.*severity scores/i);
+});
+
 test("SeeClickFix remains gated against automated Ownr reuse", () => {
   const source = byId("jersey-city").sources.find((item) => item.id === "jersey-city-seeclickfix");
   assert.ok(source);

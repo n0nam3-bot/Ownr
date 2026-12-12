@@ -14,7 +14,7 @@
         "City of Newark"
       ],
       "verificationStatus": "official_sources_verified_manual_only",
-      "summary": "Newark identifies a Division of Inspections & Enforcement for Code Enforcement and provides a City Clerk OPRA request portal. These are direct official contact and records-request routes, not an automated or public address-level history search.",
+      "summary": "Newark provides a Code Enforcement office, an official public Non-Compliant Landlord List summarizing selected repeated housing/safety/inspection non-compliance, and a City Clerk OPRA route. The published list is a manual municipal summary with landlord-level aggregation, not an address-level case-history search or an automated Ownr source.",
       "sources": [
         {
           "id": "newark-code-enforcement",
@@ -31,6 +31,25 @@
           "contact": "Code Enforcement: 973-733-3813 · Emergency: 973-733-6471 · 920 Mayor Kenneth A. Gibson Blvd, Room B1, Newark, NJ 07102",
           "limitations": [
             "The department page is a responsibility/contact reference, not a historical complaint, inspection, violation, summons, or enforcement search."
+          ]
+        },
+        {
+          "id": "newark-non-compliant-landlord-list",
+          "title": "Newark Non-Compliant Landlord List — official city summary",
+          "category": "housing_conditions_inspections_and_enforcement_summary",
+          "accessStatus": "manual_only",
+          "summary": "Newark publishes an official list identifying landlords or controlling entities selected for a repeated pattern of non-compliance with City housing, safety, registration, and inspection requirements. The page includes some property addresses and summary measures such as service activity, active conditions, violations issued, and court cases. It is a manually reviewed municipal summary, not a searchable address-level case history or an Ownr data connection.",
+          "links": [
+            {
+              "label": "Official Newark Non-Compliant Landlord List",
+              "url": "https://www.newarknj.gov/666/City-of-Newark-Non-Compliant-Landlord-Li"
+            }
+          ],
+          "limitations": [
+            "The City describes the measures as a rolling 12-month view and says the data may be updated or corrected; check the source page for its current publication context.",
+            "Measures are aggregated at the landlord or controlling-ownership group and may span multiple properties and affiliated entities. Do not assign group totals to a specific address.",
+            "The City says inclusion may involve pending matters and is not a final legal determination. An entry does not establish that every issue remains present today.",
+            "Ownr links to the original City page only. It does not ingest or reproduce owner/group names, rank order, landlord severity scores, or aggregated counts in a property record; request individual case records from the appropriate City custodian."
           ]
         },
         {

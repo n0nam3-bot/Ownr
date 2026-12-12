@@ -1,4 +1,4 @@
-# New Jersey municipal source registry — 0.15.4
+# New Jersey municipal source registry — 0.15.5
 
 ## Purpose and status
 
@@ -68,6 +68,14 @@ This release surfaces the dataset as a manual source only. Although the portal p
 Official page: <https://www.newarknj.gov/544/Division-of-Inspections-Enforcement---Co>
 
 The City describes the division as responsible for health, safety, and resilience of the built environment and services related to the statewide Fire Prevention and Building Code. Its official page lists Code Enforcement at 920 Mayor Kenneth A. Gibson Blvd, Room B1, Newark, NJ 07102; phone 973-733-3813; emergency phone 973-733-6471. This is a department/contact page, not a property-history search.
+
+### Official Non-Compliant Landlord List — manual public summary
+
+City page: <https://www.newarknj.gov/666/City-of-Newark-Non-Compliant-Landlord-Li>
+
+The City publishes a list identifying landlords or controlling entities selected for repeated patterns of housing, safety, registration, and inspection non-compliance. The page includes some property addresses and measures such as service activity, active conditions, violations issued, court cases, and condition categories. The City describes the measures as a rolling 12-month view and notes that the figures may be updated or corrected.
+
+**Interpretation limits:** measures are aggregated at landlord/controlling-owner group level and may span multiple properties and affiliated entities. Do not assign those totals to an individual property, do not treat inclusion as a final legal determination, and do not infer that every issue remains present today. Ownr links to the original City page only; it does not reproduce owner/group names, rank order, severity scores, or summary metrics in an address record. This is not an API or complete property case history.
 
 ### City Clerk / OPRA
 
