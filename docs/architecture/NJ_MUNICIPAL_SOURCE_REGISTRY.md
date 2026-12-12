@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-`data/sources/nj-municipal-registry.json` is a municipality-by-municipality catalogue of official local public-record access paths. The verified manual-access pilot currently covers **Hoboken and Jersey City (Hudson County), Newark (Essex County), and Hillsborough Township (Somerset County)**. This is a four-municipality pilot, not a statewide directory and not an automated municipal records connector.
+`data/sources/nj-municipal-registry.json` is a municipality-by-municipality catalogue of official local public-record access paths. The verified manual-access pilot currently covers **Hoboken, Jersey City, and Bayonne (Hudson County); Newark and East Orange (Essex County); Hillsborough Township (Somerset County); and Fort Lee (Bergen County)**. This is a seven-municipality pilot, not a statewide directory and not an automated municipal records connector.
 
 The New Jersey results page selects a municipality entry only when a returned NJGIN parcel supplies a municipality value that exactly matches a registry name or alias after conservative normalization. It does not infer a town from a loose address substring, ZIP code, geocoder prose, or the visitor-entered query. When NJGIN returns no parcel match, municipality-specific sources are not shown.
 
@@ -117,6 +117,74 @@ Online portal: <https://hillsboroughnj.gov/clerk-digital/240-opra-request-2>
 Township Clerk: (908) 369-3535. Building Department: (908) 369-4313 ext. 7165, 7166, 7204, or 7164.
 
 The OPRA request path is manual; the online form asks the requestor to identify whether the request is for a commercial purpose. Visitors must answer accurately. Ownr does not submit the request or preselect purpose.
+
+## Bayonne — Hudson County
+
+### Division of Code Enforcement
+
+Official ordinance announcement: <https://www.bayonnenj.org/News/View/12397/mayor-and-city-council-approve-ordinance-to-establish-a-division-of-code-enforcement>
+
+Official Code Enforcement Officer notice: <https://www.bayonnenj.org/Notices/View?id=1146>
+
+The City approved an ordinance establishing a Division of Code Enforcement in August 2026. A subsequent official recruitment notice describes intended duties including inspection of residential and commercial properties, complaint investigation, warnings/summonses where appropriate, and follow-up inspections. These documents describe a departmental remit; they do not provide a public historical case search. The City's announcement described the division as being established, so visitors should confirm current operational status and the correct records custodian before directing requests.
+
+### Building Department permits and inspections
+
+Official information: <https://www.bayonnenj.org/Departments/building-department>
+
+The City says the Building Department enforces the New Jersey Uniform Construction Code, processes permits, reviews plans, and conducts construction inspections. This is a department/process reference, not an address-level historical inspection, complaint, or violation search.
+
+### City Clerk / OPRA
+
+Official City Clerk page: <https://www.bayonnenj.org/departments/city-clerk>
+
+OPRA form (PDF): <https://www.bayonnenj.org/_Content/pdf/forms/opra.pdf>
+
+The City publishes an OPRA request form through the City Clerk. The request must be submitted by the visitor to the appropriate records custodian. The form is not a searchable history database, and an OPRA request does not guarantee that responsive records exist or are disclosable.
+
+## East Orange — Essex County
+
+### Housing & Inspections
+
+Official information: <https://www.eastorange-nj.gov/257/Housing-Inspections>
+
+The City describes maintenance, appearance, condition, and occupancy standards for residential and non-residential premises. It says an inspection may result in a Notice of Code Violations and that a summons to appear in court may follow if violations are not corrected. This describes the City's enforcement process; it is not a public address-level historical case search. Preserve distinctions between an inspection, notice, summons, court outcome, and current physical condition.
+
+### Code Enforcement / property maintenance
+
+Official information: <https://www.eastorange-nj.gov/253/Code-Enforcement>
+
+The City identifies property-maintenance/code-enforcement responsibilities for residential, commercial, vacant, and abandoned properties. The page provides departmental scope and contact details, not a public archive of complaints or address-level inspection/violation records.
+
+### City Clerk / OPRA
+
+Official City Clerk page: <https://www.eastorange-nj.gov/151/City-Clerk>
+
+OPRA request form (PDF): <https://www.eastorange-nj.gov/DocumentCenter/View/2739/Open-Public-Records-Act-Request-Form>
+
+The City Clerk publishes OPRA request and contact information. Particular property records may be maintained by separate departments or custodians; requestors should identify the records and relevant period. Ownr does not submit requests.
+
+## Fort Lee — Bergen County
+
+### Building Department and inspectors
+
+Official information: <https://www.fortleenj.org/162/Building-Department/>
+
+The Borough says its inspectors are licensed by New Jersey and conduct construction-code inspections. Its page provides permit guidance and inspector contacts across building, fire, electrical, plumbing, elevator, and code-enforcement roles. It is a department and permit-process reference, not a public historical complaints/inspection/violation query.
+
+### Borough forms and rental compliance
+
+Official forms directory: <https://www.fortleenj.org/724/Forms>
+
+The Borough's forms directory includes a Certificate of Compliance for Rentals and building/subcode forms. The existence of a form does not establish that a specific property holds a valid certificate or passed an inspection; it is not a searchable history feed.
+
+### Borough Clerk / OPRA
+
+OPRA Form Center: <https://www.fortleenj.org/FormCenter/Borough-Clerk-19/Open-Public-Records-Act-OPRA-Request-For-102>
+
+Official forms directory: <https://www.fortleenj.org/724/Forms>
+
+The Borough publishes an OPRA request form through its Borough Clerk. This is a visitor-submitted request route, not an automated property-history database. Exemptions, redactions, retention schedules, fees, custodian routing, and response procedures may apply.
 
 ## Criteria for further municipality integrations
 

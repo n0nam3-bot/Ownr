@@ -79,7 +79,7 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Validate the Jersey City zoning dataset from the production server environment and implement it only as a narrow approvals source, with exact NJGIN block/lot checks and separate result semantics.
 - [ ] Build NJ municipal complaint, violation, inspection, and enforcement connectors only for municipalities with documented public APIs/open datasets or agency-authorized feeds. Keep municipal schemas and matching rules separate.
 - [ ] Contact SeeClickFix and complete licence/terms review for intended Ownr use and scale before considering an API connector. Do not query or bulk ingest SeeClickFix data until provider terms are cleared; its published data licence is CC BY-NC-SA 3.0 US.
-- [ ] Expand the registry to the next municipality only after official department/portal links, records categories, identifiers, access conditions, and current coverage are independently verified. The current manual pilot has four municipalities: Hoboken, Jersey City, Newark, and Hillsborough Township.
+- [ ] Expand the registry to the next municipality only after official department/portal links, records categories, identifiers, access conditions, and current coverage are independently verified. The current manual pilot has seven municipalities: Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, and Fort Lee.
 - [ ] Automate DCA BHI, Fire Safety, or Elevator Safety only after an officially supported machine-readable interface or authorized feed is identified. Do not scrape or reverse-engineer service portals.
 - [x] Keep automated NJ permit retrieval separate from manually linked DCA portals, the visitor-editable OPRA request draft, local municipal portals, and NJDEP environmental-report links; manual sources do not contribute automated result counts.
 - [ ] Maintain clear coverage distinctions: permits/certificates are not complaints, confirmed violations, or inspection reports; environmental compliance records are not municipal building-code records.
@@ -112,21 +112,21 @@ Core property searches and public-record results remain free to visitors. No log
 - [ ] Shareable property research pages with source citations and clear limitations.
 
 ## Current release and repository inspection state — 2026-12-12
-- The inspected raw `main` files used as the original base show package version `0.15.2` and release marker `0.15.2-nj-municipal-registry-jersey-city-pilot`. The latest commit SHA, importer event, and production deployment were not independently verified.
-- The prior `docs/operations/LAST_DELIVERY.json` still labels 0.15.2 `prepared_not_imported_or_deployed`. Exact latest commit SHA/`git log -1`, importer success, and production deployment were not independently verified. Do not infer deployment from raw source markers.
-- Prepared 0.15.3 added Hoboken and Newark to the manual-only registry and separately catalogued NJDEP environmental report access. Prepared 0.15.4 is a cumulative delta adding Hillsborough and a manual Jersey City ODC-BY dataset/API reference; neither release creates automated municipal or NJDEP retrieval.
-- 0.15.2 adds the Jersey City manual source-registry pilot. 0.15.1 adds DCA manual inspection links and an editable OPRA request draft plus address-area reset. 0.15.0 adds separate DOB NOW/BIS permit and C/O history source families.
+- The inspected raw `main` source snapshot used as the base for this replacement shows package version `0.15.3` and application release marker `0.15.3-nj-municipal-registry-hoboken-newark`. Raw-main handoff and delivery history contained stale 0.15.2 references; this replacement corrects them.
+- The latest full commit SHA/`git log -1`, GitHub importer result, and Vercel deployment were not independently verified. Do not infer deployment from raw source markers or a prepared ZIP.
+- An earlier 0.15.4 ZIP was prepared but is not present in the inspected raw-main snapshot. This replacement 0.15.4 archive is cumulative from raw-main 0.15.3: it retains Hillsborough, the narrow manual Jersey City ODC-BY dataset reference, and the NJDEP environmental-source catalogue, then adds Bayonne, East Orange, and Fort Lee.
+- 0.15.3 catalogues Hoboken/Newark and NJDEP report access. 0.15.2 adds the Jersey City manual source-registry pilot. 0.15.1 adds DCA manual inspection links and an editable OPRA draft plus address-area reset. 0.15.0 adds separate DOB NOW/BIS permit and C/O history source families.
 - Current DOB NOW C/O uses verified BINs only; filer-address fields are never used for subject-building matching, and DOB enforcement respondent records never seed BIN identity.
 
 ## Release policy
 Do not mark a data feature complete based on UI or mocked tests alone. Every source integration requires live access verification, source field validation, integration tests, freshness reporting, coverage limitations, and clear public interpretation.
 
-## Prepared release — 0.15.4 NJ open-data audit and Hillsborough expansion
-- Retains the 0.15.3 manual Hoboken/Newark and NJDEP source documentation.
-- Adds a Hillsborough Township manual source entry based on its official Open Data Portal, Building Department, and OPRA pages.
-- Adds the Jersey City ODC-BY zoning driveway/carport dataset to its manual source panel and documents the public Opendatasoft API.
-- No automated source code, database schema, credentials, or workflow files are changed.
-- Focused tests cover Hillsborough exact municipality matching, source links, Jersey City dataset licence/schema/freshness limits, and existing API/source restrictions.
+## Prepared replacement release — 0.15.4 seven-municipality NJ registry expansion
+- Retains the previously prepared Hillsborough manual municipality entry, Jersey City ODC-BY zoning driveway/carport dataset reference, and NJDEP environmental report documentation.
+- Adds Bayonne, East Orange, and Fort Lee from official municipal sources describing code enforcement, housing/building inspections, permit processes, rental-compliance forms, and OPRA routes.
+- Every municipal source panel is selected only from an exact normalized municipality value returned by an NJGIN-matched parcel. All local links remain manual-only and excluded from automated counts.
+- No new public address-level historical complaint/inspection/violation API was verified for the three additional municipalities; no automated municipal connector, database schema, credential, or workflow change is included.
+- Focused tests cover seven-town exact municipality matching, source links, and prior Jersey City/Hillsborough/NJDEP/API reuse restrictions. The replacement archive supersedes the earlier prepared 0.15.4 ZIP.
 
 ## Superseded prepared release — 0.15.3 NJ municipal registry expansion
 - Adds official Hoboken SDL and City Clerk/OPRA sources and Newark Code Enforcement and City Clerk/OPRA sources.

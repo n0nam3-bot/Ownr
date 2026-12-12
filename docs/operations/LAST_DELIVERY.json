@@ -1,40 +1,52 @@
 {
   "product": "Ownr",
-  "prepared_release": "0.15.4-nj-open-data-audit-hillsborough",
-  "base_release_marker": "0.15.2-nj-municipal-registry-jersey-city-pilot",
-  "base_package_version": "0.15.2",
+  "prepared_release": "0.15.4-nj-municipal-registry-expansion-bayonne-east-orange-fort-lee",
+  "base_release_marker": "0.15.3-nj-municipal-registry-hoboken-newark",
+  "base_package_version": "0.15.3",
   "branch": "main",
   "base_commit_sha": null,
   "status": "prepared_not_imported_or_deployed",
   "scope": [
-    "Cumulative retention of the prepared 0.15.3 manual Hoboken/Newark municipality registry and NJDEP environmental-source documentation",
-    "Add Hillsborough Township as a fourth exact-NJGIN-matched manual municipality source entry",
-    "Hillsborough Open Data index, Building Department permit/inspection/code-notice responsibilities, and OPRA route",
-    "Add Jersey City Open Data catalog and ODC-BY zoning driveway/carport approvals dataset as a manual source",
-    "Document Jersey City Opendatasoft Explore API v2.1, published fields, licence, freshness caveats, and live-validation gate",
-    "Document NJDEP DataMiner and EPA ECHO automation limits; do not scrape or run robotic ECHO queries",
-    "Update root handoff, project bible/map, README, roadmap, source architecture, tests, package version, and application release marker"
+    "Supersede the earlier prepared 0.15.4 ZIP with a cumulative delta based on inspected raw-main 0.15.3.",
+    "Retain Hillsborough Township manual sources, Jersey City ODC-BY zoning driveway/carport dataset reference, NJDEP environmental source catalogue, SeeClickFix licensing gate, and EPA ECHO no-robotic-automation boundary.",
+    "Add Bayonne official Division of Code Enforcement ordinance/recruitment notice, Building Department, and City Clerk OPRA routes as manual sources.",
+    "Add East Orange official Housing & Inspections, Code Enforcement, and City Clerk OPRA routes as manual sources.",
+    "Add Fort Lee Building Department inspection contacts, rental Certificate of Compliance forms, and Borough Clerk OPRA route as manual sources.",
+    "Keep municipal source panels tied only to exact normalized municipality values on NJGIN-matched parcels.",
+    "Update root HANDOFF.md, README, PROJECT_BIBLE.md, PROJECT_MAP.md, docs index, roadmap, source registry/audit, tests, package version, release marker, and delivery manifest."
   ],
   "automated_source_changes": false,
   "municipal_registry_status": "pilot_not_statewide",
   "municipalities_catalogued": [
+    "newark",
     "hoboken",
     "jersey-city",
-    "newark",
-    "hillsborough"
+    "hillsborough",
+    "bayonne",
+    "east-orange",
+    "fort-lee"
   ],
   "municipal_sources_manual_only": [
+    "newark-code-enforcement",
+    "newark-opra-records",
     "hoboken-sdl-citizen-portal",
     "hoboken-opra-records",
     "jersey-city-office-code-compliance",
     "jersey-city-seeclickfix",
     "jersey-city-permits-licenses",
     "jersey-city-open-data-zoning-approvals",
-    "newark-code-enforcement",
-    "newark-opra-records",
     "hillsborough-open-data-portal",
     "hillsborough-building-permits-inspections",
-    "hillsborough-opra-records"
+    "hillsborough-opra-records",
+    "bayonne-code-enforcement-division",
+    "bayonne-building-department",
+    "bayonne-opra-records",
+    "east-orange-housing-inspections",
+    "east-orange-code-enforcement",
+    "east-orange-opra-records",
+    "fort-lee-building-department",
+    "fort-lee-property-compliance-forms",
+    "fort-lee-opra-records"
   ],
   "state_sources_catalogued_manual_only": [
     "njdep-environmental-compliance-reports"
@@ -43,37 +55,39 @@
     {
       "source": "jersey-city-seeclickfix",
       "status": "review_required_before_automation",
-      "reason": "Published CC BY-NC-SA 3.0 US licence and provider-contact requirement for reuse beyond occasional queries; Ownr does not call the API."
+      "reason": "Published CC BY-NC-SA 3.0 US terms and provider-contact requirement for reuse beyond occasional queries; Ownr does not call its API."
     },
     {
       "source": "jersey-city-open-data-zoning-driveway-carport",
       "status": "documented_public_api_candidate_not_integrated",
-      "reason": "The Opendatasoft Explore API and ODC-BY dataset are documented, but live response behaviour, currentness, exact NJGIN block/lot matching, and rate limits have not been validated from production."
+      "reason": "Opendatasoft Explore API and ODC-BY dataset are documented, but live response, freshness, exact NJGIN block/lot matching, and production rate limits remain unverified."
     },
     {
       "source": "njdep-environmental-compliance-reports",
       "status": "documented_manual_only",
-      "reason": "Official report pages are verified, but a supported current external API contract, access terms, rate limits, and exact facility matching have not been validated for Ownr."
+      "reason": "Official report portals are documented, but a supported external API contract, access terms, rate limits, and exact facility identity matching have not been validated for Ownr."
     },
     {
       "source": "epa-echo-environmental-compliance",
       "status": "no_robotic_automation",
-      "reason": "EPA publishes developer web services but warns ECHO is not designed for large-scale data transfers or robotic queries and reserves the right to disable programmed users."
+      "reason": "EPA warns ECHO is not designed for large-scale data transfers or robotic queries and reserves the right to disable programmed users."
     }
   ],
   "verification": {
-    "focused_nj_registry_and_open_data_tests": "15/15 passed",
+    "focused_nj_registry_tests": "18/18 passed",
     "registry_json_parse": "passed",
+    "njdep_source_catalogue_json_parse": "passed",
     "manifest_json_parse": "passed",
+    "source_and_link_schema_checks": "passed",
     "whitespace_and_eof_scan": "passed",
     "zip_integrity": "passed",
-    "full_repository_test_suite": "not_run",
-    "full_typecheck": "not_run",
-    "production_build": "not_run",
+    "full_repository_test_suite": "not_run_full_checkout_unavailable",
+    "full_typecheck": "not_run_full_checkout_unavailable",
+    "production_build": "not_run_full_checkout_unavailable",
     "live_jersey_city_api_verification": "not_verified_endpoint_unavailable_to_workspace",
     "live_vercel_verification": "pending",
     "github_importer_result": "pending",
-    "latest_git_commit_sha": "unavailable_in_workspace"
+    "latest_git_commit_sha": "unavailable_clone_dns_failure"
   },
   "files": [
     "HANDOFF.md",
@@ -83,7 +97,6 @@
     "package.json",
     "src/lib/release.ts",
     "data/sources/nj-municipal-registry.json",
-    "data/sources/new-jersey.json",
     "tests/nj-municipal-registry-expansion.test.mjs",
     "docs/README.md",
     "docs/product/ROADMAP.md",
@@ -93,15 +106,18 @@
     "docs/operations/LAST_DELIVERY.json"
   ],
   "notes": [
-    "Inspected raw-main application marker remains 0.15.2; prepared 0.15.4 is not proof of importer success or production deployment.",
-    "The 0.15.4 archive is cumulative and supersedes the prepared 0.15.3 ZIP; upload only the 0.15.4 archive.",
-    "Municipality panels remain selected only from exact normalized NJGIN parcel municipality values.",
-    "The Jersey City zoning driveway/carport dataset is a narrow ODC-BY public dataset; it is manual-only until live API and exact parcel matching are validated.",
-    "Hillsborough provides an Open Data index, Building Department information, and OPRA route; no public address-level historic complaint/inspection/violation API was verified.",
-    "NJDEP and EPA environmental compliance sources are not universal property or municipal housing-code histories; do not attach facilities to parcels by proximity.",
-    "SeeClickFix remains gated by licence and provider-contact requirements. EPA ECHO robotic queries are not permitted by the documented caution; no connector is added.",
-    "No workflow files, environment files, database migrations, source connectors, or credentials are changed.",
-    "Full repository tests, typecheck, build, exact SHA, importer result, and Vercel deployment remain unverified.",
-    "The cumulative archive includes data/sources/new-jersey.json from the prepared 0.15.3 release so the NJDEP manual source catalogue is not lost when starting from raw-main 0.15.2."
+    "The inspected raw-main package.json and src/lib/release.ts both show 0.15.3; the raw-main HANDOFF.md and older delivery history contained stale 0.15.2 references. This replacement corrects continuity and uses raw-main 0.15.3 as the base.",
+    "The replacement 0.15.4 ZIP supersedes the earlier prepared 0.15.4 ZIP. Upload only this replacement archive, not both.",
+    "Municipality panels resolve only from exact normalized municipality values returned by NJGIN-matched parcels. Fuzzy address, ZIP, geocoder, and user-entered fragments never select a city panel.",
+    "The seven municipality entries are manual links and request routes; they are not property-level search APIs and do not contribute to automated source counts.",
+    "Bayonne enacted an August 2026 ordinance establishing a Division of Code Enforcement; cited recruitment information describes duties but does not prove current operating status or provide a public property-history search.",
+    "East Orange publishes an inspection notice/summons process and property-maintenance enforcement responsibilities, not a verified public address history API.",
+    "Fort Lee publishes Building Department inspection contacts and rental-compliance/OPRA forms, not a public historical complaint/violation query.",
+    "Hillsborough and Jersey City Open Data additions remain manual; no public dataset is queried automatically by Ownr.",
+    "NJDEP environmental records remain distinct from municipal housing/building files; never associate regulated facilities with parcels by proximity.",
+    "SeeClickFix remains gated by licence and provider permission; EPA ECHO robotic queries are not added.",
+    "No workflow files, credentials, database schema, automated source connector, or application runtime data connector are changed.",
+    "Full repository tests, typecheck, build, current commit SHA, importer result, and Vercel deployment remain independently unverified.",
+    "data/sources/new-jersey.json already exists in the inspected raw-main 0.15.3 base with the NJDEP catalogue, so it is not redundantly included as an unchanged file in this delta."
   ]
 }

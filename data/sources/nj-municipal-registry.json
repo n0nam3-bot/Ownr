@@ -288,6 +288,221 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bayonne",
+      "name": "Bayonne",
+      "county": "Hudson",
+      "aliases": [
+        "Bayonne",
+        "Bayonne City",
+        "City of Bayonne"
+      ],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "Bayonne established a Division of Code Enforcement by ordinance in August 2026. The City separately confirms that its Building Department processes permits and conducts Uniform Construction Code inspections, and the City Clerk publishes an OPRA request form. These are official research and records-request routes, not an automated address-level history search.",
+      "sources": [
+        {
+          "id": "bayonne-code-enforcement-division",
+          "title": "Division of Code Enforcement — property-maintenance complaints and enforcement",
+          "category": "property_maintenance_complaint_investigation_and_enforcement",
+          "accessStatus": "manual_only",
+          "summary": "The City approved an ordinance establishing a Division of Code Enforcement in August 2026. A subsequent official recruitment notice describes the intended work as inspecting residential and commercial properties, investigating complaints, issuing warnings or summonses where appropriate, and conducting follow-up inspections through case resolution. These pages establish departmental scope, not a public historical case search; the division's current operational status and record-request custodian should be confirmed with the City.",
+          "links": [
+            {
+              "label": "City ordinance establishing the Division of Code Enforcement",
+              "url": "https://www.bayonnenj.org/News/View/12397/mayor-and-city-council-approve-ordinance-to-establish-a-division-of-code-enforcement"
+            },
+            {
+              "label": "Official Code Enforcement Officer notice describing duties",
+              "url": "https://www.bayonnenj.org/Notices/View?id=1146"
+            }
+          ],
+          "limitations": [
+            "The ordinance and recruitment notice do not provide an address-level historical complaint, inspection, violation, summons, or enforcement database.",
+            "The City's August 2026 announcement described the division as being established; visitors should confirm current office operations and records custody before directing a request."
+          ]
+        },
+        {
+          "id": "bayonne-building-department",
+          "title": "Building Department — permits and construction inspections",
+          "category": "building_permit_processing_and_uniform_construction_code_inspections",
+          "accessStatus": "manual_only",
+          "summary": "The City says its Building Department enforces the New Jersey Uniform Construction Code, performs plan reviews, processes permits, and conducts inspections for new and ongoing construction. This is a department/process reference, not an address-level historical inspection or violation search.",
+          "links": [
+            {
+              "label": "Official Bayonne Building Department information",
+              "url": "https://www.bayonnenj.org/Departments/building-department"
+            }
+          ],
+          "contact": "Building Department emergency construction notification: Buildingdept@baynj.org. Confirm the appropriate records custodian for historical property files.",
+          "limitations": [
+            "The page describes department responsibilities and permit processes; it does not return historical property-level inspection findings, complaints, violations, or enforcement outcomes.",
+            "Permit issuance or an inspection process does not prove that work was completed or that a property currently complies with code."
+          ]
+        },
+        {
+          "id": "bayonne-opra-records",
+          "title": "City Clerk — OPRA public-records request",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "The City Clerk publishes an Open Public Records Act request form. It is a visitor-submitted request route for existing City records, not an instant searchable property-history database. Ownr does not submit requests.",
+          "links": [
+            {
+              "label": "Official City Clerk information",
+              "url": "https://www.bayonnenj.org/departments/city-clerk"
+            },
+            {
+              "label": "Bayonne OPRA request form (PDF)",
+              "url": "https://www.bayonnenj.org/_Content/pdf/forms/opra.pdf"
+            }
+          ],
+          "contact": "City Clerk: (201) 858-6029 · mmedina@baynj.org · OPRA form contact: oprarequest@baynj.org.",
+          "limitations": [
+            "Requests may be subject to statutory exemptions, redactions, retention schedules, fees, custodian routing, and response procedures.",
+            "A submitted request does not guarantee responsive records exist or will be disclosed; use the Building Department or other appropriate custodian where the City directs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "east-orange",
+      "name": "East Orange",
+      "county": "Essex",
+      "aliases": [
+        "East Orange",
+        "East Orange City",
+        "City of East Orange"
+      ],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "East Orange publishes official Housing & Inspections and Code Enforcement pages describing property-maintenance standards, post-inspection violation notices, summonses for uncorrected violations, and enforcement responsibilities for residential and non-residential premises. The City Clerk publishes an OPRA email and request form. These are manual sources, not a public address-level historical case search.",
+      "sources": [
+        {
+          "id": "east-orange-housing-inspections",
+          "title": "Housing & Inspections — violation notices and summonses",
+          "category": "housing_inspections_notices_and_summonses",
+          "accessStatus": "manual_only",
+          "summary": "The City says its Division of Inspections and Code Enforcement administers maintenance, appearance, condition, and occupancy standards for residential and non-residential premises. Following inspections, Property Maintenance may issue a Notice of Code Violations; if violations are not corrected within the allowed time, a summons to appear in court may be issued. The page explains process and record types but is not a public property-history query.",
+          "links": [
+            {
+              "label": "Official East Orange Housing & Inspections information",
+              "url": "https://www.eastorange-nj.gov/257/Housing-Inspections"
+            }
+          ],
+          "limitations": [
+            "The page describes how notices and summonses are issued; it does not provide a historical address search or downloadable property case history.",
+            "A notice, summons, or agency status must retain its own record meaning and does not by itself establish a current physical condition."
+          ]
+        },
+        {
+          "id": "east-orange-code-enforcement",
+          "title": "Department of Code Enforcement — property-maintenance concerns",
+          "category": "property_maintenance_complaint_intake_and_enforcement_responsibility",
+          "accessStatus": "manual_only",
+          "summary": "The City's Department of Property Maintenance / Code Enforcement describes responsibility for property-maintenance concerns involving residential, commercial, vacant, and abandoned properties. The page provides department scope and contact details, not a public archive of complaints or a property-level inspection/violation search.",
+          "links": [
+            {
+              "label": "Official East Orange Code Enforcement department page",
+              "url": "https://www.eastorange-nj.gov/253/Code-Enforcement"
+            }
+          ],
+          "contact": "Department of Code Enforcement: 973-266-5320 · 44 City Hall Plaza, 3rd Floor, East Orange, NJ 07018.",
+          "limitations": [
+            "Property-maintenance complaint intake and department responsibilities are not equivalent to historical complaints, verified violations, inspection findings, or enforcement outcomes searchable by address."
+          ]
+        },
+        {
+          "id": "east-orange-opra-records",
+          "title": "City Clerk — OPRA requests and records form",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "The City Clerk directs OPRA requests, forms, and inquiries to the published OPRA email address and provides a downloadable request form. This is a manual request route; Ownr does not submit a request or imply that every record will be available.",
+          "links": [
+            {
+              "label": "Official East Orange City Clerk and OPRA instructions",
+              "url": "https://www.eastorange-nj.gov/151/City-Clerk"
+            },
+            {
+              "label": "East Orange OPRA request form (PDF)",
+              "url": "https://www.eastorange-nj.gov/DocumentCenter/View/2739/Open-Public-Records-Act-Request-Form"
+            }
+          ],
+          "contact": "OPRA requests and inquiries: opra.request@eastorange-nj.gov · City Clerk: 973-266-5110.",
+          "limitations": [
+            "The City Clerk is the central records contact, but particular property files may be held by separate departments or custodians.",
+            "OPRA exemptions, redactions, retention schedules, fees, and response procedures may apply."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-lee",
+      "name": "Fort Lee",
+      "county": "Bergen",
+      "aliases": [
+        "Fort Lee",
+        "Fort Lee Borough",
+        "Borough of Fort Lee"
+      ],
+      "verificationStatus": "official_sources_verified_manual_only",
+      "summary": "Fort Lee publishes Building Department information for construction permits and licensed inspections, including listed building, fire, electrical, plumbing, elevator, and code-enforcement personnel. Its Forms directory includes an OPRA request form and rental Certificate of Compliance form. These are manual access paths, not an address-level historical complaint or violation database.",
+      "sources": [
+        {
+          "id": "fort-lee-building-department",
+          "title": "Building Department — permits and licensed inspections",
+          "category": "building_permits_and_uniform_construction_code_inspections",
+          "accessStatus": "manual_only",
+          "summary": "The Borough says its inspectors are licensed by New Jersey and oversee construction under the Uniform Construction Code. The page provides construction-permit guidance and lists inspection personnel across building, fire, electrical, plumbing, elevator, and code-enforcement roles. It is a department/contact and permit-process reference, not an address-level history query.",
+          "links": [
+            {
+              "label": "Official Fort Lee Building Department and inspector information",
+              "url": "https://www.fortleenj.org/162/Building-Department/"
+            }
+          ],
+          "contact": "Building Department: (201) 592-3500 ext. 1503 · 1365 Inwood Terrace, Fort Lee, NJ 07024.",
+          "limitations": [
+            "The Borough page does not expose a searchable historical complaint, inspection, violation, or enforcement database.",
+            "Construction permit forms and inspector contacts are not proof of a completed inspection or current property condition."
+          ]
+        },
+        {
+          "id": "fort-lee-property-compliance-forms",
+          "title": "Borough forms — rental Certificate of Compliance and building documents",
+          "category": "rental_property_compliance_and_building_forms",
+          "accessStatus": "manual_only",
+          "summary": "The Borough's official Forms directory lists a Certificate of Compliance for Rentals along with business and building permit/subcode forms. These are application/compliance documents, not a public historical inspection or violation search.",
+          "links": [
+            {
+              "label": "Official Fort Lee forms directory",
+              "url": "https://www.fortleenj.org/724/Forms"
+            }
+          ],
+          "limitations": [
+            "A current or required rental Certificate of Compliance form does not establish that a particular property holds a valid certificate or passed an inspection.",
+            "The forms directory does not provide historical complaint, inspection, code-violation, or summons records by address."
+          ]
+        },
+        {
+          "id": "fort-lee-opra-records",
+          "title": "Borough Clerk — OPRA public-records request",
+          "category": "municipal_records_request",
+          "accessStatus": "manual_only",
+          "summary": "The Borough publishes an Open Public Records Act printable request form through its Borough Clerk forms directory and an online Form Center. Use this path to request existing property records from the correct custodian; Ownr does not submit the request.",
+          "links": [
+            {
+              "label": "Fort Lee OPRA request form in the Borough Form Center",
+              "url": "https://www.fortleenj.org/FormCenter/Borough-Clerk-19/Open-Public-Records-Act-OPRA-Request-For-102"
+            },
+            {
+              "label": "Official Borough forms directory",
+              "url": "https://www.fortleenj.org/724/Forms"
+            }
+          ],
+          "limitations": [
+            "The form is a request mechanism, not a searchable property-history database or automated feed.",
+            "OPRA exemptions, redactions, records retention, custodian routing, fees, and response procedures may apply."
+          ]
+        }
+      ]
     }
   ]
 }

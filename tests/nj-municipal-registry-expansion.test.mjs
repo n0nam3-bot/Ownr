@@ -84,7 +84,7 @@ test("duplicate matched parcel candidates produce one source panel per municipal
 });
 
 test("all municipal registry links remain manual and outside automated result counts", () => {
-  assert.equal(towns.length, 4);
+  assert.equal(towns.length, 7);
   for (const municipality of towns) {
     assert.equal(municipality.verificationStatus, "official_sources_verified_manual_only");
     assert.ok(municipality.sources.length >= 2);
@@ -153,6 +153,68 @@ test("Hillsborough manual sources distinguish open-data index, building departme
   assert.match(building.summary, /violation notices and penalties/i);
   assert.ok(opra.links.some((link) => link.url.includes("/240-opra-request-2")));
   assert.match(opra.limitations.join(" "), /commercial purpose/i);
+});
+
+
+
+test("Bayonne is selected from exact NJGIN municipality values and exposes manual official routes", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "BAYONNE CITY" }], towns).map((entry) => entry.id),
+    ["bayonne"],
+  );
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "City of Bayonne" }], towns).map((entry) => entry.id),
+    ["bayonne"],
+  );
+  const sources = byId("bayonne").sources;
+  const code = sources.find((item) => item.id === "bayonne-code-enforcement-division");
+  const building = sources.find((item) => item.id === "bayonne-building-department");
+  const opra = sources.find((item) => item.id === "bayonne-opra-records");
+  assert.ok(code && building && opra);
+  assert.match(code.summary, /August 2026/);
+  assert.ok(code.links.some((link) => link.url.includes("News/View/12397")));
+  assert.match(building.summary, /conducts inspections/i);
+  assert.ok(opra.links.some((link) => link.url.endsWith("/forms/opra.pdf")));
+});
+
+test("East Orange exposes housing-inspection notices, summonses, property maintenance, and OPRA", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "EAST ORANGE CITY" }], towns).map((entry) => entry.id),
+    ["east-orange"],
+  );
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "City of East Orange" }], towns).map((entry) => entry.id),
+    ["east-orange"],
+  );
+  const sources = byId("east-orange").sources;
+  const inspections = sources.find((item) => item.id === "east-orange-housing-inspections");
+  const enforcement = sources.find((item) => item.id === "east-orange-code-enforcement");
+  const opra = sources.find((item) => item.id === "east-orange-opra-records");
+  assert.ok(inspections && enforcement && opra);
+  assert.match(inspections.summary, /Notice of Code Violations/i);
+  assert.match(inspections.summary, /summons/i);
+  assert.match(enforcement.summary, /residential, commercial, vacant, and abandoned/i);
+  assert.match(opra.contact, /opra\.request@eastorange-nj\.gov/);
+  assert.ok(opra.links.some((link) => link.url.includes("DocumentCenter/View/2739")));
+});
+
+test("Fort Lee exposes building inspections, rental compliance forms, and Borough OPRA", () => {
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "BOROUGH OF FORT LEE" }], towns).map((entry) => entry.id),
+    ["fort-lee"],
+  );
+  assert.deepEqual(
+    resolveNjMunicipalitySources([{ municipality: "Fort Lee Borough" }], towns).map((entry) => entry.id),
+    ["fort-lee"],
+  );
+  const sources = byId("fort-lee").sources;
+  const building = sources.find((item) => item.id === "fort-lee-building-department");
+  const compliance = sources.find((item) => item.id === "fort-lee-property-compliance-forms");
+  const opra = sources.find((item) => item.id === "fort-lee-opra-records");
+  assert.ok(building && compliance && opra);
+  assert.match(building.summary, /licensed by New Jersey/i);
+  assert.match(compliance.summary, /Certificate of Compliance for Rentals/i);
+  assert.ok(opra.links.some((link) => link.url.includes("Open-Public-Records-Act-OPRA-Request")));
 });
 
 test("NJDEP environmental reports remain a separate manual catalogue source", () => {

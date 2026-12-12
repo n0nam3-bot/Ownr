@@ -14,7 +14,7 @@
 - `architecture/SOURCE_INVENTORY.md` — official sources, access limits, and integration state.
 - `architecture/NJ_MUNICIPAL_SOURCE_REGISTRY.md` — municipality-specific New Jersey manual access paths and exact NJGIN matching rules.
 - `architecture/NJDEP_ENVIRONMENTAL_SOURCE_ACCESS.md` — statewide NJDEP environmental report categories, limits, and automation gate.
-- `architecture/NJ_MUNICIPAL_OPEN_DATA_AUDIT.md` — Jersey City open-data API candidate, Hillsborough municipal sources, and NJDEP/EPA automation boundaries.
+- `architecture/NJ_MUNICIPAL_OPEN_DATA_AUDIT.md` — Jersey City open-data API candidate, Hillsborough/Bayonne/East Orange/Fort Lee municipal sources, and NJDEP/EPA automation boundaries.
 - `../database/seeds/001_source_catalog.sql` — initial official source catalog seed.
 - `../src/lib/jurisdictions/nyc/README.md` — NYC HPD and DOB read-only lookups, joins, field semantics, result limits, and verification state.
 - `../src/lib/jurisdictions/new-jersey/README.md` — NJGIN parcel matching, NJ DCA permit joins, and source limitations.
@@ -28,4 +28,4 @@
 - `operations/SESSION_RECORDS.md` — chronological work record.
 - `operations/LAST_DELIVERY.json` — latest delivery manifest and verification evidence.
 
-Product priority: focused property-address lookup and renter housing history. NYC has read-only HPD/DOB connectors; Yonkers has parcel verification and official City links; New Jersey has NJGIN parcel and NJ DCA permit context, plus manual-only State and municipality research routes. Manual links are not automated record retrieval.
+Product priority: focused property-address lookup and renter housing history. NYC has read-only HPD/DOB connectors; Yonkers has parcel verification and official City links; New Jersey has NJGIN parcel and NJ DCA permit context, plus manual-only State and seven-municipality research routes. Manual links are not automated record retrieval.

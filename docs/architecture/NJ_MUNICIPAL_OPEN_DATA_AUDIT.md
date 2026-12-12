@@ -5,7 +5,7 @@
 
 ## Executive finding
 
-New Jersey does not have a single verified statewide public address-level feed for municipal housing complaints, inspections, code violations, or enforcement. The current municipal registry remains a four-municipality manual-access pilot: Hoboken, Jersey City, Newark, and Hillsborough Township.
+New Jersey does not have a single verified statewide public address-level feed for municipal housing complaints, inspections, code violations, or enforcement. The current municipal registry remains a seven-municipality manual-access pilot: Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, and Fort Lee.
 
 The strongest next machine-readable candidate found in this review is a narrow Jersey City Open Data dataset for approved zoning driveways and carports. The City portal exposes a documented Open Data API and the dataset is labelled ODC-BY, but Ownr has not yet validated live endpoint responses, property matching, record currency, or production rate-limit behaviour. It is therefore exposed as a manual source only in 0.15.4. It must not be described as a full permit, complaint, inspection, violation, or enforcement feed.
 
@@ -74,12 +74,43 @@ EPA publishes query-only developer web services for ECHO, but EPA's About the Da
 
 Environmental records must remain distinct from municipal housing-code records. A facility is not a property match by proximity. Any future facility association requires a verified facility address and stable facility/Program Interest identifier.
 
+## Additional municipal source verification — Bayonne, East Orange, and Fort Lee
+
+### Bayonne — Hudson County
+
+- Code Enforcement Division ordinance announcement: <https://www.bayonnenj.org/News/View/12397/mayor-and-city-council-approve-ordinance-to-establish-a-division-of-code-enforcement>
+- Code Enforcement Officer notice: <https://www.bayonnenj.org/Notices/View?id=1146>
+- Building Department: <https://www.bayonnenj.org/Departments/building-department>
+- City Clerk / OPRA: <https://www.bayonnenj.org/departments/city-clerk>
+- OPRA request form: <https://www.bayonnenj.org/_Content/pdf/forms/opra.pdf>
+
+The City approved an ordinance establishing a Division of Code Enforcement in August 2026. A later official notice describes residential/commercial property inspections, complaint investigation, warnings or summonses, and follow-up inspections. The announcement described the division as being established; current operating status and records custody should be confirmed. The Building Department describes Uniform Construction Code permitting and inspections. No public address-level historical case API or database was verified; these links are manual only.
+
+### East Orange — Essex County
+
+- Housing & Inspections: <https://www.eastorange-nj.gov/257/Housing-Inspections>
+- Code Enforcement: <https://www.eastorange-nj.gov/253/Code-Enforcement>
+- City Clerk: <https://www.eastorange-nj.gov/151/City-Clerk>
+- OPRA request form: <https://www.eastorange-nj.gov/DocumentCenter/View/2739/Open-Public-Records-Act-Request-Form>
+
+The City describes inspection-based Notices of Code Violations and possible summonses for uncorrected conditions, plus property-maintenance enforcement for residential, commercial, vacant, and abandoned premises. It publishes OPRA contacts and a request form. No public historical address-query API was verified; links remain manual only. Ownr must not imply that a notice or summons is a final adjudication or current condition.
+
+### Fort Lee — Bergen County
+
+- Building Department: <https://www.fortleenj.org/162/Building-Department/>
+- Forms directory: <https://www.fortleenj.org/724/Forms>
+- Borough Clerk OPRA Form Center: <https://www.fortleenj.org/FormCenter/Borough-Clerk-19/Open-Public-Records-Act-Request-For-102>
+
+The Borough publishes construction permit guidance and licensed inspector contacts, including building, fire, electrical, plumbing, elevator, and code-enforcement roles. Its forms directory includes a rental Certificate of Compliance form and its Borough Clerk provides an OPRA request route. These are manual access paths, not a public historical address-level complaint, inspection, or violation dataset.
+
+None of these three municipalities was found to expose a documented, licence-compatible public endpoint for arbitrary address-level historical complaints, inspections, violations, or enforcement. They are registry expansions only; no automated connector is added.
+
 ## Current coverage and next gate
 
 - NJ municipality registry: `pilot_not_statewide`.
-- Municipalities catalogued: Hoboken, Jersey City, Newark, Hillsborough Township.
+- Municipalities catalogued: Hoboken, Jersey City, Newark, Hillsborough Township, Bayonne, East Orange, Fort Lee.
 - Automated New Jersey sources remain NJGIN parcel matching and NJ DCA construction permits/certificates only.
-- No municipal complaint, inspection, code-violation, or enforcement connector is added by this release.
+- No municipal complaint, inspection, code-violation, or enforcement connector is added by this release. All seven local municipality entries remain manual-only and are excluded from automated counts.
 - Next candidate implementation: a narrowly scoped Jersey City zoning approvals connector, only after live API and exact NJGIN block/lot validation. The broader priority remains municipal complaint/inspection/violation integrations from documented public datasets or authorized feeds.
 
 ## References
